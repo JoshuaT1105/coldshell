@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coldshell paint lab</title>
+<meta name="claude:search" content="Coldshell is an interactive lab for designing roof paint from waste eggshell that could stay colder than the air in full sun. Change the recipe and watch traced sunlight bounce through a 3D paint film, search for better recipes, map the result over the whole world, and compare the model with published measurements.">
+<meta name="description" content="Design roof paint from waste eggshell that could stay colder than the air in full sun. A simulation with real optical and climate data, checked against published measurements.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Coldshell paint lab">
+<meta property="og:description" content="Design roof paint from waste eggshell that could stay colder than the air in full sun. A simulation, checked against published measurements.">
+<meta property="og:url" content="https://joshuat1105.github.io/coldshell/">
+<meta property="og:image" content="https://joshuat1105.github.io/coldshell/social.jpg">
+<meta property="og:image:alt" content="A 3D slice of eggshell paint on a roof, with sunlight scattering inside it">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b57d0'/%3E%3Cpath d='M16 5c5 0 9 7 9 13a9 9 0 0 1-18 0c0-6 4-13 9-13z' fill='%23fff'/%3E%3Ccircle cx='16' cy='18' r='4.5' fill='%23ffb800'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<a class="skip" href="#light">Skip to the lab</a>
+<a class="skip" href="#recipe">Skip to the paint recipe</a>
+<header class="top">
+  <a class="logo" href="#light" aria-label="Coldshell, back to top"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M16 2c6 0 11 9 11 16a11 11 0 0 1-22 0C5 11 10 2 16 2z" fill="#fff"/><circle cx="16" cy="18" r="5.5" fill="#ffb800"/></svg>Coldshell</a>
+  <nav aria-label="Sections"><a href="#light">Light</a><a href="#shell">Shell</a><a href="#spectrum">Spectrum</a><a href="#search">Search</a><a href="#world">World</a><a href="#city">City</a><a href="#proof">Proof</a><a href="#colour">Colour</a></nav>
+</header>
+<div class="shell">
+  <main>
+    <section id="light" class="hero" aria-labelledby="verdict">
+      <div class="stage" id="stage"></div>
+      <div class="lead">
+        <h1 id="verdict" aria-live="polite">Paint made from eggshell can stay colder than the air in full sun.</h1>
+        <p id="verdict-sub">A simulator for roof paint made from waste eggshell. Change the recipe and see what happens.</p>
+        <p id="verdict-note"></p>
+      </div>
+    </section>
+    <section id="shell"></section>
+    <section id="spectrum"></section>
+    <section id="search"></section>
+    <section id="world"></section>
+    <section id="city"></section>
+    <section id="proof"></section>
+    <section id="colour"></section>
+    <footer id="footer"></footer>
+  </main>
+  <aside id="recipe" tabindex="-1" aria-label="Paint recipe"></aside>
+</div>
+<noscript><p style="padding:2rem">Coldshell runs its physics in your browser, so it needs JavaScript.</p></noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

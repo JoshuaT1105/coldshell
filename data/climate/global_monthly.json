@@ -1,0 +1,175 @@
+{
+ "title": "Global (land+ocean) monthly means, 2.5 deg",
+ "period": "2001-01-01 to 2020-12-31 mean (as published by NASA POWER; full 20-year climatology, no subsampling)",
+ "grid": {
+  "nlat": 72,
+  "nlon": 144,
+  "dlat": 2.5,
+  "dlon": 2.5,
+  "lat0": -88.75,
+  "lon0": -178.75,
+  "order": "cell k = ilat*144 + ilon; lat = lat0 + ilat*2.5 (south to north), lon = lon0 + ilon*2.5 (west to east); centres"
+ },
+ "layout": "flat planar arrays, C order: index = (month*72 + ilat)*144 + ilon",
+ "note": "value = offset + scale * stored. Little-endian. Reanalysis/satellite-model grid-cell averages, not station measurements; no urban heat island.",
+ "regridding": "area-weighted mean over the whole cell (land and sea)",
+ "sources": {
+  "power": {
+   "name": "NASA POWER v10.0.0 (Analysis Ready Data, s3://nasa-power)",
+   "license": "CC BY 4.0 (LICENSE.txt and CITATION.cff in the bucket)",
+   "meteorology": "MERRA-2 (NASA GMAO) 0.5 x 0.625 deg: T2M, T2MDEW, WS10M, TQV, PS",
+   "radiation": "CERES SYN1deg (NASA LaRC) 1 x 1 deg: ALLSKY_SFC_SW_DWN, ALLSKY_SFC_LW_DWN, CLOUD_AMT",
+   "attribution": "Data: NASA Prediction Of Worldwide Energy Resources (POWER) Project, NASA Langley Research Center, funded through the NASA Applied Sciences Program within the Earth Science Division of the Science Mission Directorate. https://power.larc.nasa.gov/"
+  },
+  "era5_land_sea_mask": {
+   "name": "ERA5 land-sea mask 0.25 deg via ARCO-ERA5 (gs://gcp-public-data-arco-era5), regridded",
+   "attribution": "The results contain modified Copernicus Climate Change Service information 2025. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains."
+  }
+ },
+ "file": "global_monthly.bin",
+ "bytes": 881280,
+ "variables": {
+  "t2m": {
+   "units": "degC",
+   "dtype": "uint8",
+   "offset": -72,
+   "scale": 0.5,
+   "byte_offset": 0,
+   "shape": [
+    12,
+    72,
+    144
+   ],
+   "dims": [
+    "month",
+    "ilat",
+    "ilon"
+   ],
+   "description": "2 m air temperature; 24-h monthly mean"
+  },
+  "td2m": {
+   "units": "degC",
+   "dtype": "uint8",
+   "offset": -80,
+   "scale": 0.5,
+   "byte_offset": 124416,
+   "shape": [
+    12,
+    72,
+    144
+   ],
+   "dims": [
+    "month",
+    "ilat",
+    "ilon"
+   ],
+   "description": "2 m dew/frost point; 24-h monthly mean"
+  },
+  "ws10": {
+   "units": "m/s",
+   "dtype": "uint8",
+   "offset": 0,
+   "scale": 0.1,
+   "byte_offset": 248832,
+   "shape": [
+    12,
+    72,
+    144
+   ],
+   "dims": [
+    "month",
+    "ilat",
+    "ilon"
+   ],
+   "description": "10 m wind speed (mean of speed, not of vector); 24-h monthly mean"
+  },
+  "tcwv": {
+   "units": "mm",
+   "dtype": "uint8",
+   "offset": 0,
+   "scale": 0.3,
+   "byte_offset": 373248,
+   "shape": [
+    12,
+    72,
+    144
+   ],
+   "dims": [
+    "month",
+    "ilat",
+    "ilon"
+   ],
+   "description": "total column water vapour (kg m-2 = mm); 24-h monthly mean"
+  },
+  "sw": {
+   "units": "W/m2",
+   "dtype": "uint8",
+   "offset": 0,
+   "scale": 2,
+   "byte_offset": 497664,
+   "shape": [
+    12,
+    72,
+    144
+   ],
+   "dims": [
+    "month",
+    "ilat",
+    "ilon"
+   ],
+   "description": "all-sky surface downwelling shortwave, horizontal; 24-h monthly mean"
+  },
+  "lw": {
+   "units": "W/m2",
+   "dtype": "uint8",
+   "offset": 50,
+   "scale": 2,
+   "byte_offset": 622080,
+   "shape": [
+    12,
+    72,
+    144
+   ],
+   "dims": [
+    "month",
+    "ilat",
+    "ilon"
+   ],
+   "description": "all-sky surface downwelling longwave; 24-h monthly mean"
+  },
+  "cloud": {
+   "units": "%",
+   "dtype": "uint8",
+   "offset": 0,
+   "scale": 0.5,
+   "byte_offset": 746496,
+   "shape": [
+    12,
+    72,
+    144
+   ],
+   "dims": [
+    "month",
+    "ilat",
+    "ilon"
+   ],
+   "description": "total cloud amount; 24-h monthly mean"
+  },
+  "land_fraction": {
+   "units": "%",
+   "dtype": "uint8",
+   "offset": 0,
+   "scale": 0.5,
+   "byte_offset": 870912,
+   "shape": [
+    72,
+    144
+   ],
+   "dims": [
+    "ilat",
+    "ilon"
+   ],
+   "description": "land fraction (ERA5 land-sea mask)"
+  }
+ }
+}

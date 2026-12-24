@@ -1,0 +1,793 @@
+{
+ "cases": 77,
+ "rms_error": 0.00143057,
+ "max_abs_error": 0.0051053,
+ "rms_solar": 0.00177585,
+ "rms_infrared": 0.00033024,
+ "reduced_scattering_ratio": [
+  0.966084,
+  1.04871
+ ],
+ "absorption_ratio": [
+  0.937221,
+  1.5435
+ ],
+ "max_index_difference": 4.44089e-16,
+ "rows": [
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 0.3533,
+   "coldshell_R": 0.982826,
+   "python_R": 0.982519,
+   "mc_se": 0.000416964,
+   "musp_ratio": 1.00135,
+   "mua_ratio": 1.00264,
+   "dn": 0.0
+  },
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 0.45,
+   "coldshell_R": 0.980941,
+   "python_R": 0.980989,
+   "mc_se": 0.000460501,
+   "musp_ratio": 0.993058,
+   "mua_ratio": 0.997544,
+   "dn": 0.0
+  },
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 0.6,
+   "coldshell_R": 0.9763,
+   "python_R": 0.976471,
+   "mc_se": 0.000519192,
+   "musp_ratio": 0.997834,
+   "mua_ratio": 1.00012,
+   "dn": 2.22045e-16
+  },
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 0.9,
+   "coldshell_R": 0.96209,
+   "python_R": 0.962767,
+   "mc_se": 0.000811412,
+   "musp_ratio": 0.997996,
+   "mua_ratio": 0.999916,
+   "dn": 0.0
+  },
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 1.3,
+   "coldshell_R": 0.92963,
+   "python_R": 0.930959,
+   "mc_se": 0.00102379,
+   "musp_ratio": 0.998907,
+   "mua_ratio": 1.0,
+   "dn": 2.22045e-16
+  },
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 1.7,
+   "coldshell_R": 0.836716,
+   "python_R": 0.837122,
+   "mc_se": 0.00118172,
+   "musp_ratio": 1.00116,
+   "mua_ratio": 1.0,
+   "dn": 0.0
+  },
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 2.2,
+   "coldshell_R": 0.747084,
+   "python_R": 0.74819,
+   "mc_se": 0.00139366,
+   "musp_ratio": 1.00267,
+   "mua_ratio": 1.0,
+   "dn": 0.0
+  },
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 7.0,
+   "coldshell_R": 0.0138271,
+   "python_R": 0.0138076,
+   "mc_se": 1.28605e-05,
+   "musp_ratio": 1.01925,
+   "mua_ratio": 1.00002,
+   "dn": 0.0
+  },
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 9.0,
+   "coldshell_R": 0.0172853,
+   "python_R": 0.0172781,
+   "mc_se": 5.39528e-06,
+   "musp_ratio": 1.01631,
+   "mua_ratio": 0.999618,
+   "dn": 0.0
+  },
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 11.0,
+   "coldshell_R": 0.00637256,
+   "python_R": 0.00637204,
+   "mc_se": 1.15769e-06,
+   "musp_ratio": 1.01969,
+   "mua_ratio": 0.999982,
+   "dn": 0.0
+  },
+  {
+   "case": "BaSO4 paint, 200 um",
+   "wavelength_um": 20.0,
+   "coldshell_R": 0.0303318,
+   "python_R": 0.0303326,
+   "mc_se": 1.43973e-06,
+   "musp_ratio": 1.02118,
+   "mua_ratio": 1.00006,
+   "dn": 4.44089e-16
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 0.3533,
+   "coldshell_R": 0.955291,
+   "python_R": 0.956306,
+   "mc_se": 0.000876928,
+   "musp_ratio": 0.966084,
+   "mua_ratio": 0.985687,
+   "dn": 0.0
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 0.45,
+   "coldshell_R": 0.954649,
+   "python_R": 0.954059,
+   "mc_se": 0.000853056,
+   "musp_ratio": 1.00671,
+   "mua_ratio": 1.00324,
+   "dn": 0.0
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 0.6,
+   "coldshell_R": 0.946036,
+   "python_R": 0.947441,
+   "mc_se": 0.000752532,
+   "musp_ratio": 0.998594,
+   "mua_ratio": 0.999518,
+   "dn": 0.0
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 0.9,
+   "coldshell_R": 0.923434,
+   "python_R": 0.923603,
+   "mc_se": 0.00100621,
+   "musp_ratio": 0.998736,
+   "mua_ratio": 0.999553,
+   "dn": -2.22045e-16
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 1.3,
+   "coldshell_R": 0.874403,
+   "python_R": 0.874987,
+   "mc_se": 0.00158979,
+   "musp_ratio": 0.999079,
+   "mua_ratio": 0.999824,
+   "dn": 0.0
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 1.7,
+   "coldshell_R": 0.785664,
+   "python_R": 0.786273,
+   "mc_se": 0.00154061,
+   "musp_ratio": 0.999487,
+   "mua_ratio": 1.0,
+   "dn": 0.0
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 2.2,
+   "coldshell_R": 0.676128,
+   "python_R": 0.681233,
+   "mc_se": 0.00193718,
+   "musp_ratio": 0.999707,
+   "mua_ratio": 1.00006,
+   "dn": 0.0
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 7.0,
+   "coldshell_R": 0.0540107,
+   "python_R": 0.0539288,
+   "mc_se": 0.00013685,
+   "musp_ratio": 1.01368,
+   "mua_ratio": 1.00074,
+   "dn": 0.0
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 9.0,
+   "coldshell_R": 0.0279713,
+   "python_R": 0.0279099,
+   "mc_se": 6.29022e-05,
+   "musp_ratio": 1.00971,
+   "mua_ratio": 1.00003,
+   "dn": 0.0
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 11.0,
+   "coldshell_R": 0.0270466,
+   "python_R": 0.0270966,
+   "mc_se": 0.000120049,
+   "musp_ratio": 1.00969,
+   "mua_ratio": 1.00001,
+   "dn": 0.0
+  },
+  {
+   "case": "CaCO3 paint, 98 um",
+   "wavelength_um": 20.0,
+   "coldshell_R": 0.0269181,
+   "python_R": 0.0270148,
+   "mc_se": 0.00016811,
+   "musp_ratio": 1.00969,
+   "mua_ratio": 1.00001,
+   "dn": 2.22045e-16
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 0.3533,
+   "coldshell_R": 0.982848,
+   "python_R": 0.982668,
+   "mc_se": 0.000408172,
+   "musp_ratio": 1.00116,
+   "mua_ratio": 0.998076,
+   "dn": 2.22045e-16
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 0.45,
+   "coldshell_R": 0.985029,
+   "python_R": 0.984822,
+   "mc_se": 0.000369138,
+   "musp_ratio": 1.00021,
+   "mua_ratio": 1.00818,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 0.6,
+   "coldshell_R": 0.983262,
+   "python_R": 0.982833,
+   "mc_se": 0.000550238,
+   "musp_ratio": 1.00495,
+   "mua_ratio": 1.00626,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 0.9,
+   "coldshell_R": 0.976722,
+   "python_R": 0.976008,
+   "mc_se": 0.000571364,
+   "musp_ratio": 0.99702,
+   "mua_ratio": 1.00342,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 1.3,
+   "coldshell_R": 0.959467,
+   "python_R": 0.959481,
+   "mc_se": 0.000652106,
+   "musp_ratio": 0.995287,
+   "mua_ratio": 0.996971,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 1.7,
+   "coldshell_R": 0.866067,
+   "python_R": 0.867864,
+   "mc_se": 0.00102158,
+   "musp_ratio": 0.996826,
+   "mua_ratio": 0.999934,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 2.2,
+   "coldshell_R": 0.828406,
+   "python_R": 0.831535,
+   "mc_se": 0.0013296,
+   "musp_ratio": 0.998508,
+   "mua_ratio": 1.00008,
+   "dn": 2.22045e-16
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 7.0,
+   "coldshell_R": 0.0649522,
+   "python_R": 0.0649371,
+   "mc_se": 0.000235496,
+   "musp_ratio": 1.00671,
+   "mua_ratio": 0.997798,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 9.0,
+   "coldshell_R": 0.0307804,
+   "python_R": 0.0305438,
+   "mc_se": 9.22384e-05,
+   "musp_ratio": 1.04331,
+   "mua_ratio": 1.00016,
+   "dn": -2.22045e-16
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 11.0,
+   "coldshell_R": 0.0207415,
+   "python_R": 0.0205516,
+   "mc_se": 7.81288e-05,
+   "musp_ratio": 1.04708,
+   "mua_ratio": 1.00006,
+   "dn": 2.22045e-16
+  },
+  {
+   "case": "Eggshell default, 400 um",
+   "wavelength_um": 20.0,
+   "coldshell_R": 0.0101422,
+   "python_R": 0.0101047,
+   "mc_se": 2.36265e-05,
+   "musp_ratio": 1.04871,
+   "mua_ratio": 1.00005,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 0.3533,
+   "coldshell_R": 0.976865,
+   "python_R": 0.976285,
+   "mc_se": 0.000484242,
+   "musp_ratio": 0.995078,
+   "mua_ratio": 1.00946,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 0.45,
+   "coldshell_R": 0.982457,
+   "python_R": 0.982297,
+   "mc_se": 0.000465416,
+   "musp_ratio": 0.998035,
+   "mua_ratio": 0.996398,
+   "dn": 2.22045e-16
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 0.6,
+   "coldshell_R": 0.978869,
+   "python_R": 0.978441,
+   "mc_se": 0.000559192,
+   "musp_ratio": 0.998731,
+   "mua_ratio": 1.0073,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 0.9,
+   "coldshell_R": 0.963259,
+   "python_R": 0.963678,
+   "mc_se": 0.000652499,
+   "musp_ratio": 0.996441,
+   "mua_ratio": 1.00012,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 1.3,
+   "coldshell_R": 0.945912,
+   "python_R": 0.946178,
+   "mc_se": 0.000784231,
+   "musp_ratio": 0.998316,
+   "mua_ratio": 0.996174,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 1.7,
+   "coldshell_R": 0.857321,
+   "python_R": 0.857231,
+   "mc_se": 0.000892926,
+   "musp_ratio": 1.00012,
+   "mua_ratio": 0.999944,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 2.2,
+   "coldshell_R": 0.821171,
+   "python_R": 0.823375,
+   "mc_se": 0.00142763,
+   "musp_ratio": 1.00055,
+   "mua_ratio": 1.00006,
+   "dn": 4.44089e-16
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 7.0,
+   "coldshell_R": 0.0423516,
+   "python_R": 0.0421156,
+   "mc_se": 0.00019166,
+   "musp_ratio": 1.01932,
+   "mua_ratio": 0.998921,
+   "dn": 0.0
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 9.0,
+   "coldshell_R": 0.0142018,
+   "python_R": 0.0141519,
+   "mc_se": 4.46607e-05,
+   "musp_ratio": 1.00801,
+   "mua_ratio": 0.998903,
+   "dn": -2.22045e-16
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 11.0,
+   "coldshell_R": 0.0241208,
+   "python_R": 0.0240121,
+   "mc_se": 4.78026e-05,
+   "musp_ratio": 1.01629,
+   "mua_ratio": 1.00024,
+   "dn": 2.22045e-16
+  },
+  {
+   "case": "Eggshell and glass",
+   "wavelength_um": 20.0,
+   "coldshell_R": 0.0127037,
+   "python_R": 0.0126856,
+   "mc_se": 5.48748e-06,
+   "musp_ratio": 1.03302,
+   "mua_ratio": 0.999386,
+   "dn": 0.0
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 0.3533,
+   "coldshell_R": 0.0566416,
+   "python_R": 0.0565815,
+   "mc_se": 0.000231097,
+   "musp_ratio": 1.02397,
+   "mua_ratio": 1.00229,
+   "dn": 4.44089e-16
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 0.45,
+   "coldshell_R": 0.97863,
+   "python_R": 0.979364,
+   "mc_se": 0.000441449,
+   "musp_ratio": 0.99646,
+   "mua_ratio": 1.15473,
+   "dn": 0.0
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 0.6,
+   "coldshell_R": 0.97629,
+   "python_R": 0.976625,
+   "mc_se": 0.000562329,
+   "musp_ratio": 0.991655,
+   "mua_ratio": 0.997628,
+   "dn": -2.22045e-16
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 0.9,
+   "coldshell_R": 0.950807,
+   "python_R": 0.952177,
+   "mc_se": 0.000758579,
+   "musp_ratio": 0.998417,
+   "mua_ratio": 1.00191,
+   "dn": -2.22045e-16
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 1.3,
+   "coldshell_R": 0.866376,
+   "python_R": 0.868235,
+   "mc_se": 0.00117352,
+   "musp_ratio": 1.00428,
+   "mua_ratio": 1.00044,
+   "dn": -4.44089e-16
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 1.7,
+   "coldshell_R": 0.661304,
+   "python_R": 0.661735,
+   "mc_se": 0.00156607,
+   "musp_ratio": 1.0146,
+   "mua_ratio": 1.00002,
+   "dn": 0.0
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 2.2,
+   "coldshell_R": 0.452365,
+   "python_R": 0.449878,
+   "mc_se": 0.00174629,
+   "musp_ratio": 1.01846,
+   "mua_ratio": 1.00001,
+   "dn": 4.44089e-16
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 7.0,
+   "coldshell_R": 0.0306409,
+   "python_R": 0.0306381,
+   "mc_se": 1.91025e-06,
+   "musp_ratio": 1.02394,
+   "mua_ratio": 1.00001,
+   "dn": 0.0
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 9.0,
+   "coldshell_R": 0.0351412,
+   "python_R": 0.0351411,
+   "mc_se": 4.35732e-07,
+   "musp_ratio": 1.02344,
+   "mua_ratio": 1.00001,
+   "dn": 4.44089e-16
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 11.0,
+   "coldshell_R": 0.0182477,
+   "python_R": 0.0182472,
+   "mc_se": 6.7557e-07,
+   "musp_ratio": 1.02314,
+   "mua_ratio": 0.999968,
+   "dn": 4.44089e-16
+  },
+  {
+   "case": "Titanium dioxide, 100 um",
+   "wavelength_um": 20.0,
+   "coldshell_R": 0.042398,
+   "python_R": 0.0423981,
+   "mc_se": 9.84682e-07,
+   "musp_ratio": 1.02427,
+   "mua_ratio": 1.00007,
+   "dn": 0.0
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 0.3533,
+   "coldshell_R": 0.200142,
+   "python_R": 0.199587,
+   "mc_se": 0.000988615,
+   "musp_ratio": 1.01083,
+   "mua_ratio": 1.00296,
+   "dn": 0.0
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 0.45,
+   "coldshell_R": 0.182854,
+   "python_R": 0.182192,
+   "mc_se": 0.000818033,
+   "musp_ratio": 1.00514,
+   "mua_ratio": 1.00328,
+   "dn": 0.0
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 0.6,
+   "coldshell_R": 0.203834,
+   "python_R": 0.202946,
+   "mc_se": 0.00108246,
+   "musp_ratio": 0.999615,
+   "mua_ratio": 0.999524,
+   "dn": 0.0
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 0.9,
+   "coldshell_R": 0.417201,
+   "python_R": 0.421389,
+   "mc_se": 0.00119007,
+   "musp_ratio": 1.00014,
+   "mua_ratio": 1.01596,
+   "dn": 4.44089e-16
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 1.3,
+   "coldshell_R": 0.559284,
+   "python_R": 0.560136,
+   "mc_se": 0.00147733,
+   "musp_ratio": 0.996033,
+   "mua_ratio": 0.997212,
+   "dn": 0.0
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 1.7,
+   "coldshell_R": 0.513595,
+   "python_R": 0.514029,
+   "mc_se": 0.00140519,
+   "musp_ratio": 0.999874,
+   "mua_ratio": 1.00449,
+   "dn": 2.22045e-16
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 2.2,
+   "coldshell_R": 0.473002,
+   "python_R": 0.475761,
+   "mc_se": 0.00128423,
+   "musp_ratio": 1.00022,
+   "mua_ratio": 1.01024,
+   "dn": 0.0
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 7.0,
+   "coldshell_R": 0.0650911,
+   "python_R": 0.0651817,
+   "mc_se": 0.000257157,
+   "musp_ratio": 1.00481,
+   "mua_ratio": 0.997699,
+   "dn": 0.0
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 9.0,
+   "coldshell_R": 0.0317336,
+   "python_R": 0.0315958,
+   "mc_se": 6.5254e-05,
+   "musp_ratio": 1.04203,
+   "mua_ratio": 1.00011,
+   "dn": 0.0
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 11.0,
+   "coldshell_R": 0.0221699,
+   "python_R": 0.0219478,
+   "mc_se": 5.43695e-05,
+   "musp_ratio": 1.04606,
+   "mua_ratio": 1.00004,
+   "dn": -2.22045e-16
+  },
+  {
+   "case": "Red, iron oxide",
+   "wavelength_um": 20.0,
+   "coldshell_R": 0.0130466,
+   "python_R": 0.0130262,
+   "mc_se": 2.03606e-05,
+   "musp_ratio": 1.04481,
+   "mua_ratio": 1.00005,
+   "dn": 0.0
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 0.3533,
+   "coldshell_R": 0.792397,
+   "python_R": 0.789708,
+   "mc_se": 0.00128718,
+   "musp_ratio": 1.00739,
+   "mua_ratio": 0.937221,
+   "dn": 2.22045e-16
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 0.45,
+   "coldshell_R": 0.811029,
+   "python_R": 0.807091,
+   "mc_se": 0.00174814,
+   "musp_ratio": 1.02247,
+   "mua_ratio": 0.970269,
+   "dn": 0.0
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 0.6,
+   "coldshell_R": 0.817013,
+   "python_R": 0.822103,
+   "mc_se": 0.00139117,
+   "musp_ratio": 0.982884,
+   "mua_ratio": 1.5435,
+   "dn": 0.0
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 0.9,
+   "coldshell_R": 0.846992,
+   "python_R": 0.846536,
+   "mc_se": 0.00149944,
+   "musp_ratio": 1.00058,
+   "mua_ratio": 0.938213,
+   "dn": -4.44089e-16
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 1.3,
+   "coldshell_R": 0.858886,
+   "python_R": 0.857091,
+   "mc_se": 0.00134245,
+   "musp_ratio": 1.01743,
+   "mua_ratio": 1.05063,
+   "dn": 0.0
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 1.7,
+   "coldshell_R": 0.779453,
+   "python_R": 0.777652,
+   "mc_se": 0.00132351,
+   "musp_ratio": 1.02325,
+   "mua_ratio": 1.00202,
+   "dn": 0.0
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 2.2,
+   "coldshell_R": 0.77416,
+   "python_R": 0.776595,
+   "mc_se": 0.00133664,
+   "musp_ratio": 0.988145,
+   "mua_ratio": 0.99891,
+   "dn": 0.0
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 7.0,
+   "coldshell_R": 0.0959141,
+   "python_R": 0.0962291,
+   "mc_se": 0.000490553,
+   "musp_ratio": 1.00235,
+   "mua_ratio": 1.00931,
+   "dn": 4.44089e-16
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 9.0,
+   "coldshell_R": 0.0799643,
+   "python_R": 0.0815949,
+   "mc_se": 0.000587906,
+   "musp_ratio": 0.988191,
+   "mua_ratio": 0.998943,
+   "dn": 0.0
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 11.0,
+   "coldshell_R": 0.107475,
+   "python_R": 0.107649,
+   "mc_se": 0.000641739,
+   "musp_ratio": 0.997094,
+   "mua_ratio": 1.00074,
+   "dn": 0.0
+  },
+  {
+   "case": "Coarse eggshell, 5 um grains",
+   "wavelength_um": 20.0,
+   "coldshell_R": 0.0220276,
+   "python_R": 0.0220667,
+   "mc_se": 0.000135939,
+   "musp_ratio": 1.00023,
+   "mua_ratio": 1.00003,
+   "dn": 0.0
+  }
+ ],
+ "crash_test": {
+  "recipes": 1500,
+  "failures": 0,
+  "examples": []
+ }
+}

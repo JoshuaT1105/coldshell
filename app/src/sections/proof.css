@@ -1,0 +1,46 @@
+#proof { background: #fff; color: var(--ink); padding-block: clamp(40px, 4.6vw, 68px) 22px; }
+#proof h2 { max-width: 32ch; } #proof .lede { max-width: 72ch; } #proof article > p { max-width: 74ch; }
+#proof article { margin-top: clamp(40px, 3.6vw, 52px); }
+#proof article > * + * { margin-top: 14px; }
+#proof h3 { font-size: clamp(23px, 2.3vw, 31px); line-height: 1.12; max-width: 34ch; }
+#proof .chart { width: 100%; } #proof .chart svg { overflow: visible; }
+#proof .chart + .chart { margin-top: 30px; }
+#proof .live { display: grid; grid-template-columns: minmax(0, 1fr) 262px; gap: 22px 44px; align-items: start; }
+#proof .live .chart { margin-top: 14px; }
+#proof .try { display: grid; gap: 16px; padding-top: 4px; } #proof .try h3 { font-size: 23px; }
+#proof .fit { display: grid; gap: 2px; } #proof .fit b { font: 800 46px/1 var(--display); } #proof .fit span { font-size: 15px; line-height: 1.35; color: var(--ink-2); min-height: 2.7em; }
+#proof .try .btn { justify-self: start; } #proof .try .note { min-height: 4.7em; }
+#proof .key { display: flex; flex-wrap: wrap; gap: 6px 24px; list-style: none; padding: 0; margin-bottom: 0; font-size: 15px; } #proof .key li { display: flex; gap: 9px; align-items: center; } #proof .key svg { flex: none; }
+#proof .src { font-size: 15px; color: var(--ink-2); max-width: 86ch; }
+#proof .carry { font-size: 19px; line-height: 1.45; max-width: 66ch; }
+#proof .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px 34px; margin-top: 26px; } #proof .two p { margin: 0; font-size: 16px; }
+
+#proof svg text { font: 15px var(--text); fill: var(--ink); } #proof svg .tick, #proof svg .val, #proof svg .lab { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+#proof svg .tick { font-size: 14px; fill: var(--ink-2); } #proof svg .group { font: 700 17px var(--display); }
+#proof svg .val { font-weight: 600; font-variant-numeric: tabular-nums; } #proof svg .val.model { fill: var(--zenith); }
+#proof svg .fit { font-weight: 700; } #proof svg .miss { font-weight: 700; fill: var(--heat); }
+#proof .grid { stroke: var(--line); } #proof .row { stroke: var(--line); stroke-dasharray: 1 5; stroke-linecap: round; stroke-width: 2; } #proof .zero { stroke: var(--ink); stroke-width: 2; } #proof .stem { stroke: var(--zenith); stroke-width: 3; }
+#proof .m-ring { fill: none; stroke: var(--ink); stroke-width: 3; } #proof .m-dot { fill: var(--zenith); } #proof .m-cross { fill: none; stroke: #6b7793; stroke-width: 2.6; stroke-linecap: round; } #proof .m-range { fill: var(--horizon); } #proof .mid { stroke: var(--zenith); stroke-width: 3; } #proof .more { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#proof .g-weather { fill: var(--zenith); } #proof .g-paint { fill: var(--shell-deep); } #proof .g-data { fill: #8793ae; }
+
+
+#proof .fold { border-top: 1px solid var(--line); margin-top: 18px; } #proof .fold[open] { padding-bottom: 26px; } #proof .fold + .fold { margin-top: 0; } #proof .fold:last-child { border-bottom: 1px solid var(--line); }
+#proof summary { min-height: 48px; padding: 8px 0; line-height: 1.35; align-items: baseline; } #proof summary::before { flex: none; width: 1.3em; color: var(--zenith); } #proof .fold > summary:hover { color: var(--zenith-deep); }
+#proof .fold > * + * { margin-top: 14px; } #proof .fold > summary + * { margin-top: 6px; }
+
+#proof .code { max-width: 940px; min-width: 620px; } #proof tbody th { font-weight: 600; } #proof td:last-child, #proof th:last-child { padding-right: 0; }
+#proof .wrong { margin: clamp(40px, 3.6vw, 52px) calc(-1 * var(--pad)) 0; padding: clamp(34px, 3.2vw, 46px) var(--pad); background: var(--ink); color: #fff; }
+#proof .wrong h3 { font-size: clamp(28px, 3vw, 42px); } #proof .wrong a { color: var(--horizon); } #proof .wrong :focus-visible { outline-color: var(--yolk); }
+#proof .wrong p, #proof .wrong ol { color: #dfe7f7; } #proof .wrong p { font-size: 16px; line-height: 1.5; margin-top: 5px; }
+#proof h4 { font: 600 20px/1.25 var(--display); margin: 0; }
+#proof .real { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px 44px; align-items: start; margin-top: 18px; } #proof .real p + p { margin-top: 10px; }
+#proof .shells th, #proof .shells td { padding-block: 7px; border-color: rgb(255 255 255 / .28); } #proof .shells thead th { padding-top: 0; font-size: 15px; font-weight: 400; color: #dfe7f7; vertical-align: bottom; } #proof .shells td { white-space: nowrap; }
+#proof .wrong ul { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 44px; } #proof .wrong li { padding: 14px 0 16px; border-top: 1px solid rgb(255 255 255 / .28); }
+#proof .first { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 11fr); gap: 8px 44px; padding-top: 18px; border-top: 3px solid var(--horizon); } #proof .first ol { margin: 0; padding-left: 1.2em; font-size: 16px; } #proof .first li { padding: 0 0 4px; border: 0; }
+#proof .refs { margin: 12px 0 0; } #proof .refs ul { padding: 0; list-style: none; font-size: 16px; } #proof .refs li { padding: 5px 0; }
+
+@media (max-width: 1240px) and (min-width: 1021px), (max-width: 760px) { #proof .live { grid-template-columns: minmax(0, 1fr); } #proof .try .note { min-height: 0; } #proof .real { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  #proof .code { min-width: 0; } #proof .code thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #proof .code tbody tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  #proof .code tbody th, #proof .code tbody td { display: block; padding: 1px 0; border: 0; } #proof .code tbody td:nth-child(2) { color: var(--ink-2); } }
+@media (max-width: 620px) { #proof .wrong ul, #proof .first { grid-template-columns: minmax(0, 1fr); } #proof .carry { font-size: 18px; } #proof .shells { font-size: 15px; } #proof .shells td { white-space: normal; } #proof .shells tbody th { max-width: 40vw; } }

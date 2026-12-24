@@ -1,0 +1,805 @@
+{
+ "meta": {
+  "created": "2026-12-24",
+  "how_seen_key": {
+   "opened_full_text_preprint": "arXiv PDF downloaded from the official arXiv Google Cloud bucket and read; the journal version may differ slightly",
+   "opened_full_text": "Publisher/PMC/author-hosted full text downloaded and read",
+   "opened_secondary_source": "Number read in an opened paper that cites the original",
+   "search_snippet": "Number seen only in a web-search summary. Summaries are machine-written: re-check at source before printing",
+   "opened_repository_file": "File read from the GitHub repository archive"
+  },
+  "model_warning": "Published volume fractions are fractions of SOLIDS. Dry films at 60% solids contained 43.8% air in the one study that measured it (alhammadi2026, coating 6). Porosity must be an explicit, disclosed parameter, and must not be tuned per sample and then called a validation."
+ },
+ "targets": [
+  {
+   "id": "li2020_caco3_acrylic",
+   "priority": "primary",
+   "citation": "Li X, Peoples J, Huang Z, Zhao Z, Qiu J, Ruan X. Full Daytime Sub-ambient Radiative Cooling in Commercial-like Paints with High Figure of Merit. Cell Reports Physical Science 1, 100221 (2020).",
+   "doi": "10.1016/j.xcrp.2020.100221",
+   "preprint": "arXiv:2008.03372v1",
+   "composition": {
+    "filler": "CaCO3, rod-shaped",
+    "binder": "acrylic (Elvacite 2028)",
+    "solvent": "DMF (evaporated)",
+    "filler_volume_fraction_solids": {
+     "value": 0.6,
+     "unit": "fraction",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2008.03372",
+     "note": "Of solids (pigment+binder). Air voids are NOT included and porosity was not reported."
+    },
+    "rod_diameter_mean": {
+     "value": 517.3,
+     "unit": "nm",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2008.03372",
+     "uncertainty": 15.1,
+     "note": "SEM-derived; std 95.9 nm"
+    },
+    "rod_diameter_std": {
+     "value": 95.9,
+     "unit": "nm",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2008.03372"
+    },
+    "rod_length_mean": {
+     "value": 1744,
+     "unit": "nm",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2008.03372",
+     "note": "text also says \"about 1.9 um\" long"
+    },
+    "rod_length_std": {
+     "value": 408.4,
+     "unit": "nm",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2008.03372"
+    }
+   },
+   "reflectance_vs_thickness": [
+    {
+     "thickness_um": 98,
+     "solar_reflectance": 0.889,
+     "substrate": "PET film",
+     "how_seen": "opened_full_text_preprint; published version confirmed by search_snippet",
+     "source_url": "https://arxiv.org/abs/2008.03372"
+    },
+    {
+     "thickness_um": 131,
+     "solar_reflectance": 0.934,
+     "substrate": "PET film",
+     "how_seen": "opened_full_text_preprint; published version confirmed by search_snippet",
+     "source_url": "https://arxiv.org/abs/2008.03372"
+    },
+    {
+     "thickness_um": 177,
+     "solar_reflectance": 0.951,
+     "substrate": "PET film",
+     "how_seen": "opened_full_text_preprint; published version confirmed by search_snippet",
+     "source_url": "https://arxiv.org/abs/2008.03372"
+    },
+    {
+     "thickness_um": 400,
+     "solar_reflectance": 0.955,
+     "substrate": "free-standing",
+     "thickness_note": "\"around 400 um\"",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2008.03372"
+    }
+   ],
+   "solar_reflectance_uncertainty": {
+    "value": 0.005,
+    "unit": "fraction",
+    "how_seen": "opened_full_text_preprint",
+    "source_url": "https://arxiv.org/abs/2008.03372",
+    "note": "five batches; cross-calibration with a silicon wafer gave 0.949 at 400 um"
+   },
+   "sky_window_emissivity": {
+    "value": 0.94,
+    "unit": "fraction",
+    "how_seen": "opened_full_text_preprint",
+    "source_url": "https://arxiv.org/abs/2008.03372",
+    "uncertainty": 0.02
+   },
+   "field": [
+    {
+     "kind": "temperature",
+     "result": "at least 1.7 C below ambient at peak sun; ~10 C below at night",
+     "peak_irradiance_W_m2": 963,
+     "RH_noon_pct": 40,
+     "place": "West Lafayette, IN",
+     "date": "2018-03-21/23",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2008.03372"
+    },
+    {
+     "kind": "cooling power at ambient temperature (feedback heater)",
+     "noon_W_m2": 37,
+     "night_W_m2": 56,
+     "uncertainty_W_m2": 5,
+     "noon_window": "10:00-14:00",
+     "RH_noon_pct": 10,
+     "place": "Reno, NV",
+     "date": "2018-08-01/02",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2008.03372"
+    }
+   ],
+   "wind_shield": "LDPE film over sample in foam cavity (reduces convection)",
+   "authors_model": {
+    "method": "modified Lorentz-Mie + Monte Carlo + empirical correction C=1+1.5f-0.75f^2",
+    "single_size": 0.909,
+    "with_size_distribution": 0.973,
+    "thickness_um": 400,
+    "how_seen": "opened_full_text_preprint",
+    "source_url": "https://arxiv.org/abs/2008.03372"
+   },
+   "caveats": [
+    "Fillers are rods, not spheres.",
+    "Preprint figure of merit RC=0.62; the later BaSO4 paper quotes 0.49 for it with a different r. Do not mix."
+   ]
+  },
+  {
+   "id": "li2021_baso4_acrylic",
+   "priority": "primary",
+   "citation": "Li X, Peoples J, Yao P, Ruan X. Ultrawhite BaSO4 Paints and Films for Remarkable Daytime Subambient Radiative Cooling. ACS Appl. Mater. Interfaces (2021).",
+   "citation_note": "Volume and pages not seen this session; look up from the DOI.",
+   "doi": "10.1021/acsami.1c02368",
+   "preprint": "arXiv:2011.01161v1",
+   "composition": {
+    "filler": "BaSO4 (US Research Nanomaterials, nominal 400 nm)",
+    "binder": "acrylic (Elvacite 2028)",
+    "solvent": "DMF (evaporated)",
+    "filler_volume_fraction_solids": {
+     "value": 0.6,
+     "unit": "fraction",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161",
+     "note": "Of solids. Paper says air voids were present but not quantified."
+    },
+    "diameter_mean": {
+     "value": 398,
+     "unit": "nm",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    },
+    "diameter_std": {
+     "value": 130,
+     "unit": "nm",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    }
+   },
+   "reflectance_vs_thickness": [
+    {
+     "thickness_um": 200,
+     "solar_reflectance": 0.958,
+     "substrate": "PET film",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    },
+    {
+     "thickness_um": 224,
+     "solar_reflectance": 0.962,
+     "substrate": "PET film",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    },
+    {
+     "thickness_um": 280,
+     "solar_reflectance": 0.968,
+     "substrate": "PET film",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    },
+    {
+     "thickness_um": 400,
+     "solar_reflectance": 0.981,
+     "substrate": "free-standing",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    }
+   ],
+   "solar_reflectance_uncertainty": {
+    "value": 0.005,
+    "unit": "fraction",
+    "how_seen": "opened_full_text_preprint",
+    "source_url": "https://arxiv.org/abs/2011.01161",
+    "note": "five samples"
+   },
+   "sky_window_emissivity": {
+    "value": 0.95,
+    "unit": "fraction",
+    "how_seen": "opened_full_text_preprint",
+    "source_url": "https://arxiv.org/abs/2011.01161",
+    "uncertainty": 0.02
+   },
+   "field": [
+    {
+     "kind": "temperature",
+     "result": "below ambient for >24 h",
+     "peak_irradiance_W_m2": 993,
+     "RH_noon_pct": 50,
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    },
+    {
+     "kind": "cooling power",
+     "average_W_m2": "over 80, at surface temperature as low as -10 C",
+     "equivalent_at_15C_W_m2": 113,
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    }
+   ],
+   "caveats": [
+    "The task brief suggested 200/250/300/400 um; the paper actually reports 200, 224, 280 and 400 um.",
+    "Consistency check (own arithmetic): thickness x (1-R) = 8.4, 8.5, 9.0, 7.6 um at 200, 224, 280, 400 um, i.e. nearly constant: diffusive, almost no absorption floor. The same product for the CaCO3 paint is 10.9, 8.7, 8.7, then 18.0 um at 400 um, so that paint has an absorption floor.",
+    "The 117 W/m2 and 4.5 C numbers belong to the binder-free FILM, not the paint.",
+    "Authors say their own Monte Carlo slightly under-predicts because it omits air voids."
+   ]
+  },
+  {
+   "id": "li2021_baso4_film",
+   "priority": "primary",
+   "citation": "Same paper as li2021_baso4_acrylic",
+   "doi": "10.1021/acsami.1c02368",
+   "preprint": "arXiv:2011.01161v1",
+   "composition": {
+    "filler": "BaSO4 398 +/- 130 nm",
+    "binder": "none (particle bed with air voids)",
+    "packing_fraction": "not reported"
+   },
+   "reflectance_vs_thickness": [
+    {
+     "thickness_um": 150,
+     "solar_reflectance": 0.976,
+     "substrate": "silicon wafer",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    }
+   ],
+   "sky_window_emissivity": {
+    "value": 0.96,
+    "unit": "fraction",
+    "how_seen": "opened_full_text_preprint",
+    "source_url": "https://arxiv.org/abs/2011.01161",
+    "uncertainty": 0.02
+   },
+   "field": [
+    {
+     "kind": "temperature",
+     "result": "4.5 C below ambient at peak sun; 10.5 C below at night; commercial white paint 6.8 C ABOVE ambient",
+     "peak_irradiance_W_m2": 907,
+     "RH_noon_pct": 42,
+     "place": "West Lafayette, IN",
+     "date": "2018-03-14/16",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    },
+    {
+     "kind": "cooling power",
+     "average_24h_W_m2": 117,
+     "RH_noon_pct": 10,
+     "emissive_power_at_15C_W_m2": 106,
+     "place": "Reno, NV",
+     "date": "2018-07-28",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    }
+   ]
+  },
+  {
+   "id": "alhammadi2026_six_coatings",
+   "priority": "primary (best porosity test)",
+   "citation": "Alhammadi K, Carne D, Ruan X. A three-phase framework for photon scattering in porous nanocomposites. arXiv:2609.34870 (2026). Preprint.",
+   "doi": null,
+   "preprint": "arXiv:2609.34870v1",
+   "composition": {
+    "filler": "BaSO4 0.4 um or TiO2 0.3 um (nominal)",
+    "binder": "PMMA"
+   },
+   "coatings": [
+    {
+     "n": 1,
+     "pigment": "TiO2",
+     "thickness_um": 175,
+     "solid_pigment": 0.2,
+     "solid_binder": 0.8,
+     "dry_pigment": 0.143,
+     "dry_binder": 0.573,
+     "dry_air": 0.284
+    },
+    {
+     "n": 2,
+     "pigment": "TiO2",
+     "thickness_um": 228,
+     "solid_pigment": 0.4,
+     "solid_binder": 0.6,
+     "dry_pigment": 0.251,
+     "dry_binder": 0.376,
+     "dry_air": 0.373
+    },
+    {
+     "n": 3,
+     "pigment": "TiO2",
+     "thickness_um": 110,
+     "solid_pigment": 0.6,
+     "solid_binder": 0.4,
+     "dry_pigment": 0.225,
+     "dry_binder": 0.15,
+     "dry_air": 0.625
+    },
+    {
+     "n": 4,
+     "pigment": "BaSO4",
+     "thickness_um": 120,
+     "solid_pigment": 0.2,
+     "solid_binder": 0.8,
+     "dry_pigment": 0.146,
+     "dry_binder": 0.582,
+     "dry_air": 0.272
+    },
+    {
+     "n": 5,
+     "pigment": "BaSO4",
+     "thickness_um": 255,
+     "solid_pigment": 0.4,
+     "solid_binder": 0.6,
+     "dry_pigment": 0.261,
+     "dry_binder": 0.391,
+     "dry_air": 0.348
+    },
+    {
+     "n": 6,
+     "pigment": "BaSO4",
+     "thickness_um": 320,
+     "solid_pigment": 0.6,
+     "solid_binder": 0.4,
+     "dry_pigment": 0.337,
+     "dry_binder": 0.225,
+     "dry_air": 0.438
+    }
+   ],
+   "how_seen": "opened_full_text_preprint",
+   "source_url": "https://arxiv.org/abs/2609.34870",
+   "findings": [
+    "Two-phase (pigment+binder) Mie under-predicts BaSO4 reduced scattering by 6.89x on average and over-predicts TiO2 by 3.49x.",
+    "Mean absolute log error: two-phase 0.667, two-phase + empirical correction 0.667, three-phase 0.379."
+   ],
+   "data": "Measured spectral R/T and reduced scattering: Harvard Dataverse doi:10.7910/DVN/VJEWXE. NOT downloaded (dataverse.harvard.edu not on the allowed-host list). Solar-weighted reflectances are only in figures, so none are given here."
+  },
+  {
+   "id": "felicelli2022_hbn_acrylic",
+   "priority": "secondary",
+   "citation": "Felicelli A, Katsamba I, Barrios F, Zhang Y, Guo Z, Peoples J, Chiu G, Ruan X. Thin layer lightweight and ultrawhite hexagonal boron nitride nanoporous paints for daytime radiative cooling. Cell Reports Physical Science 3, 101058 (2022).",
+   "doi": "10.1016/j.xcrp.2022.101058",
+   "composition": {
+    "filler": "hBN nanoplatelets",
+    "binder": "acrylic",
+    "filler_volume_fraction_solids": {
+     "value": 0.6,
+     "unit": "fraction",
+     "how_seen": "search_snippet",
+     "source_url": "https://www.cell.com/cell-reports-physical-science/fulltext/S2666-3864(22)00352-6"
+    },
+    "porosity": {
+     "value": 0.443,
+     "unit": "fraction",
+     "how_seen": "search_snippet",
+     "source_url": "https://ui.adsabs.harvard.edu/abs/2022CRPS....301058F/abstract"
+    },
+    "platelet_size": "not found"
+   },
+   "reflectance_vs_thickness": [
+    {
+     "thickness_um": 150,
+     "solar_reflectance": 0.979,
+     "how_seen": "search_snippet",
+     "source_url": "https://www.cell.com/cell-reports-physical-science/fulltext/S2666-3864(22)00352-6"
+    }
+   ],
+   "areal_weight": {
+    "value": 0.029,
+    "unit": "g/cm2",
+    "how_seen": "search_snippet",
+    "source_url": "https://www.cell.com/cell-reports-physical-science/fulltext/S2666-3864(22)00352-6"
+   },
+   "sky_window_emissivity": {
+    "value": 0.83,
+    "unit": "fraction",
+    "how_seen": "search_snippet",
+    "source_url": "https://www.cell.com/cell-reports-physical-science/fulltext/S2666-3864(22)00352-6"
+   },
+   "field": [
+    {
+     "kind": "temperature",
+     "result": "5-6 C below ambient on average in daytime",
+     "how_seen": "search_snippet",
+     "source_url": "https://ui.adsabs.harvard.edu/abs/2022CRPS....301058F/abstract",
+     "note": "A search summary also showed 6-8 C from a table row; unresolved"
+    }
+   ],
+   "caveats": [
+    "Platelets and anisotropic index: a sphere model is not a fair test.",
+    "Thickness series exists in the paper (Fig. 2C) but values were not retrievable."
+   ]
+  },
+  {
+   "id": "commercial_white_paint",
+   "priority": "primary",
+   "citation": "DutchBoy Maxbond UltraWhite Exterior Acrylic, measured in Li et al. 2020",
+   "doi": "10.1016/j.xcrp.2020.100221",
+   "composition": "Commercial TiO2-acrylic; formulation not disclosed. Cannot be used as a composition-controlled model test.",
+   "reflectance_vs_thickness": [
+    {
+     "thickness_um": 400,
+     "solar_reflectance": 0.872,
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2008.03372"
+    }
+   ],
+   "other": [
+    {
+     "what": "Heat-reflective commercial paints, range",
+     "value": "0.80-0.91",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2011.01161"
+    },
+    {
+     "what": "Theoretical ceiling quoted for TiO2-acrylic",
+     "value": 0.92,
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2008.03372"
+    },
+    {
+     "what": "White paint in a separate aging study, unaged",
+     "value": 0.856,
+     "how_seen": "opened_full_text",
+     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9381728/"
+    }
+   ]
+  },
+  {
+   "id": "wu2023_eggshell_tpx",
+   "priority": "primary for eggshell claim",
+   "citation": "Wu S, Jian R, Zhou L, Tian S, Luo T, Cui S, Zhao B, Xiong G. Eggshell Biowaste-Derived Flexible and Self-Cleaning Films for Efficient Subambient Daytime Radiative Cooling. ACS Appl. Mater. Interfaces 15, 44820-44826 (2023).",
+   "doi": "10.1021/acsami.3c06296",
+   "preprint": "arXiv:2301.10338",
+   "composition": {
+    "filler": "eggshell powder: 6% H2O2 at 90 C for 1 h, ball-milled 24 h at 700 rpm",
+    "binder": "polymethylpentene (TPX), freeze-dried porous film",
+    "mass_ratio_eggshell_to_TPX": "5.4 g : 2.23 g",
+    "eggshell_size": {
+     "value": 0.75,
+     "unit": "um",
+     "how_seen": "opened_full_text",
+     "source_url": "https://energyzhao.github.io/pdf/Wu%20et%20al.%202023%20eggshell.pdf",
+     "note": "number-weighted mean, broad distribution (SEM/ImageJ)"
+    },
+    "air_pore_size": {
+     "value": 0.42,
+     "unit": "um",
+     "how_seen": "opened_full_text",
+     "source_url": "https://energyzhao.github.io/pdf/Wu%20et%20al.%202023%20eggshell.pdf"
+    },
+    "porosity": "not reported"
+   },
+   "reflectance_vs_thickness": [
+    {
+     "thickness_um": 600,
+     "solar_reflectance": 0.96,
+     "thickness_note": "600 um is the as-cast (wet) thickness; final film thickness not stated in main text",
+     "how_seen": "opened_full_text",
+     "source_url": "https://energyzhao.github.io/pdf/Wu%20et%20al.%202023%20eggshell.pdf"
+    }
+   ],
+   "sky_window_emissivity": {
+    "value": 0.95,
+    "unit": "fraction",
+    "how_seen": "opened_full_text",
+    "source_url": "https://energyzhao.github.io/pdf/Wu%20et%20al.%202023%20eggshell.pdf",
+    "note": "mid-IR"
+   },
+   "field": [
+    {
+     "kind": "temperature",
+     "result": "4.1 C below ambient 12:00-14:00; 11 C below at night; white paint rose 21 C above ambient",
+     "peak_irradiance_W_m2": 983.7,
+     "wind": "1-4 m/s; PE cover",
+     "place": "Richardson, TX",
+     "date": "2023-07-17/18",
+     "how_seen": "opened_full_text",
+     "source_url": "https://energyzhao.github.io/pdf/Wu%20et%20al.%202023%20eggshell.pdf"
+    },
+    {
+     "kind": "cooling power",
+     "day_W_m2": 66.3,
+     "night_W_m2": 117.4,
+     "mean_irradiance_W_m2": 941.1,
+     "how_seen": "opened_full_text",
+     "source_url": "https://energyzhao.github.io/pdf/Wu%20et%20al.%202023%20eggshell.pdf"
+    }
+   ],
+   "caveats": [
+    "Preprint reported 5 C / 12 C from a December test; the published paper reports 4.1 / 11 C from July. Cite the published numbers.",
+    "Freeze-dried, solvent-cast, highly porous film: not a brushable paint.",
+    "2 h milling favours NIR reflectance; 96 h favours UV-visible but loses NIR: a useful qualitative check on the model."
+   ]
+  },
+  {
+   "id": "song2025_starch_eggshell",
+   "priority": "primary for eggshell claim",
+   "citation": "Song Q, Kubacki E, Berger A, Retsch M. Cool Kitchen: Processing Starch and Eggshell Powder into Sustainable Coatings for Passive Daytime Cooling. Advanced Functional Materials (2025).",
+   "doi": "10.1002/adfm.202513897",
+   "composition": {
+    "filler": "ground white eggshell powder",
+    "binder": "gelatinized starch",
+    "eggshell_mass_fraction": {
+     "value": ">0.80",
+     "unit": "mass fraction",
+     "how_seen": "search_snippet",
+     "source_url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adfm.202513897"
+    }
+   },
+   "reflectance_vs_thickness": [
+    {
+     "thickness_um": ">1200",
+     "solar_reflectance": 0.91,
+     "how_seen": "search_snippet",
+     "source_url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adfm.202513897"
+    }
+   ],
+   "powder_reflectance_vs_grinding": [
+    {
+     "grind_min": 1,
+     "solar_reflectance": 0.917,
+     "how_seen": "search_snippet",
+     "source_url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adfm.202513897"
+    },
+    {
+     "grind_min": 7,
+     "solar_reflectance": 0.952,
+     "how_seen": "search_snippet",
+     "source_url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adfm.202513897"
+    }
+   ],
+   "sky_window_emissivity": {
+    "value": 0.95,
+    "unit": "fraction",
+    "how_seen": "search_snippet",
+    "source_url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adfm.202513897"
+   },
+   "field": [
+    {
+     "kind": "temperature",
+     "result": "about 15 C cooler than uncoated concrete at 800 W/m2. NOT a below-ambient figure; no measured daytime sub-ambient value found.",
+     "how_seen": "search_snippet",
+     "source_url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adfm.202513897"
+    }
+   ],
+   "caveats": [
+    "Full text not opened. One search summary could not re-find the 15 C value, so re-check it before quoting."
+   ]
+  },
+  {
+   "id": "oyster2025_pu",
+   "priority": "cautionary",
+   "citation": "Turning Discarded Oyster Shells into Sustainable Passive Radiative Cooling Films. Polymers 17(3), 275 (2025).",
+   "doi": "10.3390/polym17030275",
+   "composition": {
+    "filler": "CaCO3 extracted from oyster shell",
+    "binder": "polyurethane",
+    "filler_volume_fraction_solids": {
+     "value": 0.6,
+     "unit": "fraction",
+     "how_seen": "opened_full_text",
+     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11820610/"
+    }
+   },
+   "reflectance_vs_thickness": [
+    {
+     "thickness_um": 1000,
+     "solar_reflectance": 0.77,
+     "note": "Average over 0.3-2.5 um. 0.95 is only the spectral MAXIMUM. Table lists absorptance 0.22 (so R = 0.78).",
+     "how_seen": "opened_full_text",
+     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11820610/"
+    }
+   ],
+   "sky_window_emissivity": {
+    "value": 0.96,
+    "unit": "fraction",
+    "how_seen": "opened_full_text",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11820610/"
+   },
+   "field": [
+    {
+     "kind": "temperature",
+     "result": "up to 7 C below ambient",
+     "irradiance_W_m2": 650,
+     "date": "2024-01-29 (winter)",
+     "place": "Anseong, Korea",
+     "how_seen": "opened_full_text",
+     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11820610/"
+    }
+   ],
+   "caveats": [
+    "60 vol% waste-shell CaCO3 at 1 mm gave only ~0.77: high loading alone does not guarantee high reflectance.",
+    "A 7 C drop with ~22% solar absorption at 650 W/m2 looks hard to reconcile; do not use as a thermal validation target."
+   ]
+  },
+  {
+   "id": "raman2014_multilayer",
+   "priority": "context",
+   "citation": "Raman AP, Anoma MA, Zhu L, Rephaeli E, Fan S. Passive radiative cooling below ambient air temperature under direct sunlight. Nature 515, 540-544 (2014).",
+   "doi": "10.1038/nature13883",
+   "composition": "Photonic multilayer reflector/emitter. Layer count and materials (often given as 7 layers of HfO2/SiO2) not verified here.",
+   "solar_reflectance": {
+    "value": 0.97,
+    "unit": "fraction",
+    "how_seen": "search_snippet",
+    "source_url": "https://www.sciencedaily.com/releases/2014/11/141126133821.htm"
+   },
+   "field": [
+    {
+     "kind": "temperature and power",
+     "result": "4.9 C below ambient; 40.1 W/m2 at ambient temperature",
+     "irradiance_W_m2": ">850",
+     "how_seen": "search_snippet (publisher abstract)",
+     "source_url": "https://link.springer.com/article/10.1038/nature13883"
+    }
+   ]
+  },
+  {
+   "id": "mandal2018_porous_pvdfhfp",
+   "priority": "context",
+   "citation": "Mandal J et al. Hierarchically porous polymer coatings for highly efficient passive daytime radiative cooling. Science 362, 315-319 (2018).",
+   "doi": "10.1126/science.aat9513",
+   "composition": {
+    "material": "P(VdF-HFP) with air voids 0.05-5 um",
+    "how_seen": "opened_secondary_source",
+    "source_url": "https://arxiv.org/abs/2301.00382"
+   },
+   "reflectance_vs_thickness": [
+    {
+     "thickness_um": 300,
+     "solar_reflectance": 0.96,
+     "uncertainty": 0.03,
+     "how_seen": "opened_secondary_source (arXiv:2301.00382) and search_snippet",
+     "source_url": "https://www.science.org/doi/10.1126/science.aat9513"
+    }
+   ],
+   "sky_window_emissivity": {
+    "value": 0.97,
+    "unit": "fraction",
+    "how_seen": "search_snippet",
+    "source_url": "https://www.science.org/doi/10.1126/science.aat9513",
+    "uncertainty": 0.02
+   },
+   "field": [
+    {
+     "kind": "temperature and power",
+     "result": "6 C below ambient; 96 W/m2",
+     "how_seen": "opened_secondary_source",
+     "source_url": "https://arxiv.org/abs/2103.03902",
+     "note": "Irradiances of 890 and 750 W/m2 appear in a publisher snippet; assignment to each test not verified"
+    }
+   ]
+  },
+  {
+   "id": "zhai2017_glass_polymer",
+   "priority": "context",
+   "citation": "Zhai Y et al. Scalable-manufactured randomized glass-polymer hybrid metamaterial for daytime radiative cooling. Science 355, 1062-1066 (2017).",
+   "doi": "10.1126/science.aai7899",
+   "composition": {
+    "material": "SiO2 microspheres in TPX, silver back reflector",
+    "film_thickness": {
+     "value": 50,
+     "unit": "um",
+     "how_seen": "opened_secondary_source",
+     "source_url": "https://arxiv.org/abs/2606.00565"
+    },
+    "sphere_size": "A secondary table says ~4 um; 8 um diameter is often quoted (UNVERIFIED here). Not resolved."
+   },
+   "solar_reflectance": {
+    "value": 0.96,
+    "unit": "fraction",
+    "how_seen": "opened_secondary_source",
+    "source_url": "https://arxiv.org/abs/2103.03902",
+    "note": "due to the silver layer, not to scattering"
+   },
+   "sky_window_emissivity": {
+    "value": 0.93,
+    "unit": "fraction",
+    "how_seen": "opened_secondary_source",
+    "source_url": "https://arxiv.org/abs/2103.03902"
+   },
+   "field": [
+    {
+     "kind": "cooling power",
+     "result": "93 W/m2 near noon",
+     "how_seen": "opened_secondary_source and search_snippet",
+     "source_url": "https://www.osti.gov/pages/biblio/1434841"
+    }
+   ]
+  },
+  {
+   "id": "peoples2019_tio2_sizes",
+   "priority": "code-to-code",
+   "citation": "Peoples J, Li X, Lv Y, Qiu J, Huang Z, Ruan X. A strategy of hierarchical particle sizes in nanoparticle composite for enhancing solar reflection. Int. J. Heat Mass Transfer (2019).",
+   "doi": null,
+   "doi_note": "DOI not seen this session; ScienceDirect PII is S0017931018334665.",
+   "kind": "SIMULATION, not measurement",
+   "results": [
+    {
+     "sizes": "100 nm single",
+     "solar_reflectance": 0.78
+    },
+    {
+     "sizes": "400 nm single",
+     "solar_reflectance": 0.88
+    },
+    {
+     "sizes": "50-800 nm hierarchical",
+     "solar_reflectance": 0.91
+    }
+   ],
+   "how_seen": "search_snippet",
+   "source_url": "https://www.sciencedirect.com/science/article/abs/pii/S0017931018334665",
+   "caveats": [
+    "Volume fraction and thickness not found.",
+    "Carne et al. 2024 (IJHMT 222, 125209) later found multiple sizes help TiO2 but not BaSO4 over an optimised single size (search snippet)."
+   ]
+  },
+  {
+   "id": "fos_baso4_example",
+   "priority": "code-to-code",
+   "citation": "Carne D et al. FOS: A fully integrated open-source program for Fast Optical Spectrum calculations of nanoparticle media. Comput. Phys. Commun. (2024).",
+   "doi": "10.1016/j.cpc.2024.109393",
+   "kind": "SIMULATION output shipped with the FOS repository (examples/BaSO4-acrylic paint/out11.txt)",
+   "input": "BaSO4 D 0.4 um, Std 0.1, VF 60%, acrylic, 200 um, 0.25-2.5 um, 100000 photons",
+   "result": {
+    "R": 0.8442,
+    "A": 0.0152,
+    "T": 0.1407
+   },
+   "how_seen": "opened_repository_file",
+   "source_url": "https://github.com/FastOpticalSpectrum/FOS",
+   "why_it_matters": "Similar nominal recipe to the measured 200 um BaSO4 paint (0.958). A two-phase code gives 0.844, i.e. ~11 points low. A strict two-phase Coldshell model should also be low; if it matches 0.958 without air voids, suspect a compensating error.",
+   "licence": "GPL-3.0: compare outputs, do not copy code into a non-GPL app"
+  },
+  {
+   "id": "burgos2026_silica_microspheres",
+   "priority": "silica context",
+   "citation": "Burgos J et al. Robust Radiative Cooling in Functionalizable Silica Microsphere Paints. arXiv:2606.00565 (2026). Preprint.",
+   "doi": null,
+   "composition": "SiO2 microspheres 2, 4, 6, 8 um, ~25 um coating on a 0.971-reflective substrate",
+   "solar_reflectance": {
+    "value": "0.936-0.953",
+    "unit": "fraction",
+    "how_seen": "opened_full_text_preprint",
+    "source_url": "https://arxiv.org/abs/2606.00565",
+    "note": "200-900 nm only and substrate-dominated; not a paint-only value"
+   },
+   "sky_window_emissivity": {
+    "value": "0.91-0.95",
+    "unit": "fraction",
+    "how_seen": "opened_full_text_preprint",
+    "source_url": "https://arxiv.org/abs/2606.00565"
+   },
+   "transport_mean_free_path": {
+    "value": "~4 (2 um spheres) to ~7 (8 um spheres)",
+    "unit": "um",
+    "how_seen": "opened_full_text_preprint",
+    "source_url": "https://arxiv.org/abs/2606.00565",
+    "note": "direct multiple-scattering check for a silica-in-air bed"
+   },
+   "field": [
+    {
+     "result": "about ambient temperature at ~800 W/m2, no daytime sub-ambient cooling",
+     "how_seen": "opened_full_text_preprint",
+     "source_url": "https://arxiv.org/abs/2606.00565"
+    }
+   ]
+  }
+ ]
+}

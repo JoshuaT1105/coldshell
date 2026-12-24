@@ -1,0 +1,1028 @@
+{
+ "calcite_o": {
+  "file": "calcite_o.csv",
+  "rows": 1975,
+  "n_covered_um": [
+   [
+    0.28,
+    2.172
+   ],
+   [
+    5.0,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.28,
+    0.379
+   ],
+   [
+    1.5,
+    5.5
+   ],
+   [
+    6.0,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    2.172,
+    5.0
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.379,
+    1.5
+   ],
+   [
+    5.5,
+    6.0
+   ]
+  ]
+ },
+ "calcite_e": {
+  "file": "calcite_e.csv",
+  "rows": 1848,
+  "n_covered_um": [
+   [
+    0.28,
+    2.172
+   ],
+   [
+    5.0,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.28,
+    0.379
+   ],
+   [
+    1.5,
+    5.5
+   ],
+   [
+    6.0,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    2.172,
+    5.0
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.379,
+    1.5
+   ],
+   [
+    5.5,
+    6.0
+   ]
+  ]
+ },
+ "baso4": {
+  "file": "baso4.csv",
+  "rows": 413,
+  "n_covered_um": [
+   [
+    6.6093,
+    29.786
+   ]
+  ],
+  "k_covered_um": [
+   [
+    6.6093,
+    26.596
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    6.6
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    6.6
+   ],
+   [
+    26.6,
+    30
+   ]
+  ]
+ },
+ "tio2_rutile_o": {
+  "file": "tio2_rutile_o.csv",
+  "rows": 1196,
+  "n_covered_um": [
+   [
+    0.43,
+    49.8123
+   ]
+  ],
+  "k_covered_um": [
+   [
+    2.451,
+    49.8123
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.43
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    2.45
+   ]
+  ]
+ },
+ "tio2_rutile_e": {
+  "file": "tio2_rutile_e.csv",
+  "rows": 1212,
+  "n_covered_um": [
+   [
+    0.27,
+    49.8123
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.27,
+    0.37
+   ],
+   [
+    2.451,
+    49.8123
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": [
+   [
+    0.37,
+    2.45
+   ]
+  ]
+ },
+ "tio2_anatase_film": {
+  "file": "tio2_anatase_film.csv",
+  "rows": 310,
+  "n_covered_um": [
+   [
+    0.2701,
+    0.8266
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.2701,
+    0.3668
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.8266,
+    50
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.37,
+    50
+   ]
+  ]
+ },
+ "fused_silica": {
+  "file": "fused_silica.csv",
+  "rows": 2268,
+  "n_covered_um": [
+   [
+    0.27,
+    49.9344
+   ]
+  ],
+  "k_covered_um": [
+   [
+    1.3317,
+    1.4171
+   ],
+   [
+    1.8811,
+    49.9344
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": [
+   [
+    0.28,
+    1.33
+   ],
+   [
+    1.42,
+    1.88
+   ]
+  ]
+ },
+ "fused_silica_kitamura": {
+  "file": "fused_silica_kitamura.csv",
+  "rows": 200,
+  "n_covered_um": [
+   [
+    7.0,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    7.0,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    7
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    7
+   ]
+  ]
+ },
+ "sodalime_clear": {
+  "file": "sodalime_clear.csv",
+  "rows": 152,
+  "n_covered_um": [
+   [
+    0.31,
+    4.6
+   ],
+   [
+    5.0,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.31,
+    4.6
+   ],
+   [
+    5.0,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.31
+   ],
+   [
+    4.6,
+    5
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    0.31
+   ],
+   [
+    4.6,
+    5
+   ]
+  ]
+ },
+ "sodalime_green": {
+  "file": "sodalime_green.csv",
+  "rows": 151,
+  "n_covered_um": [
+   [
+    0.32,
+    4.6
+   ],
+   [
+    5.0,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.32,
+    4.6
+   ],
+   [
+    5.0,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.32
+   ],
+   [
+    4.6,
+    5
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    0.32
+   ],
+   [
+    4.6,
+    5
+   ]
+  ]
+ },
+ "sodalime_lowiron": {
+  "file": "sodalime_lowiron.csv",
+  "rows": 152,
+  "n_covered_um": [
+   [
+    0.31,
+    4.6
+   ],
+   [
+    5.0,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.31,
+    4.6
+   ],
+   [
+    5.0,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.31
+   ],
+   [
+    4.6,
+    5
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    0.31
+   ],
+   [
+    4.6,
+    5
+   ]
+  ]
+ },
+ "zno_o": {
+  "file": "zno_o.csv",
+  "rows": 220,
+  "n_covered_um": [
+   [
+    0.45,
+    4.0
+   ]
+  ],
+  "k_covered_um": [],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.45
+   ],
+   [
+    4,
+    50
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    50
+   ]
+  ]
+ },
+ "zno_e": {
+  "file": "zno_e.csv",
+  "rows": 220,
+  "n_covered_um": [
+   [
+    0.45,
+    4.0
+   ]
+  ],
+  "k_covered_um": [],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.45
+   ],
+   [
+    4,
+    50
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    50
+   ]
+  ]
+ },
+ "zno_film_aguilar": {
+  "file": "zno_film_aguilar.csv",
+  "rows": 581,
+  "n_covered_um": [
+   [
+    0.3,
+    3.2
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.3,
+    3.2
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    3.2,
+    50
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    3.2,
+    50
+   ]
+  ]
+ },
+ "zno_pellet_querry": {
+  "file": "zno_pellet_querry.csv",
+  "rows": 380,
+  "n_covered_um": [
+   [
+    2.5,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    2.5,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    2.5
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    2.5
+   ]
+  ]
+ },
+ "al2o3_sapphire_o": {
+  "file": "al2o3_sapphire_o.csv",
+  "rows": 469,
+  "n_covered_um": [
+   [
+    0.28,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    5.0505,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": [
+   [
+    0.28,
+    5.05
+   ]
+  ]
+ },
+ "al2o3_sapphire_e": {
+  "file": "al2o3_sapphire_e.csv",
+  "rows": 469,
+  "n_covered_um": [
+   [
+    0.28,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    5.0505,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": [
+   [
+    0.28,
+    5.05
+   ]
+  ]
+ },
+ "al2o3_film_franta": {
+  "file": "al2o3_film_franta.csv",
+  "rows": 454,
+  "n_covered_um": [
+   [
+    0.2706,
+    49.8127
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.2706,
+    0.3822
+   ],
+   [
+    6.4171,
+    49.8127
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": [
+   [
+    0.385,
+    6.4
+   ]
+  ]
+ },
+ "hematite_o": {
+  "file": "hematite_o.csv",
+  "rows": 604,
+  "n_covered_um": [
+   [
+    0.27,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.27,
+    45.4545
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": [
+   [
+    45.46,
+    50
+   ]
+  ]
+ },
+ "hematite_e": {
+  "file": "hematite_e.csv",
+  "rows": 603,
+  "n_covered_um": [
+   [
+    0.27,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.27,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": []
+ },
+ "magnetite": {
+  "file": "magnetite.csv",
+  "rows": 604,
+  "n_covered_um": [
+   [
+    0.27,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.27,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": []
+ },
+ "dolomite_o": {
+  "file": "dolomite_o.csv",
+  "rows": 376,
+  "n_covered_um": [
+   [
+    2.5,
+    40.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    2.551,
+    38.4615
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    2.5
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    2.55
+   ]
+  ]
+ },
+ "dolomite_e": {
+  "file": "dolomite_e.csv",
+  "rows": 381,
+  "n_covered_um": [
+   [
+    2.5,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    2.551,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    2.5
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    2.55
+   ]
+  ]
+ },
+ "pmma": {
+  "file": "pmma.csv",
+  "rows": 1756,
+  "n_covered_um": [
+   [
+    0.4,
+    2.197
+   ],
+   [
+    2.51,
+    19.942
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.4,
+    2.197
+   ],
+   [
+    2.51,
+    19.942
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.4
+   ],
+   [
+    2.2,
+    2.5
+   ],
+   [
+    19.942,
+    50
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    0.4
+   ],
+   [
+    2.2,
+    2.5
+   ],
+   [
+    19.942,
+    50
+   ]
+  ]
+ },
+ "pmma_zhang_tomson": {
+  "file": "pmma_zhang_tomson.csv",
+  "rows": 617,
+  "n_covered_um": [
+   [
+    0.4,
+    19.942
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.4,
+    19.942
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.4
+   ],
+   [
+    19.942,
+    50
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    0.4
+   ],
+   [
+    19.942,
+    50
+   ]
+  ]
+ },
+ "pdms": {
+  "file": "pdms.csv",
+  "rows": 774,
+  "n_covered_um": [
+   [
+    0.3,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.4,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.3
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    0.4
+   ]
+  ]
+ },
+ "cellulose": {
+  "file": "cellulose.csv",
+  "rows": 130,
+  "n_covered_um": [
+   [
+    0.4368,
+    1.65
+   ]
+  ],
+  "k_covered_um": [],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.4368
+   ],
+   [
+    1.65,
+    50
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    50
+   ]
+  ]
+ },
+ "water": {
+  "file": "water.csv",
+  "rows": 151,
+  "n_covered_um": [
+   [
+    0.275,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.275,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": []
+ },
+ "calcite_iso": {
+  "file": "calcite_iso.csv",
+  "rows": 2118,
+  "n_covered_um": [
+   [
+    0.28,
+    2.172
+   ],
+   [
+    5.0,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.28,
+    0.379
+   ],
+   [
+    1.5,
+    5.5
+   ],
+   [
+    6.0,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    2.172,
+    5.0
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.379,
+    1.5
+   ],
+   [
+    5.5,
+    6.0
+   ]
+  ]
+ },
+ "tio2_rutile_iso": {
+  "file": "tio2_rutile_iso.csv",
+  "rows": 1196,
+  "n_covered_um": [
+   [
+    0.43,
+    49.8123
+   ]
+  ],
+  "k_covered_um": [
+   [
+    2.451,
+    49.8123
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.43
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.48,
+    2.45
+   ]
+  ]
+ },
+ "zno_iso": {
+  "file": "zno_iso.csv",
+  "rows": 220,
+  "n_covered_um": [
+   [
+    0.45,
+    4.0
+   ]
+  ],
+  "k_covered_um": [],
+  "n_gaps_um": [
+   [
+    0.28,
+    0.45
+   ],
+   [
+    4,
+    50
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    50
+   ]
+  ]
+ },
+ "al2o3_sapphire_iso": {
+  "file": "al2o3_sapphire_iso.csv",
+  "rows": 475,
+  "n_covered_um": [
+   [
+    0.28,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    5.0505,
+    50.0
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": [
+   [
+    0.28,
+    5.05
+   ]
+  ]
+ },
+ "hematite_iso": {
+  "file": "hematite_iso.csv",
+  "rows": 607,
+  "n_covered_um": [
+   [
+    0.27,
+    50.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    0.27,
+    45.4545
+   ]
+  ],
+  "n_gaps_um": [],
+  "k_gaps_um": [
+   [
+    45.46,
+    50
+   ]
+  ]
+ },
+ "dolomite_iso": {
+  "file": "dolomite_iso.csv",
+  "rows": 377,
+  "n_covered_um": [
+   [
+    2.5,
+    40.0
+   ]
+  ],
+  "k_covered_um": [
+   [
+    2.551,
+    38.4615
+   ]
+  ],
+  "n_gaps_um": [
+   [
+    0.28,
+    2.5
+   ]
+  ],
+  "k_gaps_um": [
+   [
+    0.28,
+    2.55
+   ]
+  ]
+ }
+}

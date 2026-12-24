@@ -1,0 +1,531 @@
+{
+ "meta": {
+  "created": "2026-12-24",
+  "how_seen_key": {
+   "opened_full_text_preprint": "arXiv PDF downloaded from the official arXiv Google Cloud bucket and read; the journal version may differ slightly",
+   "opened_full_text": "Publisher/PMC/author-hosted full text downloaded and read",
+   "opened_secondary_source": "Number read in an opened paper that cites the original",
+   "search_snippet": "Number seen only in a web-search summary. Summaries are machine-written: re-check at source before printing",
+   "opened_repository_file": "File read from the GitHub repository archive"
+  },
+  "rule": "value null means no trustworthy figure was found: show \"no data\", never a default"
+ },
+ "facts": [
+  {
+   "id": "eggshell_caco3",
+   "topic": "eggshell",
+   "value": 95,
+   "unit": "% (approx.), calcite",
+   "source": "Ahmed et al., Front. Bioeng. Biotechnol. 9:675364 (2021), CC BY",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/",
+   "how_seen": "opened_full_text",
+   "confidence": "high",
+   "note": "Other reviews: 94-97%"
+  },
+  {
+   "id": "eggshell_organic",
+   "topic": "eggshell",
+   "value": 3.5,
+   "unit": "% (approx.), organic matrix",
+   "source": "Ahmed et al., Front. Bioeng. Biotechnol. 9:675364 (2021), CC BY",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/",
+   "how_seen": "opened_full_text",
+   "confidence": "high"
+  },
+  {
+   "id": "eggshell_mass_share",
+   "topic": "eggshell",
+   "value": 10,
+   "unit": "% of egg weight (approx.; shell plus membrane)",
+   "source": "Ahmed et al., Front. Bioeng. Biotechnol. 9:675364 (2021), CC BY",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/",
+   "how_seen": "opened_full_text",
+   "confidence": "high"
+  },
+  {
+   "id": "egg_production_2018",
+   "topic": "eggshell",
+   "value": 76.7,
+   "unit": "million t eggs/yr",
+   "source": "Ahmed et al., Front. Bioeng. Biotechnol. 9:675364 (2021), CC BY",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/",
+   "how_seen": "opened_full_text",
+   "confidence": "medium-high"
+  },
+  {
+   "id": "egg_production_2020",
+   "topic": "eggshell",
+   "value": 87,
+   "unit": "million t eggs/yr",
+   "source": "Wu et al. 2023 citing FAO/Statista",
+   "url": "https://energyzhao.github.io/pdf/Wu%20et%20al.%202023%20eggshell.pdf",
+   "how_seen": "opened_full_text",
+   "confidence": "medium-high"
+  },
+  {
+   "id": "eggshell_waste_industrial",
+   "topic": "eggshell",
+   "value": 2.3,
+   "unit": "million t/yr, egg-breaking industry (2018)",
+   "source": "Ahmed et al., Front. Bioeng. Biotechnol. 9:675364 (2021), CC BY",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/",
+   "how_seen": "opened_full_text",
+   "confidence": "medium-high",
+   "note": "Consistent with 76.7 Mt x 10% x 30% of eggs processed"
+  },
+  {
+   "id": "eggshell_waste_total",
+   "topic": "eggshell",
+   "value": "8-9",
+   "unit": "million t/yr, all eggs",
+   "source": "Clean Technol. 8(3):69 (2026) and Environ. Eng. Res. review",
+   "url": "https://www.mdpi.com/2571-8797/8/3/69",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "Own check: 87 Mt x 10% = 8.7 Mt. Say \"about 8-9 Mt generated, of which about 2.3 Mt arises at processing plants where collection is realistic\". A 30 Mt claim exists (Sirris) and is an outlier; do not use."
+  },
+  {
+   "id": "shell_powder_vs_pure",
+   "topic": "eggshell",
+   "value": "0.848 vs 0.926",
+   "unit": "reflectance, raw shell powder vs pure CaCO3 at 9 um",
+   "source": "Materials 12(14):2213 (2019), CC BY",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6679200/",
+   "how_seen": "opened_full_text",
+   "confidence": "high",
+   "note": "Waste SHELL powder, not eggshell. Shows organics cost reflectance; treating biogenic CaCO3 as pure calcite is optimistic."
+  },
+  {
+   "id": "shell_powder_calcined_400C",
+   "topic": "eggshell",
+   "value": "0.848 -> 0.956",
+   "unit": "reflectance, as received vs 400 C calcined",
+   "source": "Materials 12(14):2213 (2019), CC BY",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6679200/",
+   "how_seen": "opened_full_text",
+   "confidence": "high",
+   "note": "Above 400 C it sinters and reflectance falls (0.788 at 700 C)"
+  },
+  {
+   "id": "eggshell_brown_pigment",
+   "topic": "eggshell",
+   "value": "protoporphyrin IX",
+   "unit": "main pigment of brown shells; absorbs visible light",
+   "source": "Ostertag 2019, ChemistryOpen",
+   "url": "https://chemistry-europe.onlinelibrary.wiley.com/doi/10.1002/open.201900154",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "Model results for clean calcite apply to white, cleaned shell only"
+  },
+  {
+   "id": "cooling_twh_2021",
+   "topic": "impact",
+   "value": 2000,
+   "unit": "TWh/yr (approx.; ~16% of buildings electricity)",
+   "source": "IEA",
+   "url": "https://www.iea.org/reports/space-cooling-2",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high"
+  },
+  {
+   "id": "cooling_twh_2022",
+   "topic": "impact",
+   "value": 2100,
+   "unit": "TWh/yr (~7% of electricity)",
+   "source": "Our World in Data citing IEA",
+   "url": "https://ourworldindata.org/air-conditioning-causes-around-greenhouse-gas-emissions-will-change-future",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high"
+  },
+  {
+   "id": "cooling_twh_latest",
+   "topic": "impact",
+   "value": 2900,
+   "unit": "TWh/yr; ~10% of annual electricity, up 50% since 2015",
+   "source": "IEA commentary (2026)",
+   "url": "https://www.iea.org/commentaries/cooling-a-hotter-world-el-nino-meets-strong-growth-in-global-electricity-demand",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "Scope may be wider than the 2021/2022 space-cooling series; do not present 2100 -> 2900 as growth"
+  },
+  {
+   "id": "cool_roof_savings",
+   "topic": "impact",
+   "value": "2-44, average about 20",
+   "unit": "% cooling-energy savings",
+   "source": "Haberl & Cho review, as cited by UNSW; EPA compendium similar",
+   "url": "https://www.unsw.edu.au/content/dam/pdfs/ada/built-environment/research-reports/2022-04-high-performance-architecture-research-cluster/2022-04-Volume-1.pdf",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "These are for ordinary cool roofs versus dark roofs, not versus an existing white roof"
+  },
+  {
+   "id": "cool_roof_peak",
+   "topic": "impact",
+   "value": "11-27",
+   "unit": "% peak cooling demand reduction, air-conditioned homes",
+   "source": "US EPA",
+   "url": "https://www.epa.gov/heatislands/using-cool-roofs-reduce-heat-islands",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high"
+  },
+  {
+   "id": "cool_roof_indoor",
+   "topic": "impact",
+   "value": "1.2-3.3",
+   "unit": "C lower maximum indoor temperature, homes without AC",
+   "source": "US EPA",
+   "url": "https://www.epa.gov/heatislands/using-cool-roofs-reduce-heat-islands",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high",
+   "note": "Best single citation for the indoor-comfort claim"
+  },
+  {
+   "id": "indoor_india",
+   "topic": "impact",
+   "value": 2.5,
+   "unit": "C lower daytime indoor air temperature (approx.)",
+   "source": "Bunker et al., Trials (2024) protocol, citing Indian studies",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10792891/",
+   "how_seen": "opened_full_text",
+   "confidence": "medium",
+   "note": "Pools paint, Thermocol insulation and ModRoof"
+  },
+  {
+   "id": "indoor_jamaica",
+   "topic": "impact",
+   "value": "4 (protocol paper) or 2.3 average / 5.1 maximum (manufacturer article)",
+   "unit": "C",
+   "source": "Bunker et al. 2024 vs Sika",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10792891/",
+   "how_seen": "opened_full_text / search_snippet",
+   "confidence": "low",
+   "note": "Sources disagree and it is a before/after comparison; avoid"
+  },
+  {
+   "id": "indoor_southafrica",
+   "topic": "impact",
+   "value": "2.2-4.3",
+   "unit": "C change in mean indoor temperature, painted vs unpainted dwellings",
+   "source": "Kimemia et al. 2020, via Frontiers in Climate (2026)",
+   "url": "https://www.frontiersin.org/journals/climate/articles/10.3389/fclim.2026.1873846/full",
+   "how_seen": "search_snippet",
+   "confidence": "medium"
+  },
+  {
+   "id": "heating_penalty_us",
+   "topic": "impact",
+   "value": 0.065,
+   "unit": "therm/m2/yr US average (0.003 Hawaii to 0.14 Wyoming)",
+   "source": "Levinson & Akbari, Energy Efficiency 3:53-109 (2010), doi 10.1007/s12053-008-9038-2",
+   "url": "https://heatisland.lbl.gov/publications/potential-benefits-cool-roofs",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high",
+   "note": "SIMULATED, commercial buildings. National: 10.4 TWh cooling saved vs 133 million therms extra heating"
+  },
+  {
+   "id": "rc_paint_homes",
+   "topic": "impact",
+   "value": ">7 (high-efficiency) and >12 (typical)",
+   "unit": "% electricity savings, US single-storey homes",
+   "source": "Peoples et al., IJHMT 194:123001 (2022)",
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0017931022004744",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "SIMULATED"
+  },
+  {
+   "id": "uhi",
+   "topic": "impact",
+   "value": 0.2,
+   "unit": "C average ambient decrease per 0.1 city albedo increase",
+   "source": "Santamouris 2014 (Solar Energy 103), via Yale summary",
+   "url": "https://environment-review.yale.edu/rescue-urban-heat-island-0",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "A later paper is quoted at 0.09 C per 0.1. Give the range."
+  },
+  {
+   "id": "co2_gcc_ultrafine",
+   "topic": "materials",
+   "value": 0.054,
+   "unit": "kg CO2e/kg (54.2 kg/t GWP-total, A1-A3)",
+   "source": "CCA-Europe sector EPD, dry ultrafine GCC",
+   "url": "https://calcium-carbonate.org.uk/media/v2ppjdv5/epd-ultra-fine-gcc-dry.pdf",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high",
+   "note": "GWP-GHG 55.7 kg/t in the same EPD"
+  },
+  {
+   "id": "co2_gcc_coarse",
+   "topic": "materials",
+   "value": 0.028,
+   "unit": "kg CO2e/kg (27.8 kg/t)",
+   "source": "CCA-Europe sector EPD, dry coarse GCC",
+   "url": "https://calcium-carbonate.org.uk/media/zbnnefld/epd-coarse-gcc-dry.pdf",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high"
+  },
+  {
+   "id": "co2_eggshell_powder",
+   "topic": "materials",
+   "value": 0.07,
+   "unit": "kg CO2e/kg, grinding to <63 um only",
+   "source": "Portland-cement/eggshell study",
+   "url": "https://doi.org/10.1617/s11527-024-02478-9",
+   "how_seen": "search_snippet",
+   "confidence": "low",
+   "note": "Excludes washing, H2O2, drying and sub-micron milling. HIGHER than mined GCC. Exact paper behind the snippet not confirmed."
+  },
+  {
+   "id": "co2_tio2",
+   "topic": "materials",
+   "value": 4.93,
+   "unit": "kg CO2e/kg",
+   "source": "TDMA industry average, as cited by Chemours, via a market-intelligence page",
+   "url": "https://lightsource.ai/m/categories/pigments-and-tio2",
+   "how_seen": "search_snippet",
+   "confidence": "low-medium",
+   "note": "Third-hand. Rio Tinto uses 5.2 from TDMA. An older DOE report gives 7.56 (sulfate) and 9.34 (chloride) t/t. Use \"about 5, range 5-9\"."
+  },
+  {
+   "id": "co2_baso4",
+   "topic": "materials",
+   "value": null,
+   "unit": "kg CO2e/kg",
+   "source": "No value found",
+   "url": "https://www.climatiq.io/data/emission-factor/c26f24a0-fe85-4482-8dd9-9df20921e2f0",
+   "how_seen": "search_snippet",
+   "confidence": "none",
+   "note": "ecoinvent entries for barite exist but values are hidden. Show \"no data\" in the app; do NOT substitute a guess."
+  },
+  {
+   "id": "co2_acrylic",
+   "topic": "materials",
+   "value": "1.5-2.8",
+   "unit": "kg CO2e/kg",
+   "source": "BASF slide (~1.5, as supplied, water-based), CIDB Malaysia (1.76), PatSnap summary (2.1-2.8)",
+   "url": "https://www.octima.it/wp-content/uploads/2025/06/8_Basf-MorselliKappen.pdf",
+   "how_seen": "search_snippet",
+   "confidence": "low",
+   "note": "Mixed bases (wet dispersion vs solids). Per kg of dry binder is higher. The binder probably dominates the footprint of a CaCO3 paint."
+  },
+  {
+   "id": "co2_precip_silica",
+   "topic": "materials",
+   "value": "4.25-7.26",
+   "unit": "kg CO2e/kg precipitated silica",
+   "source": "Rice-husk LCA (4.25); China nanosilica LCA, Energies (7.26)",
+   "url": "https://www.atlantis-press.com/article/126024512.pdf",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "Synthetic silica is NOT automatically low-carbon"
+  },
+  {
+   "id": "co2_silica_sand",
+   "topic": "materials",
+   "value": "0.023-0.087",
+   "unit": "kg CO2e/kg silica sand by ore quality",
+   "source": "Sustain. Prod. Consum. 49:236-248 (2024)",
+   "url": "https://par.nsf.gov/servlets/purl/10586461",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "Extraction only"
+  },
+  {
+   "id": "co2_glass_powder",
+   "topic": "materials",
+   "value": 0.06,
+   "unit": "kg CO2e/kg (59.6 kg/t, A1-A3), post-consumer ground glass",
+   "source": "Urban Mining CT Pozzotive EPD (ASTM)",
+   "url": "https://www.astm.org/v3/assets/blt5eb0a2cb04534832/blt9ad41c6d438612e3/697b25c96d3eff9bd0feb2ab/1048.Urban_Mining_Pozzotive_EPD.pdf",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high",
+   "note": "Pozzolan grind, coarser than an optical filler"
+  },
+  {
+   "id": "price_tio2",
+   "topic": "materials",
+   "value": 3200,
+   "unit": "USD/t, US import unit value 2025 (est.)",
+   "source": "USGS Mineral Commodity Summaries 2026, via secondary pages",
+   "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium-minerals.pdf",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "2021-2024: 2920, 3450, 3240, 3170"
+  },
+  {
+   "id": "price_barite",
+   "topic": "materials",
+   "value": 220,
+   "unit": "USD/t ground barite, ex-works (latest column of the 2025 edition)",
+   "source": "USGS Mineral Commodity Summaries 2025",
+   "url": "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025_ver.1.1.pdf",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "Mostly drilling grade. Precipitated sub-micron BaSO4 costs more; no price found."
+  },
+  {
+   "id": "price_caco3",
+   "topic": "materials",
+   "value": "200-350",
+   "unit": "USD/t limestone powder",
+   "source": "Ahmed et al., Front. Bioeng. Biotechnol. 9:675364 (2021), CC BY citing Katsuyama 2005",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/",
+   "how_seen": "opened_full_text",
+   "confidence": "low",
+   "note": "2005 data"
+  },
+  {
+   "id": "filler_cost_caco3_paint",
+   "topic": "materials",
+   "value": "<1.5",
+   "unit": "USD filler per 100 m2",
+   "source": "Li et al. 2020 preprint",
+   "url": "https://arxiv.org/abs/2008.03372",
+   "how_seen": "opened_full_text_preprint",
+   "confidence": "low",
+   "note": "Authors' estimate; looks very low for a 400 um coat. Do not headline."
+  },
+  {
+   "id": "price_acrylic_silica",
+   "topic": "materials",
+   "value": null,
+   "unit": "USD/t",
+   "source": "Not found",
+   "url": null,
+   "how_seen": "not found",
+   "confidence": "none"
+  },
+  {
+   "id": "tio2_eu",
+   "topic": "regulation",
+   "value": "No harmonised EU carcinogen classification in force",
+   "unit": "status at Dec 2026",
+   "source": "CJEU press release 99/25; Joined Cases C-71/23 P and C-82/23 P (1 Aug 2025), upholding General Court of 23 Nov 2022",
+   "url": "https://curia.europa.eu/site/upload/docs/application/pdf/2025-08/cp250099en.pdf",
+   "how_seen": "search_snippet",
+   "confidence": "high",
+   "note": "History: the Commission had classified certain POWDER forms as a suspected carcinogen by INHALATION; annulled by the General Court on 23 Nov 2022; appeals by France and the Commission dismissed 1 Aug 2025. Never say \"the EU classifies TiO2 as carcinogenic\"."
+  },
+  {
+   "id": "tio2_e171",
+   "topic": "regulation",
+   "value": "Banned as food additive in the EU",
+   "unit": "separate from CLP; no foods with E171 placed on market from 8 Aug 2022",
+   "source": "BfR",
+   "url": "https://www.bfr.bund.de/en/notification/ecj-upholds-overturning-of-titanium-dioxides-classification-as-probably-carcinogenic-when-inhaled/",
+   "how_seen": "search_snippet",
+   "confidence": "high",
+   "note": "Not relevant to dried paint"
+  },
+  {
+   "id": "pfas_eu",
+   "topic": "regulation",
+   "value": "Proposal, not law",
+   "unit": "ECHA sent RAC and SEAC final opinions to the Commission on 14 Dec 2026",
+   "source": "Chemical Week; NatLawReview; EEB",
+   "url": "https://eeb.org/en/eu-experts-back-a-ban-on-all-pfas-across-all-uses",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high",
+   "note": "SEAC supports a group restriction with derogations and did not accept excluding fluoropolymers. PVDF and PVDF-HFP are fluoropolymers so within the PFAS group. Industry argues they are polymers of low concern. No source found specific to cooling coatings."
+  },
+  {
+   "id": "cpvc_gcc",
+   "topic": "paint",
+   "value": "~46 (theoretical); 53 measured in one latex",
+   "unit": "% PVC",
+   "source": "Prog. Org. Coat. (2017, PII S0300944017304174); J. Coatings Technol. 67(850) (1995)",
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0300944017304174",
+   "how_seen": "search_snippet",
+   "confidence": "medium",
+   "note": "TiO2 in the 1995 paper: 35-40%. CPVC depends on size distribution, binder and dispersion."
+  },
+  {
+   "id": "voids_60pct",
+   "topic": "paint",
+   "value": 43.8,
+   "unit": "% air by volume in dry 60%-solids BaSO4-PMMA",
+   "source": "Alhammadi et al. arXiv:2609.34870",
+   "url": "https://arxiv.org/abs/2609.34870",
+   "how_seen": "opened_full_text_preprint",
+   "confidence": "high",
+   "note": "Dry pigment only 33.7%. TiO2 at 60% solids: 62.5% air"
+  },
+  {
+   "id": "above_cpvc",
+   "topic": "paint",
+   "value": "scrub resistance falls, hiding rises as PVC rises",
+   "unit": "qualitative",
+   "source": "US patents 4243430 and 7041727",
+   "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7041727",
+   "how_seen": "search_snippet",
+   "confidence": "medium"
+  },
+  {
+   "id": "abrasion",
+   "topic": "paint",
+   "value": "CaCO3 84, BaSO4 150, commercial 104",
+   "unit": "mg per 1000 cycles, Taber (lower is better)",
+   "source": "Li et al. 2020, 2021",
+   "url": "https://arxiv.org/abs/2011.01161",
+   "how_seen": "opened_full_text_preprint",
+   "confidence": "high"
+  },
+  {
+   "id": "short_weathering",
+   "topic": "durability",
+   "value": "no change within 0.5%",
+   "unit": "3 weeks outdoors",
+   "source": "Li et al. 2020, 2021",
+   "url": "https://arxiv.org/abs/2011.01161",
+   "how_seen": "opened_full_text_preprint",
+   "confidence": "high",
+   "note": "Three weeks says nothing about roof lifetime"
+  },
+  {
+   "id": "aged_white_paint_6mo",
+   "topic": "durability",
+   "value": "0.832 -> 0.725 unwashed, 0.769 washed",
+   "unit": "solar reflectance, 6 months, Chengdu",
+   "source": "Nat. Commun. 13:4805 (2022), CC BY",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9381728/",
+   "how_seen": "opened_full_text",
+   "confidence": "high",
+   "note": "Best opened soiling number. Special anti-soiling TiO2 coating: 0.931 -> 0.915"
+  },
+  {
+   "id": "aged_3yr_loss",
+   "topic": "durability",
+   "value": "0.13 / 0.05 / 0.10",
+   "unit": "mean 3-yr reflectance loss for initial 0.60-0.80: hot-humid FL / hot-dry AZ / third climate",
+   "source": "Sleiman et al. 2011 (LBNL)",
+   "url": "https://www.osti.gov/pages/servlets/purl/1212428",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high",
+   "note": "Third climate probably Ohio (not verified). Maximum loss 0.30"
+  },
+  {
+   "id": "aged_formula",
+   "topic": "durability",
+   "value": "rho_aged = 0.2 + 0.65*(rho_initial - 0.2)",
+   "unit": "field-applied coatings, California Title 24",
+   "source": "Title 24 fact sheets (2016/2019)",
+   "url": "https://www.stancounty.com/planning/guidelines/nonresidentia-reroof.pdf",
+   "how_seen": "search_snippet",
+   "confidence": "medium-high",
+   "note": "Regulatory estimate, not physics. 0.80 -> 0.59; 0.95 -> 0.69 (own arithmetic, extrapolated beyond the products it was built on). Implies most super-white paints lose daytime sub-ambient cooling unless kept clean."
+  },
+  {
+   "id": "reflectance_needed",
+   "topic": "durability",
+   "value": ">=0.90",
+   "unit": "solar reflectance for sub-ambient daytime cooling (rule of thumb)",
+   "source": "Nat. Commun. 13:4805 (2022)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9381728/",
+   "how_seen": "opened_full_text",
+   "confidence": "medium",
+   "note": "Climate-dependent; the app should compute it"
+  }
+ ]
+}

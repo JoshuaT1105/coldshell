@@ -1,0 +1,52 @@
+#stage { container-type: inline-size; display: flex; flex-direction: column; background: linear-gradient(var(--zenith-deep) 0, var(--zenith) 26%, #1560d6 44%, #5a9df0 58%, #a9d4ff 70%); }
+#stage .sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* sized by the stage, which is much narrower than the window when the recipe panel is beside it */
+#stage .sun { position: absolute; right: clamp(-46px, calc(18cqw - 150px), 90px); top: clamp(-140px, -10cqw, -58px); width: clamp(118px, 24cqw, 270px); aspect-ratio: 1; border-radius: 50%; background: var(--yolk); box-shadow: 0 0 0 clamp(9px, 2.2cqw, 26px) rgb(255 200 60 / .28), 0 0 0 clamp(20px, 5cqw, 62px) rgb(255 214 110 / .14); transition: transform 1.4s ease; }
+#stage .dark { position: absolute; inset: 0; background: linear-gradient(#030a24, #081a4a 45%, #21407f 72%); opacity: 0; transition: opacity 1.2s ease; }
+#stage .dark svg { width: 100%; height: 60%; }
+#stage.night .dark { opacity: 1; } #stage.night .sun { transform: translateY(-160%); }
+#stage .view { position: relative; flex: 1; min-height: 0; }
+#stage .view canvas { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; cursor: grab; touch-action: pan-y; } #stage .view canvas.on { opacity: 1; } #stage .view canvas:active { cursor: grabbing; }
+#stage .view canvas:focus-visible { outline-offset: -4px; }
+
+#stage .tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#stage .tag { position: absolute; left: 0; top: 0; padding: 3px 10px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 15px; line-height: 1.35; white-space: nowrap; opacity: 0; transition: opacity .3s; }
+#stage .tag.on { opacity: 1; }
+#stage .tag.sunny { background: var(--yolk); } #stage .tag.hot { background: var(--heat); color: #fff; } #stage .tag.sky-heat { background: var(--heat-soft); }
+#stage .rule { position: absolute; left: 0; top: 0; width: 11px; border: 2px solid var(--ink); border-right: 0; opacity: 0; transition: opacity .3s; } #stage .rule.on { opacity: 1; }
+#stage .dot { position: absolute; left: 0; top: 0; width: 2px; background: #fff; transform-origin: 0 0; opacity: 0; transition: opacity .3s; } #stage .dot.on { opacity: 1; }
+#stage .scale { position: absolute; right: 14px; bottom: 12px; padding: 5px 10px 7px; border-radius: 9px; background: rgb(13 27 61 / .82); color: #fff; font-size: 15px; line-height: 1.2; font-variant-numeric: tabular-nums; text-align: center; }
+#stage .scale i { display: block; height: 7px; margin: 4px auto 0; border: 2px solid #fff; border-top: 0; }
+
+#stage .pause { position: absolute; right: 14px; bottom: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 9px; background: rgb(13 27 61 / .82); color: #fff; cursor: pointer; } #stage .pause:hover { background: var(--ink); }
+#stage .scale:has(~ .pause) { right: 66px; }
+
+/* the strip is the clay under the paint; it changes shape with the width of the stage */
+#stage .strip { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 330px); grid-template-areas: 'zoom said air'; gap: 8px 30px; align-items: start; padding: 14px clamp(16px, 2.4cqw, 34px) 16px; background: #38170f; color: #fff3e6; }
+#stage .zoom { grid-area: zoom; } #stage .said { grid-area: said; } #stage .air { grid-area: air; }
+#stage .strip .seg { background: rgb(255 243 230 / .15); flex-wrap: nowrap; } #stage .strip .seg button[aria-pressed=true] { color: var(--ink); }
+#stage .strip p { max-width: none; margin: 0; }
+#stage .said b { display: block; font: 700 clamp(19px, 2.2cqw, 24px)/1.25 var(--display); text-wrap: balance; } #stage .said .warm { display: block; margin-top: 4px; font-size: 16px; line-height: 1.4; }
+#stage .line { display: inline-block; width: 26px; height: 14px; margin: 0 .3em 0 .1em; vertical-align: -.08em; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#stage .line.sunlight { stroke: var(--yolk); } #stage .line.heat { stroke: #ff5c8f; } #stage .line.back { stroke: var(--heat-soft); stroke-dasharray: 5 6; }
+#stage .air { display: grid; grid-template-columns: auto 1fr; justify-items: start; gap: 6px 12px; align-items: center; } #stage .air > b { font: 700 19px/1.2 var(--display); } #stage .air p { grid-column: 1 / -1; font-size: 15px; line-height: 1.35; min-height: 2.7em; }
+#stage .how { font-size: 15px; line-height: 1.4; } #stage .how summary { min-height: 32px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; } #stage .how summary::before { content: none; }
+#stage .how p { position: absolute; left: 0; bottom: 100%; width: min(100%, 460px); padding: 14px 18px; background: #38170f; z-index: 1; }
+#stage .solo .seg[aria-label='Zoom level'] { display: none; }
+@container (max-width: 1060px) {
+  #stage .strip { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'said said' 'zoom air'; gap: 10px 26px; }
+  #stage .air { grid-template-columns: auto auto minmax(0, 1fr); } #stage .air p { grid-column: auto; }
+}
+@container (max-width: 800px) { #stage .air { grid-template-columns: auto 1fr; } #stage .air p { grid-column: 1 / -1; min-height: 0; } }
+/* phones: headline, picture, the sunlight sentence and the air switch fill the first screen; the rest follows just below */
+@media (max-width: 620px) {
+  .hero { height: auto; min-height: 0; } .hero .stage { position: relative; }
+  #stage .view { min-height: max(calc(100svh - var(--top) - 72px - 134px), calc(var(--lead, 330px) + 235px)); }
+  #stage .strip { grid-template-columns: 1fr; grid-template-areas: 'day' 'switch' 'note' 'warm' 'zoom'; gap: 9px; padding: 11px 14px 10px; }
+  #stage .said, #stage .air { display: contents; }
+  #stage .said b { grid-area: day; font-size: 19px; line-height: 1.2; } #stage .said .warm { grid-area: warm; margin: 0; font-size: 15px; line-height: 1.35; }
+  #stage .air > b, #stage .air .seg { grid-area: switch; align-self: center; } #stage .air .seg { justify-self: start; margin-left: 112px; } #stage .air p { grid-area: note; }
+  #stage .zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; } #stage .how p { width: 100%; }
+  #stage .tag { font-size: 14px; padding: 2px 8px; } #stage .scale { font-size: 14px; bottom: 9px; } #stage .pause { right: 10px; bottom: 9px; } #stage .scale:has(~ .pause) { right: 62px; }
+}
+#stage.night .rule { border-color: #fff; }

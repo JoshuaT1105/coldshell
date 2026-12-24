@@ -1,0 +1,6 @@
+node_modules/
+dist/
+target/
+spike/
+.venv/
+__pycache__/

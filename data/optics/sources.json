@@ -1,0 +1,1638 @@
+{
+ "generated": "2026-12-24",
+ "convention": "m = n + i k, k >= 0, wavelength in vacuum/air as given by each source (difference < 3e-4 relative)",
+ "blank_cell": "no usable value in that source; NOT zero",
+ "rii_database": "polyanskiy/refractiveindex.info-database branch main, archive downloaded 2026-12-24 (changelog head 2026-05-24)",
+ "model_k_floor": "model k below 1e-09 is written as blank",
+ "not_found": {
+  "PVDF": "no page in refractiveindex.info",
+  "CaSO4": "Querry gypsum pages exist, not extracted",
+  "Cr2O3": "no page",
+  "eggshell": "no optical constants found",
+  "cellulose_k": "no k page",
+  "calcite_measured_IR": "Lane 1999, Long 1993, Thompson 1998 and Querry not reachable from this environment",
+  "BaSO4_measured": "no measured n,k table found"
+ },
+ "licences": {
+  "refractiveindex.info": "CC0-1.0",
+  "SOPRA": "freely available per solcore docs",
+  "arXiv": "values taken from a table (calcite) and a figure (BaSO4)"
+ },
+ "materials": {
+  "calcite_o": {
+   "description": "calcite CaCO3, ordinary ray",
+   "segments": [
+    {
+     "range_um": [
+      0.28,
+      2.172
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "main/CaCO3/nk/Ghosh-o",
+     "reference": "G. Ghosh. Dispersion-equation coefficients for the refractive index and birefringence of calcite and quartz crystals. Opt. Commun. 163, 95-102 (1999)",
+     "sample": "Ordinary ray (o). Room temperature.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      0.28,
+      5.5
+     ],
+     "provides": "k",
+     "origin": "refractiveindex.info",
+     "page": "specs/crystran/optical/CaCO3-o",
+     "reference": "Crystran Ltd. The Crystran handbook of infra-red and ultra-violet optical materials (5th edition, 2023) See also Crystran CaCO3 online data sheet",
+     "sample": "Calcite, or Iceland Spar, is a strongly birefringent material and is used for polarisers and retardation plates. Calcite is often mined naturally. Crystran Ltd has a stock of small calcite \"rhombs\" of good clear optical quality. Calcite cuts and polishes well. CLEAVEAGE PLANE: There can be confusion in the definition of the cleavage plane in calcite. Conventionally this has always been referred to as {10-11} but recent papers on AFM studies use {10-14}. Calcite cleaves between the bonds of the CO3 groups (in the CO3 layer). The CO3 group are offset relative to each other and inclined to the c axis giving 3 cleavage directions defining a rhomb. Following the {10-11} nomenclature the unit cell requires ¼ the length of the c axis as measured from XRD (on a dimension 4 times longer). The correct Miller indices are {10-14} but the conventional {10-11} is often used in order not to confuse and for easier comparison. (1) REFERENCES: 1. Private Communication. J.A.Elliott. Dept. Materials Science, University of Cambridge. 2011 2. Crystallography - LINK to: Practical Crystal Measurement. A.E.H.Tutton, Vol2, page 1329 3. Linear Thermal Expansion of Calcite - Link to: Mineral Society of America, Linear Thermal Expansion of Calcite. WEBLINKS: http://webmineral.com/data/Calcite.shtml - Has further information regarding Calcite. Optical data are for ordinary ray (o).",
+     "licence": "CC0-1.0 (database)",
+     "note": "k = 0 rows of the source (0.380-1.10 um) are below its detection limit and are BLANK here"
+    },
+    {
+     "range_um": [
+      5.0,
+      5.999
+     ],
+     "provides": "n",
+     "origin": "computed here from published oscillator parameters (Table 1, 300 K)",
+     "reference": "Th. Posch et al., Carbonates in space, arXiv:0706.3963v2 (2007), Lorentz fit to polarized reflectance 5-120 um",
+     "licence": "parameters are published facts; paper under arXiv terms",
+     "sample": "calcite single crystal, 300 K, E perp c",
+     "note": ""
+    },
+    {
+     "range_um": [
+      6.0,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "computed here from published oscillator parameters (Table 1, 300 K)",
+     "reference": "Th. Posch et al., Carbonates in space, arXiv:0706.3963v2 (2007), Lorentz fit to polarized reflectance 5-120 um",
+     "licence": "parameters are published facts; paper under arXiv terms",
+     "sample": "calcite single crystal, 300 K, E perp c",
+     "note": "k between the phonon bands (about 7.6-11, 12-13.8, 14.3-28 um) is the wing of a constant-damping Lorentzian, not a measurement; at 5-5.5 um the same wing is about 10x above the measured Crystran k, so treat it as an upper estimate"
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      2.172,
+      5.0
+     ],
+     "n_before": 1.6209,
+     "n_after": 1.418
+    },
+    {
+     "between_um": [
+      5.999,
+      6.0
+     ],
+     "n_before": 1.081,
+     "n_after": 1.0802
+    }
+   ],
+   "n_missing_um": [
+    [
+     2.172,
+     5.0
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.379,
+     1.5
+    ],
+    [
+     5.5,
+     6.0
+    ]
+   ],
+   "warnings": [
+    "k 0.38-1.1 um: Crystran gives 0 (below its detection limit; not zero, unknown). 1.1-1.5 um: the source has no points. Run a sensitivity case.",
+    "Crystran is optical-grade natural calcite. Eggshell holds organic matrix and pigments, so its k is higher; no eggshell k data were found."
+   ]
+  },
+  "calcite_e": {
+   "description": "calcite CaCO3, extraordinary ray",
+   "segments": [
+    {
+     "range_um": [
+      0.28,
+      2.172
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "main/CaCO3/nk/Ghosh-e",
+     "reference": "G. Ghosh. Dispersion-equation coefficients for the refractive index and birefringence of calcite and quartz crystals. Opt. Commun. 163, 95-102 (1999)",
+     "sample": "Extraordinary ray (e). Room temperature",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      0.28,
+      5.5
+     ],
+     "provides": "k",
+     "origin": "refractiveindex.info",
+     "page": "specs/crystran/optical/CaCO3-o",
+     "reference": "Crystran Ltd. The Crystran handbook of infra-red and ultra-violet optical materials (5th edition, 2023) See also Crystran CaCO3 online data sheet",
+     "sample": "Calcite, or Iceland Spar, is a strongly birefringent material and is used for polarisers and retardation plates. Calcite is often mined naturally. Crystran Ltd has a stock of small calcite \"rhombs\" of good clear optical quality. Calcite cuts and polishes well. CLEAVEAGE PLANE: There can be confusion in the definition of the cleavage plane in calcite. Conventionally this has always been referred to as {10-11} but recent papers on AFM studies use {10-14}. Calcite cleaves between the bonds of the CO3 groups (in the CO3 layer). The CO3 group are offset relative to each other and inclined to the c axis giving 3 cleavage directions defining a rhomb. Following the {10-11} nomenclature the unit cell requires ¼ the length of the c axis as measured from XRD (on a dimension 4 times longer). The correct Miller indices are {10-14} but the conventional {10-11} is often used in order not to confuse and for easier comparison. (1) REFERENCES: 1. Private Communication. J.A.Elliott. Dept. Materials Science, University of Cambridge. 2011 2. Crystallography - LINK to: Practical Crystal Measurement. A.E.H.Tutton, Vol2, page 1329 3. Linear Thermal Expansion of Calcite - Link to: Mineral Society of America, Linear Thermal Expansion of Calcite. WEBLINKS: http://webmineral.com/data/Calcite.shtml - Has further information regarding Calcite. Optical data are for ordinary ray (o).",
+     "licence": "CC0-1.0 (database)",
+     "note": "k = 0 rows of the source (0.380-1.10 um) are below its detection limit and are BLANK here. SURROGATE: the page is for the ordinary ray; no k page exists for the extraordinary ray"
+    },
+    {
+     "range_um": [
+      5.0,
+      5.999
+     ],
+     "provides": "n",
+     "origin": "computed here from published oscillator parameters (Table 1, 300 K)",
+     "reference": "Th. Posch et al., Carbonates in space, arXiv:0706.3963v2 (2007), Lorentz fit to polarized reflectance 5-120 um",
+     "licence": "parameters are published facts; paper under arXiv terms",
+     "sample": "calcite single crystal, 300 K, E par c",
+     "note": ""
+    },
+    {
+     "range_um": [
+      6.0,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "computed here from published oscillator parameters (Table 1, 300 K)",
+     "reference": "Th. Posch et al., Carbonates in space, arXiv:0706.3963v2 (2007), Lorentz fit to polarized reflectance 5-120 um",
+     "licence": "parameters are published facts; paper under arXiv terms",
+     "sample": "calcite single crystal, 300 K, E par c",
+     "note": "k between the phonon bands (about 7.6-11, 12-13.8, 14.3-28 um) is the wing of a constant-damping Lorentzian, not a measurement; at 5-5.5 um the same wing is about 10x above the measured Crystran k, so treat it as an upper estimate"
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      2.172,
+      5.0
+     ],
+     "n_before": 1.4761,
+     "n_after": 1.4953
+    },
+    {
+     "between_um": [
+      5.999,
+      6.0
+     ],
+     "n_before": 1.4845,
+     "n_after": 1.4845
+    }
+   ],
+   "n_missing_um": [
+    [
+     2.172,
+     5.0
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.379,
+     1.5
+    ],
+    [
+     5.5,
+     6.0
+    ]
+   ],
+   "warnings": [
+    "k 0.38-1.1 um: Crystran gives 0 (below its detection limit; not zero, unknown). 1.1-1.5 um: the source has no points. Run a sensitivity case.",
+    "Crystran is optical-grade natural calcite. Eggshell holds organic matrix and pigments, so its k is higher; no eggshell k data were found.",
+    "k 0.28-5.5 um is copied from the ordinary ray."
+   ]
+  },
+  "baso4": {
+   "description": "barite BaSO4, orientation-averaged, FIRST-PRINCIPLES (not measured)",
+   "segments": [
+    {
+     "range_um": [
+      6.6093,
+      29.786
+     ],
+     "provides": "nk",
+     "origin": "digitised here from Fig. 3 (930 dpi raster tiles) with tools/optics/digitise_baso4.py",
+     "reference": "Z. Tong et al., arXiv:2101.05053v3 (2021), first-principles; published as Mater. Today Phys. 2022",
+     "licence": "digitised facts from an arXiv figure",
+     "sample": "",
+     "note": "n about +/-0.03, k about +/-5 % on flat parts; peak heights less certain; k hidden by plot markers beyond 26.6 um"
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     6.6
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     6.6
+    ],
+    [
+     26.6,
+     30
+    ]
+   ],
+   "warnings": [
+    "k 11.2-16.4 um is a broad plateau (0.2-2) with a kink at 11.2 um. It looks like one polarization with a very wide TO-LO gap in the model; no measurement was found to confirm it. Emissivity at 11-13 um from this file is uncertain."
+   ]
+  },
+  "tio2_rutile_o": {
+   "description": "rutile TiO2, ordinary ray",
+   "segments": [
+    {
+     "range_um": [
+      0.43,
+      1.53
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "main/TiO2/nk/Devore-o",
+     "reference": "J. R. Devore. Refractive indices of rutile and sphalerite. J. Opt. Soc. Am. 41, 416-419 (1951)",
+     "sample": "Ordinary ray (o); Room temperature.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      1.6,
+      2.4
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "main/TiO2/nk/Bond-o",
+     "reference": "W. L. Bond. Measurement of the refractive indices of several crystals. J. Appl. Phys. 36, 1674-1677 (1965)",
+     "sample": "Ordinary ray (o); Room temperature.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      2.45098,
+      14.28571
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/TiO2/nk/Kischkat",
+     "reference": "J. Kischkat, S. Peters, B. Gruska, M. Semtsiv, M. Chashnikova, M. Klinkmüller, O. Fedosenko, S. Machulik, A. Aleksandrova, G. Monastyrskyi, Y. Flores, W. T. Masselink. Mid-infrared optical properties of thin films of aluminum oxide, titanium dioxide, silicon dioxide, aluminum nitride, and silicon nitride. Appl. Opt. 51, 6789-6798 (2012) (Numerical data kindly provided by Jan Kischkat)",
+     "sample": "352-nm single layer on Si substrate. Prepared by room temperature reactive sputter deposition using TiO2 target.Data on the influence of deposition conditions on the optical properties of the film can be found in the original publication.Data on the refractive index (n) in the visible can be found in the original publication.",
+     "licence": "CC0-1.0 (database)",
+     "note": "SURROGATE: sputtered/ALD thin film, not a rutile crystal; o and e are the same here"
+    },
+    {
+     "range_um": [
+      14.36601527,
+      49.81226887
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/TiO2/nk/Siefke",
+     "reference": "T. Siefke, S. Kroker, K. Pfeiffer, O. Puffky, K. Dietrich, D. Franta, I. Ohlídal, A. Szeghalmi, E.-B. Kley, A. Tünnermann. Materials pushing the application limits of wire grid polarizers further into the deep ultraviolet spectral range. Adv. Opt. Mater. 4, 1780–1786 (2016) (Numerical data kindly provided by Thomas Siefke)",
+     "sample": "Film: prepared by ALD, 350 nm TiO2. See Ratzsch et al. Nanotechnology 26, 024003 (2015). Measurement: ellipsometer Jobin Yvon UVISEL2 VUV: 1.5–8.7 eV; ellipsometer Jobin Yvon UVISEL: 0.6–6.5 eV; ellipsometer Woollam IRVASE: 300–6500 cm-1; spectrophotometer McPhersom VUVas 2000: 5.6–10.3 eV; spectrophotometer Perkin Elmer Lambda 1050: 0.5-6.7 eV; spectrophotometer Bruker Vertex 80v: 80-7500 cm-1. Fit model: universal dispersion model. See Franta et al. Appl. Opt. 54, 9108–9119 (2015).\"",
+     "licence": "CC0-1.0 (database)",
+     "note": "SURROGATE: sputtered/ALD thin film, not a rutile crystal; o and e are the same here"
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      1.53,
+      1.6
+     ],
+     "n_before": 2.4538,
+     "n_after": 2.4413
+    },
+    {
+     "between_um": [
+      2.4,
+      2.45098
+     ],
+     "n_before": 2.4088,
+     "n_after": 2.3921
+    },
+    {
+     "between_um": [
+      14.28571,
+      14.36601527
+     ],
+     "n_before": 0.7579,
+     "n_after": 0.7388
+    }
+   ],
+   "n_missing_um": [
+    [
+     0.28,
+     0.43
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     2.45
+    ]
+   ],
+   "warnings": [
+    "No ordinary-ray UV data; tools/build_model.py uses the SOPRA UV values for both rays."
+   ]
+  },
+  "tio2_rutile_e": {
+   "description": "rutile TiO2, extraordinary ray",
+   "segments": [
+    {
+     "range_um": [
+      0.27,
+      0.42
+     ],
+     "provides": "nk",
+     "origin": "SOPRA database file TIO2.MAT, from the solcore 5.10.1 sdist on PyPI",
+     "reference": "SOPRA list says 'Titanium Dioxide (probably crystal)'. Assigned to the e ray here because n matches DeVore (e) within 0.03 at 0.45 um",
+     "licence": "SOPRA data described as freely available; solcore is LGPL-3.0",
+     "sample": "",
+     "note": "k = 0 rows (>=0.38 um) blank"
+    },
+    {
+     "range_um": [
+      0.43,
+      1.53
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "main/TiO2/nk/Devore-e",
+     "reference": "J. R. Devore. Refractive indices of rutile and sphalerite. J. Opt. Soc. Am. 41, 416-419 (1951)",
+     "sample": "Extraordinary ray (e); Room temperature",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      1.6,
+      2.4
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "main/TiO2/nk/Bond-e",
+     "reference": "W. L. Bond. Measurement of the refractive indices of several crystals. J. Appl. Phys. 36, 1674-1677 (1965)",
+     "sample": "Extraordinary ray (e); Room temperature.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      2.45098,
+      14.28571
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/TiO2/nk/Kischkat",
+     "reference": "J. Kischkat, S. Peters, B. Gruska, M. Semtsiv, M. Chashnikova, M. Klinkmüller, O. Fedosenko, S. Machulik, A. Aleksandrova, G. Monastyrskyi, Y. Flores, W. T. Masselink. Mid-infrared optical properties of thin films of aluminum oxide, titanium dioxide, silicon dioxide, aluminum nitride, and silicon nitride. Appl. Opt. 51, 6789-6798 (2012) (Numerical data kindly provided by Jan Kischkat)",
+     "sample": "352-nm single layer on Si substrate. Prepared by room temperature reactive sputter deposition using TiO2 target.Data on the influence of deposition conditions on the optical properties of the film can be found in the original publication.Data on the refractive index (n) in the visible can be found in the original publication.",
+     "licence": "CC0-1.0 (database)",
+     "note": "SURROGATE: sputtered/ALD thin film, not a rutile crystal; o and e are the same here"
+    },
+    {
+     "range_um": [
+      14.36601527,
+      49.81226887
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/TiO2/nk/Siefke",
+     "reference": "T. Siefke, S. Kroker, K. Pfeiffer, O. Puffky, K. Dietrich, D. Franta, I. Ohlídal, A. Szeghalmi, E.-B. Kley, A. Tünnermann. Materials pushing the application limits of wire grid polarizers further into the deep ultraviolet spectral range. Adv. Opt. Mater. 4, 1780–1786 (2016) (Numerical data kindly provided by Thomas Siefke)",
+     "sample": "Film: prepared by ALD, 350 nm TiO2. See Ratzsch et al. Nanotechnology 26, 024003 (2015). Measurement: ellipsometer Jobin Yvon UVISEL2 VUV: 1.5–8.7 eV; ellipsometer Jobin Yvon UVISEL: 0.6–6.5 eV; ellipsometer Woollam IRVASE: 300–6500 cm-1; spectrophotometer McPhersom VUVas 2000: 5.6–10.3 eV; spectrophotometer Perkin Elmer Lambda 1050: 0.5-6.7 eV; spectrophotometer Bruker Vertex 80v: 80-7500 cm-1. Fit model: universal dispersion model. See Franta et al. Appl. Opt. 54, 9108–9119 (2015).\"",
+     "licence": "CC0-1.0 (database)",
+     "note": "SURROGATE: sputtered/ALD thin film, not a rutile crystal; o and e are the same here"
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      0.42,
+      0.43
+     ],
+     "n_before": 3.1856,
+     "n_after": 3.2402
+    },
+    {
+     "between_um": [
+      1.53,
+      1.6
+     ],
+     "n_before": 2.71,
+     "n_after": 2.6902
+    },
+    {
+     "between_um": [
+      2.4,
+      2.45098
+     ],
+     "n_before": 2.6501,
+     "n_after": 2.3921
+    },
+    {
+     "between_um": [
+      14.28571,
+      14.36601527
+     ],
+     "n_before": 0.7579,
+     "n_after": 0.7388
+    }
+   ],
+   "n_missing_um": [],
+   "k_missing_um": [
+    [
+     0.37,
+     2.45
+    ]
+   ],
+   "warnings": [
+    "Assignment of the UV part to the e ray is our inference.",
+    "k is missing across the 0.38-0.42 um band edge."
+   ]
+  },
+  "tio2_anatase_film": {
+   "description": "anatase TiO2 thin film",
+   "segments": [
+    {
+     "range_um": [
+      0.27012,
+      0.82656
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/TiO2/nk/Jolivet-anatase",
+     "reference": "A. Jolivet, C. Labbé, C. Frilay, O. Debieu, P. Marie, B. Horcholle, F. Lemarié, X. Portier, C. Grygiel, S. Duprey, W. Jadwisienczak, D. Ingram, M. Upadhyay, A. David, A. Fouchet, U. Lüders, J. Cardin. Structural, optical, and electrical properties of TiO2 thin films deposited by ALD: Impact of the substrate, the deposited thickness and the deposition temperature. Appl. Surf. Sci. 608, 155214 (2023) (Numerical data kindly provided by Julien Cardin)",
+     "sample": "TiO2 anatase thin film deposited by ALD at 300 °C",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.8266,
+     50
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.37,
+     50
+    ]
+   ],
+   "warnings": [
+    "Model k is clipped to 0 just below the gap; blank here. No data beyond 0.827 um."
+   ]
+  },
+  "fused_silica": {
+   "description": "fused silica SiO2 (0.405 mm plate)",
+   "segments": [
+    {
+     "range_um": [
+      0.270022,
+      49.9344
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/SiO2/nk/Franta",
+     "reference": "D. Franta, D. Nečas, I. Ohlídal. A. Giglia. Optical characterization of SiO2 thin films using universal dispersion model over wide spectral range. Proc. SPIE 9890, 989014 (2016) (Numerical data kindly provided by Daniel Franta)",
+     "sample": "Fused silica SiO2 plate; Thickness 0.405 mm; Heterogenous data processing combining ellipsometric and spectrophotometric measurements with tabulated refractive index data (SCHOTT Lithosil Q2 product sheet) and Palik's tabulated data in EUV (only the spectral distribution of the imaginary part of the susceptibility and not the absolute value was fitted); Room temperature.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [],
+   "k_missing_um": [
+    [
+     0.28,
+     1.33
+    ],
+    [
+     1.42,
+     1.88
+    ]
+   ],
+   "warnings": [
+    "k below 1e-9 in the dispersion model is blank: transparent, not measured."
+   ]
+  },
+  "fused_silica_kitamura": {
+   "description": "silica glass, Kitamura 2007 model of Popova 1972 data (IR cross-check)",
+   "segments": [
+    {
+     "range_um": [
+      7.0,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/SiO2/nk/Popova",
+     "reference": "1) S. Popova, T. Tolstykh, V. Vorobev. Optical characteristics of amorphous quartz in the 1400–200 cm-1 region, Opt. Spectrosc. 33, 444–445 (1972), as cited in Ref. 2 2) R. Kitamura, L. Pilon, M. Jonasz. Optical constants of silica glass from extreme ultraviolet to far infrared at near room temperature. Appl. Opt. 33, 8118-8133 (2007) * Ref. 2 provides a model for calculating optical constants; model parameters are derived by fitting experimental data from Ref. 1. [Calculation script (Python)]",
+     "sample": "Room temperature.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     7
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     7
+    ]
+   ],
+   "warnings": []
+  },
+  "sodalime_clear": {
+   "description": "soda-lime window glass, clear",
+   "segments": [
+    {
+     "range_um": [
+      0.31,
+      4.6
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "glass/misc/soda-lime/nk/Rubin-clear",
+     "reference": "M. Rubin. Optical properties of soda lime silica glasses. Sol. Energy Mater. 12, 275-288 (1985)",
+     "sample": "Clear soda lime silica window glass",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      5.0,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "glass/misc/soda-lime/nk/Rubin-IR",
+     "reference": "M. Rubin. Optical properties of soda lime silica glasses. Sol. Energy Mater. 12, 275-288 (1985)",
+     "sample": "Soda lime silica window glass in the far-infrared. Opticsl constants are same for clear, colored (bronze, grey, green) and low-iron glass.",
+     "licence": "CC0-1.0 (database)",
+     "note": "same IR data for all tints"
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      4.6,
+      5.0
+     ],
+     "n_before": 1.4461,
+     "n_after": 1.397
+    }
+   ],
+   "n_missing_um": [
+    [
+     0.28,
+     0.31
+    ],
+    [
+     4.6,
+     5
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     0.31
+    ],
+    [
+     4.6,
+     5
+    ]
+   ],
+   "warnings": [
+    "Window glass, not container glass: iron and chromium in waste bottles differ."
+   ]
+  },
+  "sodalime_green": {
+   "description": "soda-lime window glass, green",
+   "segments": [
+    {
+     "range_um": [
+      0.32,
+      4.6
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "glass/misc/soda-lime/nk/Rubin-green",
+     "reference": "M. Rubin. Optical properties of soda lime silica glasses. Sol. Energy Mater. 12, 275-288 (1985)",
+     "sample": "Green soda lime silica window glass",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      5.0,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "glass/misc/soda-lime/nk/Rubin-IR",
+     "reference": "M. Rubin. Optical properties of soda lime silica glasses. Sol. Energy Mater. 12, 275-288 (1985)",
+     "sample": "Soda lime silica window glass in the far-infrared. Opticsl constants are same for clear, colored (bronze, grey, green) and low-iron glass.",
+     "licence": "CC0-1.0 (database)",
+     "note": "same IR data for all tints"
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      4.6,
+      5.0
+     ],
+     "n_before": 1.4461,
+     "n_after": 1.397
+    }
+   ],
+   "n_missing_um": [
+    [
+     0.28,
+     0.32
+    ],
+    [
+     4.6,
+     5
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     0.32
+    ],
+    [
+     4.6,
+     5
+    ]
+   ],
+   "warnings": [
+    "Window glass, not container glass: iron and chromium in waste bottles differ."
+   ]
+  },
+  "sodalime_lowiron": {
+   "description": "soda-lime window glass, lowiron",
+   "segments": [
+    {
+     "range_um": [
+      0.31,
+      4.6
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "glass/misc/soda-lime/nk/Rubin-lowiron",
+     "reference": "M. Rubin. Optical properties of soda lime silica glasses. Sol. Energy Mater. 12, 275-288 (1985)",
+     "sample": "Low-iron soda lime silica window glass",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      5.0,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "glass/misc/soda-lime/nk/Rubin-IR",
+     "reference": "M. Rubin. Optical properties of soda lime silica glasses. Sol. Energy Mater. 12, 275-288 (1985)",
+     "sample": "Soda lime silica window glass in the far-infrared. Opticsl constants are same for clear, colored (bronze, grey, green) and low-iron glass.",
+     "licence": "CC0-1.0 (database)",
+     "note": "same IR data for all tints"
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      4.6,
+      5.0
+     ],
+     "n_before": 1.4461,
+     "n_after": 1.397
+    }
+   ],
+   "n_missing_um": [
+    [
+     0.28,
+     0.31
+    ],
+    [
+     4.6,
+     5
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     0.31
+    ],
+    [
+     4.6,
+     5
+    ]
+   ],
+   "warnings": [
+    "Window glass, not container glass: iron and chromium in waste bottles differ."
+   ]
+  },
+  "zno_o": {
+   "description": "ZnO crystal, o ray",
+   "segments": [
+    {
+     "range_um": [
+      0.45,
+      4.0
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "main/ZnO/nk/Bond-o",
+     "reference": "1) W. L. Bond. Measurement of the refractive indices of several crystals. J. Appl. Phys. 36, 1674-1677 (1965) 2) Handbook of Optics, 3rd edition, Vol. 4. McGraw-Hill 2009 * Ref. 2 provides a dispersion formula based on data from ref. 1",
+     "sample": "Ordinary ray (o). Room temperature.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     0.45
+    ],
+    [
+     4,
+     50
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     50
+    ]
+   ],
+   "warnings": [
+    "No crystal k in the database: the 0.37-0.39 um band edge and the IR phonon are missing."
+   ]
+  },
+  "zno_e": {
+   "description": "ZnO crystal, e ray",
+   "segments": [
+    {
+     "range_um": [
+      0.45,
+      4.0
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "main/ZnO/nk/Bond-e",
+     "reference": "1) W. L. Bond. Measurement of the refractive indices of several crystals. J. Appl. Phys. 36, 1674-1677 (1965) 2) Handbook of Optics, 3rd edition, Vol. 4. McGraw-Hill 2009 * Ref. 2 provides a dispersion formula based on data from ref. 1",
+     "sample": "Extraordinary ray (e). Room temperature.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     0.45
+    ],
+    [
+     4,
+     50
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     50
+    ]
+   ],
+   "warnings": [
+    "No crystal k in the database: the 0.37-0.39 um band edge and the IR phonon are missing."
+   ]
+  },
+  "zno_film_aguilar": {
+   "description": "ZnO thin film",
+   "segments": [
+    {
+     "range_um": [
+      0.3,
+      3.2
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/ZnO/nk/Aguilar",
+     "reference": "O. Aguilar, S. de Castro, M. P. F. Godoy, M. R. S. Dias. Optoelectronic characterization of Zn1-xCdxO thin films as an alternative to photonic crystals in organic solar cells. Opt. Mater. Express 9, 3638-3648 (2019) (Numerical data kindly provided by Mariama Rebello de Sousa Dias)",
+     "sample": "ZnO thin film.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     3.2,
+     50
+    ]
+   ],
+   "k_missing_um": [
+    [
+     3.2,
+     50
+    ]
+   ],
+   "warnings": [
+    "n = 1.78 at 0.589 um against 2.00 for the crystal and k = 0.02-0.05 in the visible: porous/lossy film or model artefact. NOT suitable for ZnO pigment."
+   ]
+  },
+  "zno_pellet_querry": {
+   "description": "ZnO pressed pellet",
+   "segments": [
+    {
+     "range_um": [
+      2.5,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/ZnO/nk/Querry",
+     "reference": "M. R. Querry. Optical constants, Contractor Report CRDC-CR-85034 (1985)",
+     "sample": "ZnO pellet.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     2.5
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     2.5
+    ]
+   ],
+   "warnings": [
+    "Porous pellet (n = 1.58 at 0.589 um against 2.00): use band positions only. Solar part of the page dropped."
+   ]
+  },
+  "al2o3_sapphire_o": {
+   "description": "sapphire Al2O3, o ray",
+   "segments": [
+    {
+     "range_um": [
+      0.28,
+      5.0
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "main/Al2O3/nk/Malitson-o",
+     "reference": "1) I. H. Malitson and M. J. Dodge. Refractive index and birefringence of synthetic sapphire. J. Opt. Soc. Am. 62, 1405 (1972) 2) M. J. Dodge. \"Refractive index\" in Handbook of Laser Science and Technology, Volume IV, Optical Materials: Part 2, CRC Press, Boca Raton, 1986, p. 30 * Ref. 1 is a talk abstract in a conference program; Ref. 2 provides a dispersion formula",
+     "sample": "Synthetic sapphire, Ordinary ray (o), 20 °C",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      5.0505,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/Al2O3/nk/Querry-o",
+     "reference": "M. R. Querry. Optical constants, Contractor Report CRDC-CR-85034 (1985)",
+     "sample": "α-Al2O3 (Sapphire). Ordinary ray (o).",
+     "licence": "CC0-1.0 (database)",
+     "note": "negative k values in the source are blank; k near 0.02-0.03 is the noise floor of the method"
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      5.0,
+      5.0505
+     ],
+     "n_before": 1.624,
+     "n_after": 1.626
+    }
+   ],
+   "n_missing_um": [],
+   "k_missing_um": [
+    [
+     0.28,
+     5.05
+    ]
+   ],
+   "warnings": [
+    "Querry gives k = 0.02 through the visible, where sapphire is clear: artefact of the method, dropped. The same floor affects 5-8 um."
+   ]
+  },
+  "al2o3_sapphire_e": {
+   "description": "sapphire Al2O3, e ray",
+   "segments": [
+    {
+     "range_um": [
+      0.28,
+      5.0
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "main/Al2O3/nk/Malitson-e",
+     "reference": "1) I. H. Malitson and M. J. Dodge. Refractive index and birefringence of synthetic sapphire. J. Opt. Soc. Am. 62, 1405 (1972) 2) M. J. Dodge. \"Refractive index\" in Handbook of Laser Science and Technology, Volume IV, Optical Materials: Part 2, CRC Press, Boca Raton, 1986, p. 30 * Ref. 1 is a talk abstract in a conference program; Ref. 2 provides a dispersion formula",
+     "sample": "Synthetic sapphire, Extraordinary ray (e), 20 °C",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      5.0505,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/Al2O3/nk/Querry-e",
+     "reference": "M. R. Querry. Optical constants, Contractor Report CRDC-CR-85034 (1985)",
+     "sample": "α-Al2O3 (Sapphire). Extraordinary ray (e).",
+     "licence": "CC0-1.0 (database)",
+     "note": "negative k values in the source are blank; k near 0.02-0.03 is the noise floor of the method"
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      5.0,
+      5.0505
+     ],
+     "n_before": 1.6184,
+     "n_after": 1.606
+    }
+   ],
+   "n_missing_um": [],
+   "k_missing_um": [
+    [
+     0.28,
+     5.05
+    ]
+   ],
+   "warnings": [
+    "Querry gives k = 0.02 through the visible, where sapphire is clear: artefact of the method, dropped. The same floor affects 5-8 um."
+   ]
+  },
+  "al2o3_film_franta": {
+   "description": "alumina thin film (amorphous)",
+   "segments": [
+    {
+     "range_um": [
+      0.270608,
+      49.8127
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/Al2O3/nk/Franta",
+     "reference": "D. Franta, D. Nečas, I. Ohlídal, A. Giglia. Dispersion model for optical thin films applicable in wide spectral range. Proc. SPIE 9628, 96281U (2015) (Numerical data kindly provided by Daniel Franta)",
+     "sample": "Film Al2O3; Deposited by e-beam evaporation on c-Si; 121.5 nm thick film with an amorphous (very fine polycrystalline) structure; Heterogenous data processing combining ellipsometric and spectrophotometric measurements; Room temperature.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [],
+   "k_missing_um": [
+    [
+     0.385,
+     6.4
+    ]
+   ],
+   "warnings": [
+    "Amorphous film: n = 1.65, lower than corundum 1.77. k below 1e-9 blank."
+   ]
+  },
+  "hematite_o": {
+   "description": "hematite Fe2O3, o ray",
+   "segments": [
+    {
+     "range_um": [
+      0.27,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/Fe2O3/nk/Querry-o",
+     "reference": "M. R. Querry. Optical constants, Contractor Report CRDC-CR-85034 (1985)",
+     "sample": "α-Fe2O3 (Hematite). Ordinary ray (o).",
+     "licence": "CC0-1.0 (database)",
+     "note": "negative k values in the source are blank; k near 0.02-0.03 is the noise floor of the method"
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [],
+   "k_missing_um": [
+    [
+     45.46,
+     50
+    ]
+   ],
+   "warnings": [
+    "k = 0.01-0.05 at 0.7-8 um is at the level of Querry's false k for clear sapphire (0.02): treat as an upper bound. NIR absorption of a red paint is overestimated with it."
+   ]
+  },
+  "hematite_e": {
+   "description": "hematite Fe2O3, e ray",
+   "segments": [
+    {
+     "range_um": [
+      0.27,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/Fe2O3/nk/Querry-e",
+     "reference": "M. R. Querry. Optical constants, Contractor Report CRDC-CR-85034 (1985)",
+     "sample": "α-Fe2O3 (Hematite). Extraordinary ray (e).",
+     "licence": "CC0-1.0 (database)",
+     "note": "negative k values in the source are blank; k near 0.02-0.03 is the noise floor of the method"
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [],
+   "k_missing_um": [],
+   "warnings": [
+    "k = 0.01-0.05 at 0.7-8 um is at the level of Querry's false k for clear sapphire (0.02): treat as an upper bound. NIR absorption of a red paint is overestimated with it."
+   ]
+  },
+  "magnetite": {
+   "description": "magnetite Fe3O4 (black pigment)",
+   "segments": [
+    {
+     "range_um": [
+      0.27,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/Fe3O4/nk/Querry",
+     "reference": "M. R. Querry. Optical constants, Contractor Report CRDC-CR-85034 (1985)",
+     "sample": "Magnetite.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [],
+   "k_missing_um": [],
+   "warnings": []
+  },
+  "dolomite_o": {
+   "description": "dolomite CaMg(CO3)2, o ray, IR only",
+   "segments": [
+    {
+     "range_um": [
+      2.5,
+      40.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/CaMg(CO3)2/nk/Querry-o",
+     "reference": "M. R. Querry. Optical constants of minerals and other materials from the millimeter to the ultraviolet, Contractor Report CRDEC-CR-88009 (1987)",
+     "sample": "Ordinary ray (o).",
+     "licence": "CC0-1.0 (database)",
+     "note": "negative k values in the source are blank; k near 0.02-0.03 is the noise floor of the method"
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     2.5
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     2.55
+    ]
+   ],
+   "warnings": []
+  },
+  "dolomite_e": {
+   "description": "dolomite CaMg(CO3)2, e ray, IR only",
+   "segments": [
+    {
+     "range_um": [
+      2.5,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/CaMg(CO3)2/nk/Querry-e",
+     "reference": "M. R. Querry. Optical constants of minerals and other materials from the millimeter to the ultraviolet, Contractor Report CRDEC-CR-88009 (1987)",
+     "sample": "Extraordinary ray (e).",
+     "licence": "CC0-1.0 (database)",
+     "note": "negative k values in the source are blank; k near 0.02-0.03 is the noise floor of the method"
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     2.5
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     2.55
+    ]
+   ],
+   "warnings": []
+  },
+  "pmma": {
+   "description": "PMMA / acrylic",
+   "segments": [
+    {
+     "range_um": [
+      0.4,
+      2.197
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "organic/(C5H8O2)n - poly(methyl methacrylate)/nk/Zhang-Mitsubishi",
+     "reference": "1) X. Zhang, J. Qiu, X. Li, J. Zhao, L. Liu. Complex refractive indices measurements of polymers in visible and near-infrared bands. Appl. Opt. 59, 2337-2344 (2020) (0.4-2 µm) 2) X. Zhang, J. Qiu, J. Zhao, X. Li, L. Liu. Complex refractive indices measurements of polymers in infrared bands. J. Quant. Spectrosc. Radiat. Transf. 252, 107063 (2020) (2-20 µm)",
+     "sample": "Normal temperature and pressure. Manufacturer: Mitsubishi, Japan.",
+     "licence": "CC0-1.0 (database)",
+     "note": "k = 1e-7 to 3e-7 at 0.4-1.05 um is probably a noise floor, not absorption: treat as an upper bound"
+    },
+    {
+     "range_um": [
+      2.51,
+      18.18
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "organic/(C5H8O2)n - poly(methyl methacrylate)/nk/Tsuda-BB",
+     "reference": "S. Tsuda, S. Yamaguchi, Y. Kanamori, H. Yugami. Spectral and angular shaping of infrared radiation in a polymer resonator with molecular vibrational modes. Opt. Express 26, 6899-6915 (2018) [Calculation script (Python)]",
+     "sample": "MicroChem PMMA resist with a molecular weight of 950,000; Baked at 100 °C for 10 min on a hot plate; Brendel-Bormann model parameters provided in Table 2 of manuscript.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      18.257,
+      19.942
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "organic/(C5H8O2)n - poly(methyl methacrylate)/nk/Zhang-Tomson",
+     "reference": "1) X. Zhang, J. Qiu, X. Li, J. Zhao, L. Liu. Complex refractive indices measurements of polymers in visible and near-infrared bands. Appl. Opt. 59, 2337-2344 (2020) (0.4-2 µm) 2) X. Zhang, J. Qiu, J. Zhao, X. Li, L. Liu. Complex refractive indices measurements of polymers in infrared bands. J. Quant. Spectrosc. Radiat. Transf. 252, 107063 (2020) (2-20 µm)",
+     "sample": "Normal temperature and pressure. Manufacturer: Tomson, China.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      2.197,
+      2.51
+     ],
+     "n_before": 1.4705,
+     "n_after": 1.4658
+    },
+    {
+     "between_um": [
+      18.18,
+      18.257
+     ],
+     "n_before": 1.5106,
+     "n_after": 1.4921
+    }
+   ],
+   "n_missing_um": [
+    [
+     0.28,
+     0.4
+    ],
+    [
+     2.2,
+     2.5
+    ],
+    [
+     19.942,
+     50
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     0.4
+    ],
+    [
+     2.2,
+     2.5
+    ],
+    [
+     19.942,
+     50
+    ]
+   ],
+   "warnings": [
+    "Pure PMMA. Real paint binders are acrylic copolymers with additives and retained water; their UV and NIR k can be higher.",
+    "No data beyond 19.94 um."
+   ]
+  },
+  "pmma_zhang_tomson": {
+   "description": "PMMA, one laboratory, CC0 only (cross-check)",
+   "segments": [
+    {
+     "range_um": [
+      0.4,
+      19.942
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "organic/(C5H8O2)n - poly(methyl methacrylate)/nk/Zhang-Tomson",
+     "reference": "1) X. Zhang, J. Qiu, X. Li, J. Zhao, L. Liu. Complex refractive indices measurements of polymers in visible and near-infrared bands. Appl. Opt. 59, 2337-2344 (2020) (0.4-2 µm) 2) X. Zhang, J. Qiu, J. Zhao, X. Li, L. Liu. Complex refractive indices measurements of polymers in infrared bands. J. Quant. Spectrosc. Radiat. Transf. 252, 107063 (2020) (2-20 µm)",
+     "sample": "Normal temperature and pressure. Manufacturer: Tomson, China.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     0.4
+    ],
+    [
+     19.942,
+     50
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     0.4
+    ],
+    [
+     19.942,
+     50
+    ]
+   ],
+   "warnings": [
+    "k at 2.2-3.2 um is noise-dominated (factor of 10 scatter)."
+   ]
+  },
+  "pdms": {
+   "description": "PDMS (Sylgard-type 10:1)",
+   "segments": [
+    {
+     "range_um": [
+      0.3,
+      0.395
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "organic/(C2H6OSi)n - polydimethylsiloxane/nk/Gupta",
+     "reference": "V. Gupta, P. T. Probst, F. R. Goßler, A. M. Steiner, J. Schubert, Y. Brasse, T. A. F. König, A. Fery. Mechanotunable surface lattice resonances in the visible optical range by soft lithography templates and directed self-assembly. ACS Appl. Mater. Interfaces 11, 28189-28196 (2019) (Numerical data kindly provided by Tobias König)",
+     "sample": "Polydimethylphenylsiloxane (PDMS) substrate. Hardner (Sylgard 184) to PDMS ratio is 1 to 10.",
+     "licence": "CC0-1.0 (database)",
+     "note": "n is 0.017 above Zhang at 0.40 um: step at the join"
+    },
+    {
+     "range_um": [
+      0.4,
+      19.942
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "organic/(C2H6OSi)n - polydimethylsiloxane/nk/Zhang-10-1",
+     "reference": "1) X. Zhang, J. Qiu, X. Li, J. Zhao, L. Liu. Complex refractive indices measurements of polymers in visible and near-infrared bands. Appl. Opt. 59, 2337-2344 (2020) (0.4-2 µm) 2) X. Zhang, J. Qiu, J. Zhao, X. Li, L. Liu. Complex refractive indices measurements of polymers in infrared bands. J. Quant. Spectrosc. Radiat. Transf. 252, 107063 (2020) (2-20 µm)",
+     "sample": "Normal temperature and pressure. Mass (main agent) : Mass (curing agent) = 10:1. Manufacturer: Dow Corning, USA.",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      20.0,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "organic/(C2H6OSi)n - polydimethylsiloxane/nk/Querry-IR",
+     "reference": "M. R. Querry. Optical constants of minerals and other materials from the millimeter to the ultraviolet. Contractor Report CRDEC-CR-88009 (1987)",
+     "sample": "SF-96 polydimethylsiloxane fluid",
+     "licence": "CC0-1.0 (database)",
+     "note": "silicone fluid SF-96"
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      0.395,
+      0.4
+     ],
+     "n_before": 1.426,
+     "n_after": 1.4076
+    },
+    {
+     "between_um": [
+      19.942,
+      20.0
+     ],
+     "n_before": 1.4918,
+     "n_after": 1.465
+    }
+   ],
+   "n_missing_um": [
+    [
+     0.28,
+     0.3
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     0.4
+    ]
+   ],
+   "warnings": [
+    "n steps by about +0.02 at 2.0 um where the two Zhang papers join.",
+    "k = 1.4e-6 at 0.4-0.8 um is flat, so probably a noise floor or scatter: upper bound."
+   ]
+  },
+  "cellulose": {
+   "description": "cellulose, n only",
+   "segments": [
+    {
+     "range_um": [
+      0.4368,
+      1.052
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "organic/(C6H10O5)n - cellulose/nk/Sultanova",
+     "reference": "N. Sultanova, S. Kasarova, I. Nikolov. Dispersion properties of optical polymers. Acta Physica Polonica A 116, 585-587 (2009) (fit of the experimental data with the Sellmeier dispersion formula: Mikhail Polyanskiy)",
+     "sample": "20 °C",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    },
+    {
+     "range_um": [
+      1.1,
+      1.65
+     ],
+     "provides": "n",
+     "origin": "refractiveindex.info",
+     "page": "organic/(C6H10O5)n - cellulose/nk/Juntunen",
+     "reference": "C. Juntunen, A. J. Rish, C. A. Anderson, Y. Sung. Refractive index measurement of pharmaceutical powders in the short-wave infrared range using index matching assisted with phase imaging. Powder Technol. 438, 119621-23149 (2024)",
+     "sample": "Avicel PH102 microcrystalline cellulose. Powder. 23 °C",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [
+    {
+     "between_um": [
+      1.052,
+      1.1
+     ],
+     "n_before": 1.4613,
+     "n_after": 1.5433
+    }
+   ],
+   "n_missing_um": [
+    [
+     0.28,
+     0.4368
+    ],
+    [
+     1.65,
+     50
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     50
+    ]
+   ],
+   "warnings": [
+    "No k at all in the database: cannot model absorption or IR emission."
+   ]
+  },
+  "water": {
+   "description": "liquid water 25 C",
+   "segments": [
+    {
+     "range_um": [
+      0.275,
+      50.0
+     ],
+     "provides": "nk",
+     "origin": "refractiveindex.info",
+     "page": "main/H2O/nk/Hale",
+     "reference": "G. M. Hale and M. R. Querry. Optical constants of water in the 200-nm to 200-µm wavelength region. Appl. Opt. 12, 555-563 (1973) See also Segelstein 1981 for more recent data from the same group.",
+     "sample": "Liquid water (H2O) at 25 °C",
+     "licence": "CC0-1.0 (database)",
+     "note": ""
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [],
+   "k_missing_um": [],
+   "warnings": []
+  },
+  "calcite_iso": {
+   "description": "calcite, isotropic average",
+   "segments": [
+    {
+     "origin": "computed here",
+     "method": "eps_iso = (2*eps_o + eps_e)/3, n + ik = sqrt(eps_iso); where n is missing k = (2*k_o + k_e)/3",
+     "inputs": [
+      "calcite_o.csv",
+      "calcite_e.csv"
+     ]
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     2.172,
+     5.0
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.379,
+     1.5
+    ],
+    [
+     5.5,
+     6.0
+    ]
+   ],
+   "warnings": [
+    "Fine for the solar range. In the phonon bands do NOT use it: run Mie for o and e separately and average the cross sections (2/3 o + 1/3 e).",
+    "k 0.38-1.1 um: Crystran gives 0 (below its detection limit; not zero, unknown). 1.1-1.5 um: the source has no points. Run a sensitivity case.",
+    "Crystran is optical-grade natural calcite. Eggshell holds organic matrix and pigments, so its k is higher; no eggshell k data were found."
+   ]
+  },
+  "tio2_rutile_iso": {
+   "description": "tio2_rutile, isotropic average",
+   "segments": [
+    {
+     "origin": "computed here",
+     "method": "eps_iso = (2*eps_o + eps_e)/3, n + ik = sqrt(eps_iso); where n is missing k = (2*k_o + k_e)/3",
+     "inputs": [
+      "tio2_rutile_o.csv",
+      "tio2_rutile_e.csv"
+     ]
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     0.43
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.48,
+     2.45
+    ]
+   ],
+   "warnings": [
+    "Fine for the solar range. In the phonon bands do NOT use it: run Mie for o and e separately and average the cross sections (2/3 o + 1/3 e).",
+    "No ordinary-ray UV data; tools/build_model.py uses the SOPRA UV values for both rays."
+   ]
+  },
+  "zno_iso": {
+   "description": "zno, isotropic average",
+   "segments": [
+    {
+     "origin": "computed here",
+     "method": "eps_iso = (2*eps_o + eps_e)/3, n + ik = sqrt(eps_iso); where n is missing k = (2*k_o + k_e)/3",
+     "inputs": [
+      "zno_o.csv",
+      "zno_e.csv"
+     ]
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     0.45
+    ],
+    [
+     4,
+     50
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     50
+    ]
+   ],
+   "warnings": [
+    "Fine for the solar range. In the phonon bands do NOT use it: run Mie for o and e separately and average the cross sections (2/3 o + 1/3 e).",
+    "No crystal k in the database: the 0.37-0.39 um band edge and the IR phonon are missing."
+   ]
+  },
+  "al2o3_sapphire_iso": {
+   "description": "al2o3_sapphire, isotropic average",
+   "segments": [
+    {
+     "origin": "computed here",
+     "method": "eps_iso = (2*eps_o + eps_e)/3, n + ik = sqrt(eps_iso); where n is missing k = (2*k_o + k_e)/3",
+     "inputs": [
+      "al2o3_sapphire_o.csv",
+      "al2o3_sapphire_e.csv"
+     ]
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [],
+   "k_missing_um": [
+    [
+     0.28,
+     5.05
+    ]
+   ],
+   "warnings": [
+    "Fine for the solar range. In the phonon bands do NOT use it: run Mie for o and e separately and average the cross sections (2/3 o + 1/3 e).",
+    "Querry gives k = 0.02 through the visible, where sapphire is clear: artefact of the method, dropped. The same floor affects 5-8 um."
+   ]
+  },
+  "hematite_iso": {
+   "description": "hematite, isotropic average",
+   "segments": [
+    {
+     "origin": "computed here",
+     "method": "eps_iso = (2*eps_o + eps_e)/3, n + ik = sqrt(eps_iso); where n is missing k = (2*k_o + k_e)/3",
+     "inputs": [
+      "hematite_o.csv",
+      "hematite_e.csv"
+     ]
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [],
+   "k_missing_um": [
+    [
+     45.46,
+     50
+    ]
+   ],
+   "warnings": [
+    "Fine for the solar range. In the phonon bands do NOT use it: run Mie for o and e separately and average the cross sections (2/3 o + 1/3 e).",
+    "k = 0.01-0.05 at 0.7-8 um is at the level of Querry's false k for clear sapphire (0.02): treat as an upper bound. NIR absorption of a red paint is overestimated with it."
+   ]
+  },
+  "dolomite_iso": {
+   "description": "dolomite, isotropic average",
+   "segments": [
+    {
+     "origin": "computed here",
+     "method": "eps_iso = (2*eps_o + eps_e)/3, n + ik = sqrt(eps_iso); where n is missing k = (2*k_o + k_e)/3",
+     "inputs": [
+      "dolomite_o.csv",
+      "dolomite_e.csv"
+     ]
+    }
+   ],
+   "joins_in_n": [],
+   "n_missing_um": [
+    [
+     0.28,
+     2.5
+    ]
+   ],
+   "k_missing_um": [
+    [
+     0.28,
+     2.55
+    ]
+   ],
+   "warnings": [
+    "Fine for the solar range. In the phonon bands do NOT use it: run Mie for o and e separately and average the cross sections (2/3 o + 1/3 e)."
+   ]
+  }
+ }
+}

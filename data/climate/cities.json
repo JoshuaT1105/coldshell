@@ -1,0 +1,2293 @@
+{
+ "title": "Hourly city series, 2025",
+ "period": "2025-01-01T00 to 2025-12-31T23 UTC, 8760 hours, no gaps",
+ "nhour": 8760,
+ "bytes_per_city": 87600,
+ "variables": {
+  "t2m": {
+   "units": "degC",
+   "dtype": "int16",
+   "offset": 0,
+   "scale": 0.01,
+   "byte_offset": 0,
+   "shape": [
+    8760
+   ],
+   "dims": [
+    "hour"
+   ],
+   "description": "2 m air temperature"
+  },
+  "sw": {
+   "units": "W/m2",
+   "dtype": "int16",
+   "offset": 0,
+   "scale": 0.1,
+   "byte_offset": 17520,
+   "shape": [
+    8760
+   ],
+   "dims": [
+    "hour"
+   ],
+   "description": "all-sky surface downwelling shortwave, horizontal"
+  },
+  "lw": {
+   "units": "W/m2",
+   "dtype": "int16",
+   "offset": 0,
+   "scale": 0.1,
+   "byte_offset": 35040,
+   "shape": [
+    8760
+   ],
+   "dims": [
+    "hour"
+   ],
+   "description": "all-sky surface downwelling longwave"
+  },
+  "td2m": {
+   "units": "degC",
+   "dtype": "uint8",
+   "offset": -32,
+   "scale": 0.25,
+   "byte_offset": 52560,
+   "shape": [
+    8760
+   ],
+   "dims": [
+    "hour"
+   ],
+   "description": "2 m dew/frost point"
+  },
+  "ws10": {
+   "units": "m/s",
+   "dtype": "uint8",
+   "offset": 0,
+   "scale": 0.1,
+   "byte_offset": 61320,
+   "shape": [
+    8760
+   ],
+   "dims": [
+    "hour"
+   ],
+   "description": "10 m wind speed (mean of speed, not of vector)"
+  },
+  "tcwv": {
+   "units": "mm",
+   "dtype": "uint8",
+   "offset": 0,
+   "scale": 0.4,
+   "byte_offset": 70080,
+   "shape": [
+    8760
+   ],
+   "dims": [
+    "hour"
+   ],
+   "description": "total column water vapour (kg m-2 = mm)"
+  },
+  "cloud": {
+   "units": "%",
+   "dtype": "uint8",
+   "offset": 0,
+   "scale": 0.5,
+   "byte_offset": 78840,
+   "shape": [
+    8760
+   ],
+   "dims": [
+    "hour"
+   ],
+   "description": "total cloud amount"
+  }
+ },
+ "layout": "one file per city; planar arrays, index = hour of year",
+ "note": "value = offset + scale * stored. Little-endian. Reanalysis/satellite-model grid-cell averages, not station measurements; no urban heat island.",
+ "time": "index h = hours since 2025-01-01T00:00Z. Radiation values are means over [h, h+1): take solar position at h+0.5. Local time: use the IANA tz (offsets given for 1 Jan and 1 Jul).",
+ "cell_choice": "met (MERRA-2): among the 3x3 nearest cells with land fraction >= 0.3, minimum of distance_km + 0.1*|elevation difference m| + 50*(1-land fraction). rad (CERES): 1-deg cell containing the city, except Bogota (adjacent cell, see tools/climate/2_fetch_cities.py). No lapse-rate or other correction applied.",
+ "sources": {
+  "power": {
+   "name": "NASA POWER v10.0.0 (Analysis Ready Data, s3://nasa-power)",
+   "license": "CC BY 4.0 (LICENSE.txt and CITATION.cff in the bucket)",
+   "meteorology": "MERRA-2 (NASA GMAO) 0.5 x 0.625 deg: T2M, T2MDEW, WS10M, TQV, PS",
+   "radiation": "CERES SYN1deg (NASA LaRC) 1 x 1 deg: ALLSKY_SFC_SW_DWN, ALLSKY_SFC_LW_DWN, CLOUD_AMT",
+   "attribution": "Data: NASA Prediction Of Worldwide Energy Resources (POWER) Project, NASA Langley Research Center, funded through the NASA Applied Sciences Program within the Earth Science Division of the Science Mission Directorate. https://power.larc.nasa.gov/"
+  },
+  "era5_land_sea_mask": {
+   "name": "ERA5 land-sea mask 0.25 deg via ARCO-ERA5 (gs://gcp-public-data-arco-era5), regridded",
+   "attribution": "The results contain modified Copernicus Climate Change Service information 2025. Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains."
+  },
+  "city_coordinates": {
+   "name": "GeoNames via geonamescache 3.0.2 (PyPI)",
+   "attribution": "GeoNames, http://www.geonames.org/"
+  },
+  "city_elevation": {
+   "name": "Terrain Tiles (s3://elevation-tiles-prod), median within ~1.5 km",
+   "attribution": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+  }
+ },
+ "cities": [
+  {
+   "name": "Phoenix",
+   "country": "US",
+   "geonameid": 5308655,
+   "lat": 33.44838,
+   "lon": -112.07404,
+   "tz": "America/Phoenix",
+   "population": 1650070,
+   "met": {
+    "j": 247,
+    "i": 109,
+    "lat": 33.5,
+    "lon": -111.875,
+    "dist_km": 19,
+    "cell_minus_city_elev_m": 160,
+    "land_fraction": 1.0,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 123,
+    "i": 67,
+    "lat": 33.5,
+    "lon": -112.5,
+    "dist_km": 40,
+    "cell_minus_city_elev_m": 193,
+    "land_fraction": 1.0,
+    "containing_cell": true
+   },
+   "id": "phoenix",
+   "file": "cities/phoenix.bin",
+   "elev_m": 330,
+   "utc_offset_h": {
+    "jan": -7.0,
+    "jul": -7.0
+   },
+   "ps_mean_hPa": 956.0,
+   "summary_2025": {
+    "t2m_mean": 23.4,
+    "t2m_min": -1.5,
+    "t2m_max": 47.9,
+    "sw_mean": 240.8,
+    "lw_mean": 338.3,
+    "tcwv_mean": 16.0,
+    "cloud_mean": 28.7,
+    "ws10_mean": 2.91
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Houston",
+   "country": "US",
+   "geonameid": 4699066,
+   "lat": 29.76328,
+   "lon": -95.36327,
+   "tz": "America/Chicago",
+   "population": 2314157,
+   "met": {
+    "j": 240,
+    "i": 135,
+    "lat": 30.0,
+    "lon": -95.625,
+    "dist_km": 36,
+    "cell_minus_city_elev_m": 32,
+    "land_fraction": 1.0,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 119,
+    "i": 84,
+    "lat": 29.5,
+    "lon": -95.5,
+    "dist_km": 32,
+    "cell_minus_city_elev_m": 7,
+    "land_fraction": 0.91,
+    "containing_cell": true
+   },
+   "id": "houston",
+   "file": "cities/houston.bin",
+   "elev_m": 17,
+   "utc_offset_h": {
+    "jan": -6.0,
+    "jul": -5.0
+   },
+   "ps_mean_hPa": 1010.6,
+   "summary_2025": {
+    "t2m_mean": 21.9,
+    "t2m_min": -6.5,
+    "t2m_max": 39.4,
+    "sw_mean": 195.8,
+    "lw_mean": 379.2,
+    "tcwv_mean": 29.7,
+    "cloud_mean": 49.3,
+    "ws10_mean": 3.2
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 1.5
+  },
+  {
+   "name": "Chicago",
+   "country": "US",
+   "geonameid": 4887398,
+   "lat": 41.85003,
+   "lon": -87.65005,
+   "tz": "America/Chicago",
+   "population": 2664452,
+   "met": {
+    "j": 264,
+    "i": 147,
+    "lat": 42.0,
+    "lon": -88.125,
+    "dist_km": 43,
+    "cell_minus_city_elev_m": 45,
+    "land_fraction": 0.93,
+    "nearest_cell": false
+   },
+   "rad": {
+    "j": 131,
+    "i": 92,
+    "lat": 41.5,
+    "lon": -87.5,
+    "dist_km": 41,
+    "cell_minus_city_elev_m": 16,
+    "land_fraction": 0.78,
+    "containing_cell": true
+   },
+   "id": "chicago",
+   "file": "cities/chicago.bin",
+   "elev_m": 182,
+   "utc_offset_h": {
+    "jan": -6.0,
+    "jul": -5.0
+   },
+   "ps_mean_hPa": 988.9,
+   "summary_2025": {
+    "t2m_mean": 10.1,
+    "t2m_min": -24.1,
+    "t2m_max": 35.1,
+    "sw_mean": 167.2,
+    "lw_mean": 315.5,
+    "tcwv_mean": 18.7,
+    "cloud_mean": 56.4,
+    "ws10_mean": 4.82
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 2.2
+  },
+  {
+   "name": "New York City",
+   "country": "US",
+   "geonameid": 5128581,
+   "lat": 40.71427,
+   "lon": -74.00597,
+   "tz": "America/New_York",
+   "population": 8804190,
+   "met": {
+    "j": 261,
+    "i": 169,
+    "lat": 40.5,
+    "lon": -74.375,
+    "dist_km": 39,
+    "cell_minus_city_elev_m": 39,
+    "land_fraction": 0.87,
+    "nearest_cell": false
+   },
+   "rad": {
+    "j": 130,
+    "i": 105,
+    "lat": 40.5,
+    "lon": -74.5,
+    "dist_km": 48,
+    "cell_minus_city_elev_m": 77,
+    "land_fraction": 0.89,
+    "containing_cell": true
+   },
+   "id": "new_york_city",
+   "file": "cities/new_york_city.bin",
+   "elev_m": 15,
+   "utc_offset_h": {
+    "jan": -5.0,
+    "jul": -4.0
+   },
+   "ps_mean_hPa": 1009.8,
+   "summary_2025": {
+    "t2m_mean": 12.0,
+    "t2m_min": -13.9,
+    "t2m_max": 37.4,
+    "sw_mean": 163.2,
+    "lw_mean": 320.7,
+    "tcwv_mean": 21.3,
+    "cloud_mean": 59.9,
+    "ws10_mean": 3.24
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.4
+  },
+  {
+   "name": "Los Angeles",
+   "country": "US",
+   "geonameid": 5368361,
+   "lat": 34.05223,
+   "lon": -118.24368,
+   "tz": "America/Los_Angeles",
+   "population": 3820914,
+   "met": {
+    "j": 248,
+    "i": 99,
+    "lat": 34.0,
+    "lon": -118.125,
+    "dist_km": 12,
+    "cell_minus_city_elev_m": 286,
+    "land_fraction": 0.87,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 124,
+    "i": 61,
+    "lat": 34.5,
+    "lon": -118.5,
+    "dist_km": 55,
+    "cell_minus_city_elev_m": 580,
+    "land_fraction": 0.94,
+    "containing_cell": true
+   },
+   "id": "los_angeles",
+   "file": "cities/los_angeles.bin",
+   "elev_m": 94,
+   "utc_offset_h": {
+    "jan": -8.0,
+    "jul": -7.0
+   },
+   "ps_mean_hPa": 969.7,
+   "summary_2025": {
+    "t2m_mean": 17.7,
+    "t2m_min": 3.7,
+    "t2m_max": 36.5,
+    "sw_mean": 229.8,
+    "lw_mean": 311.5,
+    "tcwv_mean": 15.1,
+    "cloud_mean": 27.8,
+    "ws10_mean": 2.75
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Dallas",
+   "country": "US",
+   "geonameid": 4684888,
+   "lat": 32.78306,
+   "lon": -96.80667,
+   "tz": "America/Chicago",
+   "population": 1326087,
+   "met": {
+    "j": 246,
+    "i": 133,
+    "lat": 33.0,
+    "lon": -96.875,
+    "dist_km": 25,
+    "cell_minus_city_elev_m": 43,
+    "land_fraction": 0.95,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 122,
+    "i": 83,
+    "lat": 32.5,
+    "lon": -96.5,
+    "dist_km": 43,
+    "cell_minus_city_elev_m": 16,
+    "land_fraction": 0.97,
+    "containing_cell": true
+   },
+   "id": "dallas",
+   "file": "cities/dallas.bin",
+   "elev_m": 137,
+   "utc_offset_h": {
+    "jan": -6.0,
+    "jul": -5.0
+   },
+   "ps_mean_hPa": 994.6,
+   "summary_2025": {
+    "t2m_mean": 19.6,
+    "t2m_min": -9.6,
+    "t2m_max": 42.6,
+    "sw_mean": 200.2,
+    "lw_mean": 358.0,
+    "tcwv_mean": 27.0,
+    "cloud_mean": 43.8,
+    "ws10_mean": 4.22
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 2.2
+  },
+  {
+   "name": "Miami",
+   "country": "US",
+   "geonameid": 4164138,
+   "lat": 25.77427,
+   "lon": -80.19366,
+   "tz": "America/New_York",
+   "population": 487014,
+   "met": {
+    "j": 232,
+    "i": 159,
+    "lat": 26.0,
+    "lon": -80.625,
+    "dist_km": 50,
+    "cell_minus_city_elev_m": -6,
+    "land_fraction": 0.96,
+    "nearest_cell": false
+   },
+   "rad": {
+    "j": 115,
+    "i": 99,
+    "lat": 25.5,
+    "lon": -80.5,
+    "dist_km": 43,
+    "cell_minus_city_elev_m": -8,
+    "land_fraction": 0.57,
+    "containing_cell": true
+   },
+   "id": "miami",
+   "file": "cities/miami.bin",
+   "elev_m": 11,
+   "utc_offset_h": {
+    "jan": -5.0,
+    "jul": -4.0
+   },
+   "ps_mean_hPa": 1016.3,
+   "summary_2025": {
+    "t2m_mean": 25.4,
+    "t2m_min": 7.0,
+    "t2m_max": 34.4,
+    "sw_mean": 212.2,
+    "lw_mean": 403.8,
+    "tcwv_mean": 36.9,
+    "cloud_mean": 50.6,
+    "ws10_mean": 3.91
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.4
+  },
+  {
+   "name": "Mexico City",
+   "country": "MX",
+   "geonameid": 3530597,
+   "lat": 19.42847,
+   "lon": -99.12766,
+   "tz": "America/Mexico_City",
+   "population": 12294193,
+   "met": {
+    "j": 219,
+    "i": 129,
+    "lat": 19.5,
+    "lon": -99.375,
+    "dist_km": 27,
+    "cell_minus_city_elev_m": 307,
+    "land_fraction": 0.99,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 109,
+    "i": 80,
+    "lat": 19.5,
+    "lon": -99.5,
+    "dist_km": 40,
+    "cell_minus_city_elev_m": 74,
+    "land_fraction": 0.99,
+    "containing_cell": true
+   },
+   "id": "mexico_city",
+   "file": "cities/mexico_city.bin",
+   "elev_m": 2238,
+   "utc_offset_h": {
+    "jan": -6.0,
+    "jul": -6.0
+   },
+   "ps_mean_hPa": 746.7,
+   "summary_2025": {
+    "t2m_mean": 14.5,
+    "t2m_min": 2.0,
+    "t2m_max": 30.7,
+    "sw_mean": 226.5,
+    "lw_mean": 316.9,
+    "tcwv_mean": 16.5,
+    "cloud_mean": 52.2,
+    "ws10_mean": 1.81
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Bogotá",
+   "country": "CO",
+   "geonameid": 3688689,
+   "lat": 4.60971,
+   "lon": -74.08175,
+   "tz": "America/Bogota",
+   "population": 7674366,
+   "met": {
+    "j": 190,
+    "i": 170,
+    "lat": 5.0,
+    "lon": -73.75,
+    "dist_km": 57,
+    "cell_minus_city_elev_m": -195,
+    "land_fraction": 0.99,
+    "nearest_cell": false
+   },
+   "rad": {
+    "j": 95,
+    "i": 106,
+    "lat": 5.5,
+    "lon": -73.5,
+    "dist_km": 118,
+    "cell_minus_city_elev_m": -465,
+    "land_fraction": 1.0,
+    "containing_cell": false
+   },
+   "id": "bogota",
+   "file": "cities/bogota.bin",
+   "elev_m": 2579,
+   "utc_offset_h": {
+    "jan": -5.0,
+    "jul": -5.0
+   },
+   "ps_mean_hPa": 758.8,
+   "summary_2025": {
+    "t2m_mean": 13.7,
+    "t2m_min": 6.5,
+    "t2m_max": 20.4,
+    "sw_mean": 185.0,
+    "lw_mean": 348.4,
+    "tcwv_mean": 24.3,
+    "cloud_mean": 84.8,
+    "ws10_mean": 2.03
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.1
+  },
+  {
+   "name": "Lima",
+   "country": "PE",
+   "geonameid": 3936456,
+   "lat": -12.04318,
+   "lon": -77.02824,
+   "tz": "America/Lima",
+   "population": 7737002,
+   "met": {
+    "j": 155,
+    "i": 165,
+    "lat": -12.5,
+    "lon": -76.875,
+    "dist_km": 53,
+    "cell_minus_city_elev_m": 261,
+    "land_fraction": 0.35,
+    "nearest_cell": false
+   },
+   "rad": {
+    "j": 77,
+    "i": 102,
+    "lat": -12.5,
+    "lon": -77.5,
+    "dist_km": 72,
+    "cell_minus_city_elev_m": -55,
+    "land_fraction": 0.04,
+    "containing_cell": true
+   },
+   "id": "lima",
+   "file": "cities/lima.bin",
+   "elev_m": 158,
+   "utc_offset_h": {
+    "jan": -5.0,
+    "jul": -5.0
+   },
+   "ps_mean_hPa": 962.9,
+   "summary_2025": {
+    "t2m_mean": 18.7,
+    "t2m_min": 14.3,
+    "t2m_max": 24.5,
+    "sw_mean": 207.9,
+    "lw_mean": 384.6,
+    "tcwv_mean": 32.9,
+    "cloud_mean": 71.3,
+    "ws10_mean": 3.42
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 4.0
+  },
+  {
+   "name": "São Paulo",
+   "country": "BR",
+   "geonameid": 3448439,
+   "lat": -23.5475,
+   "lon": -46.63611,
+   "tz": "America/Sao_Paulo",
+   "population": 12400232,
+   "met": {
+    "j": 133,
+    "i": 213,
+    "lat": -23.5,
+    "lon": -46.875,
+    "dist_km": 25,
+    "cell_minus_city_elev_m": 18,
+    "land_fraction": 0.98,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 66,
+    "i": 133,
+    "lat": -23.5,
+    "lon": -46.5,
+    "dist_km": 15,
+    "cell_minus_city_elev_m": -106,
+    "land_fraction": 0.91,
+    "containing_cell": true
+   },
+   "id": "sao_paulo",
+   "file": "cities/sao_paulo.bin",
+   "elev_m": 756,
+   "utc_offset_h": {
+    "jan": -3.0,
+    "jul": -3.0
+   },
+   "ps_mean_hPa": 927.1,
+   "summary_2025": {
+    "t2m_mean": 20.6,
+    "t2m_min": 2.4,
+    "t2m_max": 36.9,
+    "sw_mean": 193.5,
+    "lw_mean": 371.8,
+    "tcwv_mean": 26.9,
+    "cloud_mean": 62.0,
+    "ws10_mean": 3.64
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.3
+  },
+  {
+   "name": "Rio de Janeiro",
+   "country": "BR",
+   "geonameid": 3451190,
+   "lat": -22.90642,
+   "lon": -43.18223,
+   "tz": "America/Sao_Paulo",
+   "population": 6747815,
+   "met": {
+    "j": 134,
+    "i": 219,
+    "lat": -23.0,
+    "lon": -43.125,
+    "dist_km": 12,
+    "cell_minus_city_elev_m": 64,
+    "land_fraction": 0.41,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 67,
+    "i": 136,
+    "lat": -22.5,
+    "lon": -43.5,
+    "dist_km": 56,
+    "cell_minus_city_elev_m": 393,
+    "land_fraction": 0.9,
+    "containing_cell": true
+   },
+   "id": "rio_de_janeiro",
+   "file": "cities/rio_de_janeiro.bin",
+   "elev_m": 15,
+   "utc_offset_h": {
+    "jan": -3.0,
+    "jul": -3.0
+   },
+   "ps_mean_hPa": 1006.8,
+   "summary_2025": {
+    "t2m_mean": 23.2,
+    "t2m_min": 15.7,
+    "t2m_max": 35.4,
+    "sw_mean": 198.7,
+    "lw_mean": 378.7,
+    "tcwv_mean": 35.2,
+    "cloud_mean": 60.9,
+    "ws10_mean": 3.49
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.2
+  },
+  {
+   "name": "Buenos Aires",
+   "country": "AR",
+   "geonameid": 3435910,
+   "lat": -34.61315,
+   "lon": -58.37723,
+   "tz": "America/Argentina/Buenos_Aires",
+   "population": 2891082,
+   "met": {
+    "j": 111,
+    "i": 194,
+    "lat": -34.5,
+    "lon": -58.75,
+    "dist_km": 36,
+    "cell_minus_city_elev_m": -14,
+    "land_fraction": 0.89,
+    "nearest_cell": false
+   },
+   "rad": {
+    "j": 55,
+    "i": 121,
+    "lat": -34.5,
+    "lon": -58.5,
+    "dist_km": 17,
+    "cell_minus_city_elev_m": -15,
+    "land_fraction": 0.74,
+    "containing_cell": true
+   },
+   "id": "buenos_aires",
+   "file": "cities/buenos_aires.bin",
+   "elev_m": 31,
+   "utc_offset_h": {
+    "jan": -3.0,
+    "jul": -3.0
+   },
+   "ps_mean_hPa": 1014.1,
+   "summary_2025": {
+    "t2m_mean": 17.5,
+    "t2m_min": -3.4,
+    "t2m_max": 41.2,
+    "sw_mean": 200.0,
+    "lw_mean": 343.0,
+    "tcwv_mean": 22.1,
+    "cloud_mean": 49.0,
+    "ws10_mean": 3.97
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.1
+  },
+  {
+   "name": "London",
+   "country": "GB",
+   "geonameid": 2643743,
+   "lat": 51.50853,
+   "lon": -0.12574,
+   "tz": "Europe/London",
+   "population": 8961989,
+   "met": {
+    "j": 283,
+    "i": 288,
+    "lat": 51.5,
+    "lon": 0.0,
+    "dist_km": 9,
+    "cell_minus_city_elev_m": 50,
+    "land_fraction": 0.98,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 141,
+    "i": 179,
+    "lat": 51.5,
+    "lon": -0.5,
+    "dist_km": 26,
+    "cell_minus_city_elev_m": 53,
+    "land_fraction": 0.99,
+    "containing_cell": true
+   },
+   "id": "london",
+   "file": "cities/london.bin",
+   "elev_m": 22,
+   "utc_offset_h": {
+    "jan": 0.0,
+    "jul": 1.0
+   },
+   "ps_mean_hPa": 1006.4,
+   "summary_2025": {
+    "t2m_mean": 11.4,
+    "t2m_min": -3.7,
+    "t2m_max": 32.4,
+    "sw_mean": 133.7,
+    "lw_mean": 315.8,
+    "tcwv_mean": 16.9,
+    "cloud_mean": 64.0,
+    "ws10_mean": 4.9
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.2
+  },
+  {
+   "name": "Paris",
+   "country": "FR",
+   "geonameid": 2988507,
+   "lat": 48.85341,
+   "lon": 2.3488,
+   "tz": "Europe/Paris",
+   "population": 2138551,
+   "met": {
+    "j": 278,
+    "i": 292,
+    "lat": 49.0,
+    "lon": 2.5,
+    "dist_km": 20,
+    "cell_minus_city_elev_m": 47,
+    "land_fraction": 1.0,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 138,
+    "i": 182,
+    "lat": 48.5,
+    "lon": 2.5,
+    "dist_km": 41,
+    "cell_minus_city_elev_m": 69,
+    "land_fraction": 1.0,
+    "containing_cell": true
+   },
+   "id": "paris",
+   "file": "cities/paris.bin",
+   "elev_m": 44,
+   "utc_offset_h": {
+    "jan": 1.0,
+    "jul": 2.0
+   },
+   "ps_mean_hPa": 1005.3,
+   "summary_2025": {
+    "t2m_mean": 11.9,
+    "t2m_min": -4.9,
+    "t2m_max": 34.6,
+    "sw_mean": 146.5,
+    "lw_mean": 320.6,
+    "tcwv_mean": 18.6,
+    "cloud_mean": 61.1,
+    "ws10_mean": 4.29
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.4
+  },
+  {
+   "name": "Madrid",
+   "country": "ES",
+   "geonameid": 3117735,
+   "lat": 40.4165,
+   "lon": -3.70256,
+   "tz": "Europe/Madrid",
+   "population": 3255944,
+   "met": {
+    "j": 261,
+    "i": 282,
+    "lat": 40.5,
+    "lon": -3.75,
+    "dist_km": 10,
+    "cell_minus_city_elev_m": 105,
+    "land_fraction": 1.0,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 130,
+    "i": 176,
+    "lat": 40.5,
+    "lon": -3.5,
+    "dist_km": 19,
+    "cell_minus_city_elev_m": 156,
+    "land_fraction": 1.0,
+    "containing_cell": true
+   },
+   "id": "madrid",
+   "file": "cities/madrid.bin",
+   "elev_m": 660,
+   "utc_offset_h": {
+    "jan": 1.0,
+    "jul": 2.0
+   },
+   "ps_mean_hPa": 927.6,
+   "summary_2025": {
+    "t2m_mean": 14.4,
+    "t2m_min": -4.5,
+    "t2m_max": 40.6,
+    "sw_mean": 189.2,
+    "lw_mean": 318.9,
+    "tcwv_mean": 15.9,
+    "cloud_mean": 51.3,
+    "ws10_mean": 3.34
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.1
+  },
+  {
+   "name": "Berlin",
+   "country": "DE",
+   "geonameid": 2950159,
+   "lat": 52.52437,
+   "lon": 13.41053,
+   "tz": "Europe/Berlin",
+   "population": 3426354,
+   "met": {
+    "j": 285,
+    "i": 309,
+    "lat": 52.5,
+    "lon": 13.125,
+    "dist_km": 20,
+    "cell_minus_city_elev_m": 7,
+    "land_fraction": 0.98,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 142,
+    "i": 193,
+    "lat": 52.5,
+    "lon": 13.5,
+    "dist_km": 7,
+    "cell_minus_city_elev_m": 16,
+    "land_fraction": 0.98,
+    "containing_cell": true
+   },
+   "id": "berlin",
+   "file": "cities/berlin.bin",
+   "elev_m": 41,
+   "utc_offset_h": {
+    "jan": 1.0,
+    "jul": 2.0
+   },
+   "ps_mean_hPa": 1010.3,
+   "summary_2025": {
+    "t2m_mean": 10.4,
+    "t2m_min": -10.2,
+    "t2m_max": 37.9,
+    "sw_mean": 123.4,
+    "lw_mean": 314.5,
+    "tcwv_mean": 17.2,
+    "cloud_mean": 64.3,
+    "ws10_mean": 4.29
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.5
+  },
+  {
+   "name": "Athens",
+   "country": "GR",
+   "geonameid": 264371,
+   "lat": 37.98376,
+   "lon": 23.72784,
+   "tz": "Europe/Athens",
+   "population": 664046,
+   "met": {
+    "j": 256,
+    "i": 326,
+    "lat": 38.0,
+    "lon": 23.75,
+    "dist_km": 3,
+    "cell_minus_city_elev_m": 52,
+    "land_fraction": 0.6,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 127,
+    "i": 203,
+    "lat": 37.5,
+    "lon": 23.5,
+    "dist_km": 57,
+    "cell_minus_city_elev_m": 12,
+    "land_fraction": 0.26,
+    "containing_cell": true
+   },
+   "id": "athens",
+   "file": "cities/athens.bin",
+   "elev_m": 87,
+   "utc_offset_h": {
+    "jan": 2.0,
+    "jul": 3.0
+   },
+   "ps_mean_hPa": 999.4,
+   "summary_2025": {
+    "t2m_mean": 18.7,
+    "t2m_min": 2.1,
+    "t2m_max": 40.0,
+    "sw_mean": 202.9,
+    "lw_mean": 345.1,
+    "tcwv_mean": 20.4,
+    "cloud_mean": 36.1,
+    "ws10_mean": 4.32
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Istanbul",
+   "country": "TR",
+   "geonameid": 745044,
+   "lat": 41.01384,
+   "lon": 28.94966,
+   "tz": "Europe/Istanbul",
+   "population": 15701602,
+   "met": {
+    "j": 262,
+    "i": 334,
+    "lat": 41.0,
+    "lon": 28.75,
+    "dist_km": 17,
+    "cell_minus_city_elev_m": 23,
+    "land_fraction": 0.46,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 131,
+    "i": 208,
+    "lat": 41.5,
+    "lon": 28.5,
+    "dist_km": 66,
+    "cell_minus_city_elev_m": 15,
+    "land_fraction": 0.38,
+    "containing_cell": true
+   },
+   "id": "istanbul",
+   "file": "cities/istanbul.bin",
+   "elev_m": 36,
+   "utc_offset_h": {
+    "jan": 3.0,
+    "jul": 3.0
+   },
+   "ps_mean_hPa": 1009.6,
+   "summary_2025": {
+    "t2m_mean": 16.2,
+    "t2m_min": -0.8,
+    "t2m_max": 37.4,
+    "sw_mean": 173.8,
+    "lw_mean": 336.6,
+    "tcwv_mean": 20.3,
+    "cloud_mean": 52.5,
+    "ws10_mean": 4.92
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Moscow",
+   "country": "RU",
+   "geonameid": 524901,
+   "lat": 55.75204,
+   "lon": 37.61781,
+   "tz": "Europe/Moscow",
+   "population": 10381222,
+   "met": {
+    "j": 291,
+    "i": 348,
+    "lat": 55.5,
+    "lon": 37.5,
+    "dist_km": 29,
+    "cell_minus_city_elev_m": 27,
+    "land_fraction": 0.99,
+    "nearest_cell": false
+   },
+   "rad": {
+    "j": 145,
+    "i": 217,
+    "lat": 55.5,
+    "lon": 37.5,
+    "dist_km": 29,
+    "cell_minus_city_elev_m": 29,
+    "land_fraction": 0.99,
+    "containing_cell": true
+   },
+   "id": "moscow",
+   "file": "cities/moscow.bin",
+   "elev_m": 145,
+   "utc_offset_h": {
+    "jan": 3.0,
+    "jul": 3.0
+   },
+   "ps_mean_hPa": 993.8,
+   "summary_2025": {
+    "t2m_mean": 5.9,
+    "t2m_min": -29.2,
+    "t2m_max": 29.7,
+    "sw_mean": 111.3,
+    "lw_mean": 307.8,
+    "tcwv_mean": 15.5,
+    "cloud_mean": 72.4,
+    "ws10_mean": 4.43
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 5.2
+  },
+  {
+   "name": "Cairo",
+   "country": "EG",
+   "geonameid": 360630,
+   "lat": 30.06263,
+   "lon": 31.24967,
+   "tz": "Africa/Cairo",
+   "population": 9606916,
+   "met": {
+    "j": 240,
+    "i": 338,
+    "lat": 30.0,
+    "lon": 31.25,
+    "dist_km": 7,
+    "cell_minus_city_elev_m": 107,
+    "land_fraction": 0.99,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 120,
+    "i": 211,
+    "lat": 30.5,
+    "lon": 31.5,
+    "dist_km": 54,
+    "cell_minus_city_elev_m": 43,
+    "land_fraction": 0.99,
+    "containing_cell": true
+   },
+   "id": "cairo",
+   "file": "cities/cairo.bin",
+   "elev_m": 27,
+   "utc_offset_h": {
+    "jan": 2.0,
+    "jul": 3.0
+   },
+   "ps_mean_hPa": 998.3,
+   "summary_2025": {
+    "t2m_mean": 22.5,
+    "t2m_min": 2.7,
+    "t2m_max": 44.5,
+    "sw_mean": 238.4,
+    "lw_mean": 354.3,
+    "tcwv_mean": 17.1,
+    "cloud_mean": 26.5,
+    "ws10_mean": 3.94
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Lagos",
+   "country": "NG",
+   "geonameid": 2332459,
+   "lat": 6.45407,
+   "lon": 3.39467,
+   "tz": "Africa/Lagos",
+   "population": 15388000,
+   "met": {
+    "j": 193,
+    "i": 293,
+    "lat": 6.5,
+    "lon": 3.125,
+    "dist_km": 30,
+    "cell_minus_city_elev_m": 20,
+    "land_fraction": 0.59,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 96,
+    "i": 183,
+    "lat": 6.5,
+    "lon": 3.5,
+    "dist_km": 13,
+    "cell_minus_city_elev_m": 27,
+    "land_fraction": 0.51,
+    "containing_cell": true
+   },
+   "id": "lagos",
+   "file": "cities/lagos.bin",
+   "elev_m": 5,
+   "utc_offset_h": {
+    "jan": 1.0,
+    "jul": 1.0
+   },
+   "ps_mean_hPa": 1008.4,
+   "summary_2025": {
+    "t2m_mean": 26.8,
+    "t2m_min": 20.9,
+    "t2m_max": 32.2,
+    "sw_mean": 189.0,
+    "lw_mean": 422.3,
+    "tcwv_mean": 51.1,
+    "cloud_mean": 67.4,
+    "ws10_mean": 3.11
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Nairobi",
+   "country": "KE",
+   "geonameid": 184745,
+   "lat": -1.28333,
+   "lon": 36.81667,
+   "tz": "Africa/Nairobi",
+   "population": 4397073,
+   "met": {
+    "j": 177,
+    "i": 347,
+    "lat": -1.5,
+    "lon": 36.875,
+    "dist_km": 25,
+    "cell_minus_city_elev_m": -64,
+    "land_fraction": 1.0,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 88,
+    "i": 216,
+    "lat": -1.5,
+    "lon": 36.5,
+    "dist_km": 43,
+    "cell_minus_city_elev_m": -121,
+    "land_fraction": 1.0,
+    "containing_cell": true
+   },
+   "id": "nairobi",
+   "file": "cities/nairobi.bin",
+   "elev_m": 1676,
+   "utc_offset_h": {
+    "jan": 3.0,
+    "jul": 3.0
+   },
+   "ps_mean_hPa": 837.4,
+   "summary_2025": {
+    "t2m_mean": 20.5,
+    "t2m_min": 10.5,
+    "t2m_max": 33.2,
+    "sw_mean": 240.9,
+    "lw_mean": 358.9,
+    "tcwv_mean": 26.2,
+    "cloud_mean": 58.9,
+    "ws10_mean": 3.95
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Johannesburg",
+   "country": "ZA",
+   "geonameid": 993800,
+   "lat": -26.20227,
+   "lon": 28.04363,
+   "tz": "Africa/Johannesburg",
+   "population": 9418183,
+   "met": {
+    "j": 128,
+    "i": 333,
+    "lat": -26.0,
+    "lon": 28.125,
+    "dist_km": 24,
+    "cell_minus_city_elev_m": -240,
+    "land_fraction": 0.99,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 63,
+    "i": 208,
+    "lat": -26.5,
+    "lon": 28.5,
+    "dist_km": 56,
+    "cell_minus_city_elev_m": -217,
+    "land_fraction": 0.98,
+    "containing_cell": true
+   },
+   "id": "johannesburg",
+   "file": "cities/johannesburg.bin",
+   "elev_m": 1746,
+   "utc_offset_h": {
+    "jan": 2.0,
+    "jul": 2.0
+   },
+   "ps_mean_hPa": 850.6,
+   "summary_2025": {
+    "t2m_mean": 17.0,
+    "t2m_min": -1.9,
+    "t2m_max": 34.7,
+    "sw_mean": 212.4,
+    "lw_mean": 327.1,
+    "tcwv_mean": 18.5,
+    "cloud_mean": 45.9,
+    "ws10_mean": 3.33
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Riyadh",
+   "country": "SA",
+   "geonameid": 108410,
+   "lat": 24.68773,
+   "lon": 46.72185,
+   "tz": "Asia/Riyadh",
+   "population": 4205961,
+   "met": {
+    "j": 229,
+    "i": 363,
+    "lat": 24.5,
+    "lon": 46.875,
+    "dist_km": 26,
+    "cell_minus_city_elev_m": -2,
+    "land_fraction": 1.0,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 114,
+    "i": 226,
+    "lat": 24.5,
+    "lon": 46.5,
+    "dist_km": 31,
+    "cell_minus_city_elev_m": 93,
+    "land_fraction": 1.0,
+    "containing_cell": true
+   },
+   "id": "riyadh",
+   "file": "cities/riyadh.bin",
+   "elev_m": 610,
+   "utc_offset_h": {
+    "jan": 3.0,
+    "jul": 3.0
+   },
+   "ps_mean_hPa": 941.7,
+   "summary_2025": {
+    "t2m_mean": 26.0,
+    "t2m_min": 2.7,
+    "t2m_max": 46.1,
+    "sw_mean": 250.9,
+    "lw_mean": 350.0,
+    "tcwv_mean": 16.0,
+    "cloud_mean": 19.8,
+    "ws10_mean": 3.86
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Dubai",
+   "country": "AE",
+   "geonameid": 292223,
+   "lat": 25.07725,
+   "lon": 55.30927,
+   "tz": "Asia/Dubai",
+   "population": 3790000,
+   "met": {
+    "j": 230,
+    "i": 377,
+    "lat": 25.0,
+    "lon": 55.625,
+    "dist_km": 33,
+    "cell_minus_city_elev_m": 128,
+    "land_fraction": 0.97,
+    "nearest_cell": false
+   },
+   "rad": {
+    "j": 115,
+    "i": 235,
+    "lat": 25.5,
+    "lon": 55.5,
+    "dist_km": 51,
+    "cell_minus_city_elev_m": 38,
+    "land_fraction": 0.45,
+    "containing_cell": true
+   },
+   "id": "dubai",
+   "file": "cities/dubai.bin",
+   "elev_m": 24,
+   "utc_offset_h": {
+    "jan": 4.0,
+    "jul": 4.0
+   },
+   "ps_mean_hPa": 990.6,
+   "summary_2025": {
+    "t2m_mean": 29.6,
+    "t2m_min": 10.9,
+    "t2m_max": 48.2,
+    "sw_mean": 224.5,
+    "lw_mean": 406.7,
+    "tcwv_mean": 23.0,
+    "cloud_mean": 49.5,
+    "ws10_mean": 3.48
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.1
+  },
+  {
+   "name": "Karachi",
+   "country": "PK",
+   "geonameid": 1174872,
+   "lat": 24.8608,
+   "lon": 67.0104,
+   "tz": "Asia/Karachi",
+   "population": 11624219,
+   "met": {
+    "j": 230,
+    "i": 395,
+    "lat": 25.0,
+    "lon": 66.875,
+    "dist_km": 21,
+    "cell_minus_city_elev_m": 39,
+    "land_fraction": 0.61,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 114,
+    "i": 247,
+    "lat": 24.5,
+    "lon": 67.5,
+    "dist_km": 64,
+    "cell_minus_city_elev_m": 13,
+    "land_fraction": 0.7,
+    "containing_cell": true
+   },
+   "id": "karachi",
+   "file": "cities/karachi.bin",
+   "elev_m": 13,
+   "utc_offset_h": {
+    "jan": 5.0,
+    "jul": 5.0
+   },
+   "ps_mean_hPa": 1002.3,
+   "summary_2025": {
+    "t2m_mean": 26.3,
+    "t2m_min": 12.7,
+    "t2m_max": 40.4,
+    "sw_mean": 223.1,
+    "lw_mean": 385.5,
+    "tcwv_mean": 28.1,
+    "cloud_mean": 26.8,
+    "ws10_mean": 4.37
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Lahore",
+   "country": "PK",
+   "geonameid": 1172451,
+   "lat": 31.558,
+   "lon": 74.35071,
+   "tz": "Asia/Karachi",
+   "population": 13004135,
+   "met": {
+    "j": 243,
+    "i": 407,
+    "lat": 31.5,
+    "lon": 74.375,
+    "dist_km": 7,
+    "cell_minus_city_elev_m": -9,
+    "land_fraction": 1.0,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 121,
+    "i": 254,
+    "lat": 31.5,
+    "lon": 74.5,
+    "dist_km": 16,
+    "cell_minus_city_elev_m": -4,
+    "land_fraction": 1.0,
+    "containing_cell": true
+   },
+   "id": "lahore",
+   "file": "cities/lahore.bin",
+   "elev_m": 217,
+   "utc_offset_h": {
+    "jan": 5.0,
+    "jul": 5.0
+   },
+   "ps_mean_hPa": 983.6,
+   "summary_2025": {
+    "t2m_mean": 25.0,
+    "t2m_min": 2.7,
+    "t2m_max": 49.4,
+    "sw_mean": 194.7,
+    "lw_mean": 378.7,
+    "tcwv_mean": 28.5,
+    "cloud_mean": 42.3,
+    "ws10_mean": 2.34
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.3
+  },
+  {
+   "name": "Delhi",
+   "country": "IN",
+   "geonameid": 1273294,
+   "lat": 28.65195,
+   "lon": 77.23149,
+   "tz": "Asia/Kolkata",
+   "population": 11034555,
+   "met": {
+    "j": 237,
+    "i": 412,
+    "lat": 28.5,
+    "lon": 77.5,
+    "dist_km": 31,
+    "cell_minus_city_elev_m": -14,
+    "land_fraction": 1.0,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 118,
+    "i": 257,
+    "lat": 28.5,
+    "lon": 77.5,
+    "dist_km": 31,
+    "cell_minus_city_elev_m": -10,
+    "land_fraction": 1.0,
+    "containing_cell": true
+   },
+   "id": "delhi",
+   "file": "cities/delhi.bin",
+   "elev_m": 219,
+   "utc_offset_h": {
+    "jan": 5.5,
+    "jul": 5.5
+   },
+   "ps_mean_hPa": 984.2,
+   "summary_2025": {
+    "t2m_mean": 24.8,
+    "t2m_min": 3.8,
+    "t2m_max": 45.9,
+    "sw_mean": 191.3,
+    "lw_mean": 379.4,
+    "tcwv_mean": 30.8,
+    "cloud_mean": 43.8,
+    "ws10_mean": 2.86
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.6
+  },
+  {
+   "name": "Ahmedabad",
+   "country": "IN",
+   "geonameid": 1279233,
+   "lat": 23.02579,
+   "lon": 72.58727,
+   "tz": "Asia/Kolkata",
+   "population": 6357693,
+   "met": {
+    "j": 226,
+    "i": 404,
+    "lat": 23.0,
+    "lon": 72.5,
+    "dist_km": 9,
+    "cell_minus_city_elev_m": -6,
+    "land_fraction": 1.0,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 113,
+    "i": 252,
+    "lat": 23.5,
+    "lon": 72.5,
+    "dist_km": 53,
+    "cell_minus_city_elev_m": 54,
+    "land_fraction": 1.0,
+    "containing_cell": true
+   },
+   "id": "ahmedabad",
+   "file": "cities/ahmedabad.bin",
+   "elev_m": 52,
+   "utc_offset_h": {
+    "jan": 5.5,
+    "jul": 5.5
+   },
+   "ps_mean_hPa": 1003.0,
+   "summary_2025": {
+    "t2m_mean": 26.7,
+    "t2m_min": 7.2,
+    "t2m_max": 46.0,
+    "sw_mean": 213.0,
+    "lw_mean": 392.3,
+    "tcwv_mean": 35.3,
+    "cloud_mean": 46.9,
+    "ws10_mean": 3.41
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Mumbai",
+   "country": "IN",
+   "geonameid": 1275339,
+   "lat": 19.07283,
+   "lon": 72.88261,
+   "tz": "Asia/Kolkata",
+   "population": 12691836,
+   "met": {
+    "j": 218,
+    "i": 405,
+    "lat": 19.0,
+    "lon": 73.125,
+    "dist_km": 27,
+    "cell_minus_city_elev_m": 89,
+    "land_fraction": 0.8,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 109,
+    "i": 252,
+    "lat": 19.5,
+    "lon": 72.5,
+    "dist_km": 62,
+    "cell_minus_city_elev_m": 19,
+    "land_fraction": 0.24,
+    "containing_cell": true
+   },
+   "id": "mumbai",
+   "file": "cities/mumbai.bin",
+   "elev_m": 6,
+   "utc_offset_h": {
+    "jan": 5.5,
+    "jul": 5.5
+   },
+   "ps_mean_hPa": 997.6,
+   "summary_2025": {
+    "t2m_mean": 26.6,
+    "t2m_min": 13.4,
+    "t2m_max": 43.5,
+    "sw_mean": 201.3,
+    "lw_mean": 405.7,
+    "tcwv_mean": 38.2,
+    "cloud_mean": 52.3,
+    "ws10_mean": 3.71
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.2
+  },
+  {
+   "name": "Chennai",
+   "country": "IN",
+   "geonameid": 1264527,
+   "lat": 13.08784,
+   "lon": 80.27847,
+   "tz": "Asia/Kolkata",
+   "population": 4681087,
+   "met": {
+    "j": 206,
+    "i": 416,
+    "lat": 13.0,
+    "lon": 80.0,
+    "dist_km": 32,
+    "cell_minus_city_elev_m": 41,
+    "land_fraction": 0.86,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 103,
+    "i": 260,
+    "lat": 13.5,
+    "lon": 80.5,
+    "dist_km": 52,
+    "cell_minus_city_elev_m": 11,
+    "land_fraction": 0.25,
+    "containing_cell": true
+   },
+   "id": "chennai",
+   "file": "cities/chennai.bin",
+   "elev_m": 8,
+   "utc_offset_h": {
+    "jan": 5.5,
+    "jul": 5.5
+   },
+   "ps_mean_hPa": 1003.1,
+   "summary_2025": {
+    "t2m_mean": 27.8,
+    "t2m_min": 19.2,
+    "t2m_max": 38.8,
+    "sw_mean": 207.3,
+    "lw_mean": 416.5,
+    "tcwv_mean": 44.7,
+    "cloud_mean": 55.1,
+    "ws10_mean": 3.8
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Dhaka",
+   "country": "BD",
+   "geonameid": 1185241,
+   "lat": 23.7104,
+   "lon": 90.40744,
+   "tz": "Asia/Dhaka",
+   "population": 10356500,
+   "met": {
+    "j": 227,
+    "i": 433,
+    "lat": 23.5,
+    "lon": 90.625,
+    "dist_km": 32,
+    "cell_minus_city_elev_m": -7,
+    "land_fraction": 0.87,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 113,
+    "i": 270,
+    "lat": 23.5,
+    "lon": 90.5,
+    "dist_km": 25,
+    "cell_minus_city_elev_m": -6,
+    "land_fraction": 0.89,
+    "containing_cell": true
+   },
+   "id": "dhaka",
+   "file": "cities/dhaka.bin",
+   "elev_m": 14,
+   "utc_offset_h": {
+    "jan": 6.0,
+    "jul": 6.0
+   },
+   "ps_mean_hPa": 1007.5,
+   "summary_2025": {
+    "t2m_mean": 25.5,
+    "t2m_min": 8.7,
+    "t2m_max": 39.2,
+    "sw_mean": 180.1,
+    "lw_mean": 403.0,
+    "tcwv_mean": 43.6,
+    "cloud_mean": 57.9,
+    "ws10_mean": 2.85
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.5
+  },
+  {
+   "name": "Bangkok",
+   "country": "TH",
+   "geonameid": 1609350,
+   "lat": 13.75398,
+   "lon": 100.50144,
+   "tz": "Asia/Bangkok",
+   "population": 5104476,
+   "met": {
+    "j": 208,
+    "i": 449,
+    "lat": 14.0,
+    "lon": 100.625,
+    "dist_km": 30,
+    "cell_minus_city_elev_m": -5,
+    "land_fraction": 0.99,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 103,
+    "i": 280,
+    "lat": 13.5,
+    "lon": 100.5,
+    "dist_km": 28,
+    "cell_minus_city_elev_m": 10,
+    "land_fraction": 0.61,
+    "containing_cell": true
+   },
+   "id": "bangkok",
+   "file": "cities/bangkok.bin",
+   "elev_m": 9,
+   "utc_offset_h": {
+    "jan": 7.0,
+    "jul": 7.0
+   },
+   "ps_mean_hPa": 1008.5,
+   "summary_2025": {
+    "t2m_mean": 27.8,
+    "t2m_min": 12.3,
+    "t2m_max": 40.5,
+    "sw_mean": 210.8,
+    "lw_mean": 421.1,
+    "tcwv_mean": 51.1,
+    "cloud_mean": 74.4,
+    "ws10_mean": 2.77
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Jakarta",
+   "country": "ID",
+   "geonameid": 1642911,
+   "lat": -6.21462,
+   "lon": 106.84513,
+   "tz": "Asia/Jakarta",
+   "population": 8540121,
+   "met": {
+    "j": 168,
+    "i": 459,
+    "lat": -6.0,
+    "lon": 106.875,
+    "dist_km": 24,
+    "cell_minus_city_elev_m": -2,
+    "land_fraction": 0.36,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 83,
+    "i": 286,
+    "lat": -6.5,
+    "lon": 106.5,
+    "dist_km": 50,
+    "cell_minus_city_elev_m": 217,
+    "land_fraction": 0.83,
+    "containing_cell": true
+   },
+   "id": "jakarta",
+   "file": "cities/jakarta.bin",
+   "elev_m": 14,
+   "utc_offset_h": {
+    "jan": 7.0,
+    "jul": 7.0
+   },
+   "ps_mean_hPa": 1007.9,
+   "summary_2025": {
+    "t2m_mean": 27.6,
+    "t2m_min": 24.3,
+    "t2m_max": 32.0,
+    "sw_mean": 187.4,
+    "lw_mean": 420.7,
+    "tcwv_mean": 55.9,
+    "cloud_mean": 83.9,
+    "ws10_mean": 3.13
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Singapore",
+   "country": "SG",
+   "geonameid": 1880252,
+   "lat": 1.28967,
+   "lon": 103.85007,
+   "tz": "Asia/Singapore",
+   "population": 5638700,
+   "met": {
+    "j": 183,
+    "i": 454,
+    "lat": 1.5,
+    "lon": 103.75,
+    "dist_km": 26,
+    "cell_minus_city_elev_m": 8,
+    "land_fraction": 0.69,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 91,
+    "i": 283,
+    "lat": 1.5,
+    "lon": 103.5,
+    "dist_km": 45,
+    "cell_minus_city_elev_m": 6,
+    "land_fraction": 0.54,
+    "containing_cell": true
+   },
+   "id": "singapore",
+   "file": "cities/singapore.bin",
+   "elev_m": 18,
+   "utc_offset_h": {
+    "jan": 8.0,
+    "jul": 8.0
+   },
+   "ps_mean_hPa": 1006.1,
+   "summary_2025": {
+    "t2m_mean": 27.4,
+    "t2m_min": 23.0,
+    "t2m_max": 32.2,
+    "sw_mean": 190.5,
+    "lw_mean": 426.1,
+    "tcwv_mean": 57.9,
+    "cloud_mean": 83.1,
+    "ws10_mean": 2.85
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Manila",
+   "country": "PH",
+   "geonameid": 1701668,
+   "lat": 14.6042,
+   "lon": 120.9822,
+   "tz": "Asia/Manila",
+   "population": 1600000,
+   "met": {
+    "j": 209,
+    "i": 482,
+    "lat": 14.5,
+    "lon": 121.25,
+    "dist_km": 31,
+    "cell_minus_city_elev_m": 188,
+    "land_fraction": 0.73,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 104,
+    "i": 300,
+    "lat": 14.5,
+    "lon": 120.5,
+    "dist_km": 53,
+    "cell_minus_city_elev_m": 69,
+    "land_fraction": 0.4,
+    "containing_cell": true
+   },
+   "id": "manila",
+   "file": "cities/manila.bin",
+   "elev_m": 10,
+   "utc_offset_h": {
+    "jan": 8.0,
+    "jul": 8.0
+   },
+   "ps_mean_hPa": 987.0,
+   "summary_2025": {
+    "t2m_mean": 26.1,
+    "t2m_min": 20.2,
+    "t2m_max": 36.2,
+    "sw_mean": 201.2,
+    "lw_mean": 430.0,
+    "tcwv_mean": 51.2,
+    "cloud_mean": 75.5,
+    "ws10_mean": 2.81
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.6
+  },
+  {
+   "name": "Ho Chi Minh City",
+   "country": "VN",
+   "geonameid": 1566083,
+   "lat": 10.82302,
+   "lon": 106.62965,
+   "tz": "Asia/Ho_Chi_Minh",
+   "population": 14002598,
+   "met": {
+    "j": 202,
+    "i": 459,
+    "lat": 11.0,
+    "lon": 106.875,
+    "dist_km": 33,
+    "cell_minus_city_elev_m": 41,
+    "land_fraction": 0.92,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 100,
+    "i": 286,
+    "lat": 10.5,
+    "lon": 106.5,
+    "dist_km": 39,
+    "cell_minus_city_elev_m": 5,
+    "land_fraction": 0.83,
+    "containing_cell": true
+   },
+   "id": "ho_chi_minh_city",
+   "file": "cities/ho_chi_minh_city.bin",
+   "elev_m": 5,
+   "utc_offset_h": {
+    "jan": 7.0,
+    "jul": 7.0
+   },
+   "ps_mean_hPa": 1003.5,
+   "summary_2025": {
+    "t2m_mean": 27.5,
+    "t2m_min": 16.4,
+    "t2m_max": 41.1,
+    "sw_mean": 202.5,
+    "lw_mean": 425.8,
+    "tcwv_mean": 54.1,
+    "cloud_mean": 81.9,
+    "ws10_mean": 2.73
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Hong Kong",
+   "country": "HK",
+   "geonameid": 1819729,
+   "lat": 22.27832,
+   "lon": 114.17469,
+   "tz": "Asia/Hong_Kong",
+   "population": 7396076,
+   "met": {
+    "j": 225,
+    "i": 471,
+    "lat": 22.5,
+    "lon": 114.375,
+    "dist_km": 32,
+    "cell_minus_city_elev_m": 29,
+    "land_fraction": 0.47,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 112,
+    "i": 294,
+    "lat": 22.5,
+    "lon": 114.5,
+    "dist_km": 42,
+    "cell_minus_city_elev_m": 27,
+    "land_fraction": 0.43,
+    "containing_cell": true
+   },
+   "id": "hong_kong",
+   "file": "cities/hong_kong.bin",
+   "elev_m": 23,
+   "utc_offset_h": {
+    "jan": 8.0,
+    "jul": 8.0
+   },
+   "ps_mean_hPa": 1006.5,
+   "summary_2025": {
+    "t2m_mean": 23.6,
+    "t2m_min": 8.1,
+    "t2m_max": 32.5,
+    "sw_mean": 177.6,
+    "lw_mean": 399.7,
+    "tcwv_mean": 42.8,
+    "cloud_mean": 69.0,
+    "ws10_mean": 4.26
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Beijing",
+   "country": "CN",
+   "geonameid": 1816670,
+   "lat": 39.9075,
+   "lon": 116.39723,
+   "tz": "Asia/Shanghai",
+   "population": 18960744,
+   "met": {
+    "j": 260,
+    "i": 474,
+    "lat": 40.0,
+    "lon": 116.25,
+    "dist_km": 16,
+    "cell_minus_city_elev_m": 168,
+    "land_fraction": 1.0,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 129,
+    "i": 296,
+    "lat": 39.5,
+    "lon": 116.5,
+    "dist_km": 46,
+    "cell_minus_city_elev_m": -1,
+    "land_fraction": 1.0,
+    "containing_cell": true
+   },
+   "id": "beijing",
+   "file": "cities/beijing.bin",
+   "elev_m": 51,
+   "utc_offset_h": {
+    "jan": 8.0,
+    "jul": 8.0
+   },
+   "ps_mean_hPa": 989.4,
+   "summary_2025": {
+    "t2m_mean": 12.0,
+    "t2m_min": -16.2,
+    "t2m_max": 38.6,
+    "sw_mean": 172.2,
+    "lw_mean": 316.5,
+    "tcwv_mean": 18.7,
+    "cloud_mean": 48.0,
+    "ws10_mean": 3.54
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.9
+  },
+  {
+   "name": "Shanghai",
+   "country": "CN",
+   "geonameid": 1796236,
+   "lat": 31.22222,
+   "lon": 121.45806,
+   "tz": "Asia/Shanghai",
+   "population": 24874500,
+   "met": {
+    "j": 242,
+    "i": 482,
+    "lat": 31.0,
+    "lon": 121.25,
+    "dist_km": 32,
+    "cell_minus_city_elev_m": -9,
+    "land_fraction": 0.85,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 121,
+    "i": 301,
+    "lat": 31.5,
+    "lon": 121.5,
+    "dist_km": 31,
+    "cell_minus_city_elev_m": -10,
+    "land_fraction": 0.66,
+    "containing_cell": true
+   },
+   "id": "shanghai",
+   "file": "cities/shanghai.bin",
+   "elev_m": 12,
+   "utc_offset_h": {
+    "jan": 8.0,
+    "jul": 8.0
+   },
+   "ps_mean_hPa": 1015.2,
+   "summary_2025": {
+    "t2m_mean": 18.5,
+    "t2m_min": -5.3,
+    "t2m_max": 36.1,
+    "sw_mean": 174.0,
+    "lw_mean": 358.4,
+    "tcwv_mean": 32.3,
+    "cloud_mean": 56.8,
+    "ws10_mean": 4.85
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.0
+  },
+  {
+   "name": "Tokyo",
+   "country": "JP",
+   "geonameid": 1850147,
+   "lat": 35.6895,
+   "lon": 139.69171,
+   "tz": "Asia/Tokyo",
+   "population": 9733276,
+   "met": {
+    "j": 252,
+    "i": 512,
+    "lat": 36.0,
+    "lon": 140.0,
+    "dist_km": 44,
+    "cell_minus_city_elev_m": -9,
+    "land_fraction": 0.94,
+    "nearest_cell": false
+   },
+   "rad": {
+    "j": 125,
+    "i": 319,
+    "lat": 35.5,
+    "lon": 139.5,
+    "dist_km": 27,
+    "cell_minus_city_elev_m": 130,
+    "land_fraction": 0.72,
+    "containing_cell": true
+   },
+   "id": "tokyo",
+   "file": "cities/tokyo.bin",
+   "elev_m": 42,
+   "utc_offset_h": {
+    "jan": 9.0,
+    "jul": 9.0
+   },
+   "ps_mean_hPa": 1009.9,
+   "summary_2025": {
+    "t2m_mean": 16.0,
+    "t2m_min": -3.2,
+    "t2m_max": 36.8,
+    "sw_mean": 168.9,
+    "lw_mean": 343.6,
+    "tcwv_mean": 27.6,
+    "cloud_mean": 60.8,
+    "ws10_mean": 3.73
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.1
+  },
+  {
+   "name": "Seoul",
+   "country": "KR",
+   "geonameid": 1835848,
+   "lat": 37.566,
+   "lon": 126.9784,
+   "tz": "Asia/Seoul",
+   "population": 10349312,
+   "met": {
+    "j": 255,
+    "i": 491,
+    "lat": 37.5,
+    "lon": 126.875,
+    "dist_km": 12,
+    "cell_minus_city_elev_m": 23,
+    "land_fraction": 0.82,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 127,
+    "i": 306,
+    "lat": 37.5,
+    "lon": 126.5,
+    "dist_km": 43,
+    "cell_minus_city_elev_m": 3,
+    "land_fraction": 0.53,
+    "containing_cell": true
+   },
+   "id": "seoul",
+   "file": "cities/seoul.bin",
+   "elev_m": 49,
+   "utc_offset_h": {
+    "jan": 9.0,
+    "jul": 9.0
+   },
+   "ps_mean_hPa": 1007.2,
+   "summary_2025": {
+    "t2m_mean": 12.2,
+    "t2m_min": -12.8,
+    "t2m_max": 34.2,
+    "sw_mean": 161.8,
+    "lw_mean": 330.8,
+    "tcwv_mean": 21.9,
+    "cloud_mean": 59.5,
+    "ws10_mean": 3.97
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 1.4
+  },
+  {
+   "name": "Sydney",
+   "country": "AU",
+   "geonameid": 2147714,
+   "lat": -33.86785,
+   "lon": 151.20732,
+   "tz": "Australia/Sydney",
+   "population": 5638830,
+   "met": {
+    "j": 112,
+    "i": 530,
+    "lat": -34.0,
+    "lon": 151.25,
+    "dist_km": 15,
+    "cell_minus_city_elev_m": 12,
+    "land_fraction": 0.39,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 56,
+    "i": 331,
+    "lat": -33.5,
+    "lon": 151.5,
+    "dist_km": 49,
+    "cell_minus_city_elev_m": 35,
+    "land_fraction": 0.41,
+    "containing_cell": true
+   },
+   "id": "sydney",
+   "file": "cities/sydney.bin",
+   "elev_m": 20,
+   "utc_offset_h": {
+    "jan": 11.0,
+    "jul": 10.0
+   },
+   "ps_mean_hPa": 1012.3,
+   "summary_2025": {
+    "t2m_mean": 19.4,
+    "t2m_min": 9.4,
+    "t2m_max": 37.3,
+    "sw_mean": 191.6,
+    "lw_mean": 352.5,
+    "tcwv_mean": 22.8,
+    "cloud_mean": 56.0,
+    "ws10_mean": 4.26
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.3
+  },
+  {
+   "name": "Melbourne",
+   "country": "AU",
+   "geonameid": 2158177,
+   "lat": -37.814,
+   "lon": 144.96332,
+   "tz": "Australia/Melbourne",
+   "population": 5435590,
+   "met": {
+    "j": 104,
+    "i": 520,
+    "lat": -38.0,
+    "lon": 145.0,
+    "dist_km": 21,
+    "cell_minus_city_elev_m": 25,
+    "land_fraction": 0.64,
+    "nearest_cell": true
+   },
+   "rad": {
+    "j": 52,
+    "i": 324,
+    "lat": -37.5,
+    "lon": 144.5,
+    "dist_km": 54,
+    "cell_minus_city_elev_m": 235,
+    "land_fraction": 0.95,
+    "containing_cell": true
+   },
+   "id": "melbourne",
+   "file": "cities/melbourne.bin",
+   "elev_m": 33,
+   "utc_offset_h": {
+    "jan": 11.0,
+    "jul": 10.0
+   },
+   "ps_mean_hPa": 1008.9,
+   "summary_2025": {
+    "t2m_mean": 15.1,
+    "t2m_min": 3.1,
+    "t2m_max": 37.5,
+    "sw_mean": 191.4,
+    "lw_mean": 320.8,
+    "tcwv_mean": 17.8,
+    "cloud_mean": 54.5,
+    "ws10_mean": 4.56
+   },
+   "pct_hours_lw_exceeds_blackbody_at_t2m": 0.1
+  }
+ ]
+}

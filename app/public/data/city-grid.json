@@ -1,0 +1,235 @@
+{
+ "what": "Life-cycle carbon intensity of electricity, g CO2e per kWh, latest year available for each city's country",
+ "source": "Our World in Data energy dataset (column carbon_intensity_elec), from Ember Yearly Electricity Data (2026)",
+ "url": "https://github.com/owid/energy-data",
+ "license": "CC BY 4.0",
+ "fetched": "2026-12-24",
+ "note": "National averages. Local grids differ.",
+ "cities": {
+  "phoenix": {
+   "country": "United States",
+   "year": 2025,
+   "g": 384
+  },
+  "houston": {
+   "country": "United States",
+   "year": 2025,
+   "g": 384
+  },
+  "chicago": {
+   "country": "United States",
+   "year": 2025,
+   "g": 384
+  },
+  "new_york_city": {
+   "country": "United States",
+   "year": 2025,
+   "g": 384
+  },
+  "los_angeles": {
+   "country": "United States",
+   "year": 2025,
+   "g": 384
+  },
+  "dallas": {
+   "country": "United States",
+   "year": 2025,
+   "g": 384
+  },
+  "miami": {
+   "country": "United States",
+   "year": 2025,
+   "g": 384
+  },
+  "mexico_city": {
+   "country": "Mexico",
+   "year": 2025,
+   "g": 474
+  },
+  "bogota": {
+   "country": "Colombia",
+   "year": 2025,
+   "g": 187
+  },
+  "lima": {
+   "country": "Peru",
+   "year": 2025,
+   "g": 238
+  },
+  "sao_paulo": {
+   "country": "Brazil",
+   "year": 2025,
+   "g": 110
+  },
+  "rio_de_janeiro": {
+   "country": "Brazil",
+   "year": 2025,
+   "g": 110
+  },
+  "buenos_aires": {
+   "country": "Argentina",
+   "year": 2025,
+   "g": 346
+  },
+  "london": {
+   "country": "United Kingdom",
+   "year": 2025,
+   "g": 217
+  },
+  "paris": {
+   "country": "France",
+   "year": 2025,
+   "g": 41
+  },
+  "madrid": {
+   "country": "Spain",
+   "year": 2025,
+   "g": 154
+  },
+  "berlin": {
+   "country": "Germany",
+   "year": 2025,
+   "g": 330
+  },
+  "athens": {
+   "country": "Greece",
+   "year": 2025,
+   "g": 315
+  },
+  "istanbul": {
+   "country": "Turkey",
+   "year": 2025,
+   "g": 475
+  },
+  "moscow": {
+   "country": "Russia",
+   "year": 2025,
+   "g": 450
+  },
+  "cairo": {
+   "country": "Egypt",
+   "year": 2025,
+   "g": 563
+  },
+  "lagos": {
+   "country": "Nigeria",
+   "year": 2025,
+   "g": 456
+  },
+  "nairobi": {
+   "country": "Kenya",
+   "year": 2025,
+   "g": 95
+  },
+  "johannesburg": {
+   "country": "South Africa",
+   "year": 2025,
+   "g": 699
+  },
+  "riyadh": {
+   "country": "Saudi Arabia",
+   "year": 2024,
+   "g": 692
+  },
+  "dubai": {
+   "country": "United Arab Emirates",
+   "year": 2024,
+   "g": 468
+  },
+  "karachi": {
+   "country": "Pakistan",
+   "year": 2025,
+   "g": 347
+  },
+  "lahore": {
+   "country": "Pakistan",
+   "year": 2025,
+   "g": 347
+  },
+  "delhi": {
+   "country": "India",
+   "year": 2025,
+   "g": 670
+  },
+  "ahmedabad": {
+   "country": "India",
+   "year": 2025,
+   "g": 670
+  },
+  "mumbai": {
+   "country": "India",
+   "year": 2025,
+   "g": 670
+  },
+  "chennai": {
+   "country": "India",
+   "year": 2025,
+   "g": 670
+  },
+  "dhaka": {
+   "country": "Bangladesh",
+   "year": 2025,
+   "g": 696
+  },
+  "bangkok": {
+   "country": "Thailand",
+   "year": 2025,
+   "g": 546
+  },
+  "jakarta": {
+   "country": "Indonesia",
+   "year": 2024,
+   "g": 680
+  },
+  "singapore": {
+   "country": "Singapore",
+   "year": 2025,
+   "g": 497
+  },
+  "manila": {
+   "country": "Philippines",
+   "year": 2025,
+   "g": 588
+  },
+  "ho_chi_minh_city": {
+   "country": "Vietnam",
+   "year": 2025,
+   "g": 461
+  },
+  "hong_kong": {
+   "country": "Hong Kong",
+   "year": 2024,
+   "g": 675
+  },
+  "beijing": {
+   "country": "China",
+   "year": 2025,
+   "g": 525
+  },
+  "shanghai": {
+   "country": "China",
+   "year": 2025,
+   "g": 525
+  },
+  "tokyo": {
+   "country": "Japan",
+   "year": 2025,
+   "g": 477
+  },
+  "seoul": {
+   "country": "South Korea",
+   "year": 2025,
+   "g": 417
+  },
+  "sydney": {
+   "country": "Australia",
+   "year": 2025,
+   "g": 525
+  },
+  "melbourne": {
+   "country": "Australia",
+   "year": 2025,
+   "g": 525
+  }
+ }
+}

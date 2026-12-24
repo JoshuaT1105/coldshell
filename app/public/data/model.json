@@ -1,0 +1,148 @@
+{
+ "ns": 145,
+ "nt": 111,
+ "npw": 11,
+ "materials": [
+  "acrylic",
+  "calcite_o",
+  "calcite_e",
+  "barite",
+  "rutile_o",
+  "rutile_e",
+  "silica",
+  "glass",
+  "hematite_o",
+  "hematite_e"
+ ],
+ "layout": {
+  "solar_um": [
+   0,
+   145
+  ],
+  "solar_w": [
+   145,
+   145
+  ],
+  "thermal_um": [
+   290,
+   111
+  ],
+  "thermal_w": [
+   401,
+   111
+  ],
+  "xyz": [
+   512,
+   435
+  ],
+  "pw_mm": [
+   947,
+   11
+  ],
+  "sky_zenith": [
+   958,
+   1221
+  ],
+  "sky_b": [
+   2179,
+   1221
+  ],
+  "sky_far": [
+   3400,
+   11
+  ],
+  "sky_hem": [
+   3411,
+   1221
+  ],
+  "n_acrylic": [
+   4632,
+   256
+  ],
+  "k_acrylic": [
+   4888,
+   256
+  ],
+  "n_calcite_o": [
+   5144,
+   256
+  ],
+  "k_calcite_o": [
+   5400,
+   256
+  ],
+  "n_calcite_e": [
+   5656,
+   256
+  ],
+  "k_calcite_e": [
+   5912,
+   256
+  ],
+  "n_barite": [
+   6168,
+   256
+  ],
+  "k_barite": [
+   6424,
+   256
+  ],
+  "n_rutile_o": [
+   6680,
+   256
+  ],
+  "k_rutile_o": [
+   6936,
+   256
+  ],
+  "n_rutile_e": [
+   7192,
+   256
+  ],
+  "k_rutile_e": [
+   7448,
+   256
+  ],
+  "n_silica": [
+   7704,
+   256
+  ],
+  "k_silica": [
+   7960,
+   256
+  ],
+  "n_glass": [
+   8216,
+   256
+  ],
+  "k_glass": [
+   8472,
+   256
+  ],
+  "n_hematite_o": [
+   8728,
+   256
+  ],
+  "k_hematite_o": [
+   8984,
+   256
+  ],
+  "n_hematite_e": [
+   9240,
+   256
+  ],
+  "k_hematite_e": [
+   9496,
+   256
+  ]
+ },
+ "notes": {
+  "acrylic": "PMMA. 0.4-2.2 um Zhang (Mitsubishi) 2020; 2.2-2.5 um Zhang (Tomson); 2.5-18.2 um Tsuda 2018. Below 0.4 um: n from a Cauchy fit to 0.4-0.8 um, k held at its 0.4 um value (no data). Beyond 19.9 um held constant. Visible k (1e-7 to 9e-7) is probably an instrument floor, so absorption is an upper bound.",
+  "calcite": "n Ghosh 1999, IR Posch 2007 oscillator fit. k is unmeasured at 0.38-1.5 um and is interpolated on a log scale between 1.5e-8 and 2e-6. n interpolated across 2.2-5 um. IR k between bands is an upper estimate.",
+  "barite": "BaSO4. Mean index 1.640 at 0.589 um (barite), dispersion 0.00242/um^2 read from Tong et al. arXiv:2101.05053 Fig. 3. Solar k set to 1e-8 (wide-gap insulator, no measurement). 6.6-26.6 um digitised from the same first-principles figure.",
+  "rutile": "TiO2. n DeVore 1951, Bond 1965; UV SOPRA (used for both rays). Absorption edge closed with k = 2e-3 at 0.413 um (3.0 eV gap) falling to 1e-6 at 0.45 um. IR from sputtered and ALD films (Kischkat 2012, Siefke 2016).",
+  "silica": "Fused SiO2, Franta 2016. k set to 1e-9 where the source has none (0.3-1.3 um).",
+  "glass": "Clear soda-lime window glass, Rubin 1985, standing in for container glass.",
+  "hematite": "Fe2O3, Querry 1985. k of 0.01-0.05 beyond 0.7 um is near the instrument floor, so near-infrared absorption is overestimated."
+ }
+}

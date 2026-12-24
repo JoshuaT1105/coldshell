@@ -1,0 +1,632 @@
+[
+ {
+  "check": "calcite n_o 0.589",
+  "value": 1.6583446010186758,
+  "expected": [
+   1.657,
+   1.659
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "calcite n_e 0.589",
+  "value": 1.486131935483871,
+  "expected": [
+   1.485,
+   1.487
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "calcite o nu3 k-peak um (1407 cm-1 = 7.11)",
+  "value": 7.083,
+  "expected": [
+   7.0,
+   7.2
+  ],
+  "extra": 5.6329,
+  "ok": true
+ },
+ {
+  "check": "calcite e nu2 k-peak (872 cm-1 = 11.47)",
+  "value": 11.46,
+  "expected": [
+   11.35,
+   11.55
+  ],
+  "extra": 4.5691,
+  "ok": true
+ },
+ {
+  "check": "calcite o nu4 k-peak (712 cm-1 = 14.04)",
+  "value": 14.035,
+  "expected": [
+   13.9,
+   14.1
+  ],
+  "extra": 0.5171,
+  "ok": true
+ },
+ {
+  "check": "calcite overtone k-peak near 2.34",
+  "value": 2.34,
+  "expected": [
+   2.32,
+   2.36
+  ],
+  "extra": 0.0001,
+  "ok": true
+ },
+ {
+  "check": "calcite overtone k-peak near 2.53",
+  "value": 2.54,
+  "expected": [
+   2.5,
+   2.56
+  ],
+  "extra": 0.0002,
+  "ok": true
+ },
+ {
+  "check": "rutile n_o 0.589",
+  "value": 2.6131712903225806,
+  "expected": [
+   2.6,
+   2.63
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "rutile n_e 0.589",
+  "value": 2.908972325976231,
+  "expected": [
+   2.88,
+   2.92
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "rutile o k 0.36",
+  "value": 0.2066237231678764,
+  "expected": [
+   0.05,
+   0.5
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "rutile o k 0.412",
+  "value": 0.0017542044939360777,
+  "expected": [
+   0.001,
+   0.02
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "silica n 0.589",
+  "value": 1.4586013948339485,
+  "expected": [
+   1.457,
+   1.46
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "silica k-peak",
+  "value": 9.108,
+  "expected": [
+   8.9,
+   9.4
+  ],
+  "extra": 2.8156,
+  "ok": true
+ },
+ {
+  "check": "silica k-peak Kitamura",
+  "value": 9.131,
+  "expected": [
+   8.9,
+   9.4
+  ],
+  "extra": 2.5619,
+  "ok": true
+ },
+ {
+  "check": "silica k-peak 21-22",
+  "value": 21.399,
+  "expected": [
+   20.5,
+   23
+  ],
+  "extra": 2.4739,
+  "ok": true
+ },
+ {
+  "check": "PMMA n 0.589",
+  "value": 1.492754,
+  "expected": [
+   1.488,
+   1.496
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "PMMA C=O",
+  "value": 5.77,
+  "expected": [
+   5.7,
+   5.85
+  ],
+  "extra": 0.4494,
+  "ok": true
+ },
+ {
+  "check": "PMMA C-O",
+  "value": 8.69,
+  "expected": [
+   8.55,
+   8.8
+  ],
+  "extra": 0.3452,
+  "ok": true
+ },
+ {
+  "check": "PMMA CH overtone 1.7",
+  "value": 1.68,
+  "expected": [
+   1.66,
+   1.73
+  ],
+  "extra": 0.0001,
+  "ok": true
+ },
+ {
+  "check": "PMMA CH combination 2.3",
+  "value": 2.37,
+  "expected": [
+   2.25,
+   2.33
+  ],
+  "extra": 0.0024,
+  "ok": false
+ },
+ {
+  "check": "PDMS Si-O-Si",
+  "value": 9.193,
+  "expected": [
+   9.0,
+   10.0
+  ],
+  "extra": 0.723,
+  "ok": true
+ },
+ {
+  "check": "PDMS Si-C 12.5",
+  "value": 12.464,
+  "expected": [
+   12.3,
+   12.7
+  ],
+  "extra": 0.722,
+  "ok": true
+ },
+ {
+  "check": "soda-lime n 0.589",
+  "value": 1.523323,
+  "expected": [
+   1.51,
+   1.53
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "ZnO n_o 0.589",
+  "value": 2.0028517435897437,
+  "expected": [
+   1.99,
+   2.01
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "sapphire n_o 0.589",
+  "value": 1.7680748381601363,
+  "expected": [
+   1.767,
+   1.769
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "water n 0.589",
+  "value": 1.33244,
+  "expected": [
+   1.331,
+   1.334
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "water k-peak 2.9",
+  "value": 2.95,
+  "expected": [
+   2.9,
+   3.0
+  ],
+  "extra": 0.298,
+  "ok": true
+ },
+ {
+  "check": "BaSO4 n 0.589 vs measured mean 1.640 (search result)",
+  "value": 1.6400005529233446,
+  "expected": [
+   1.63,
+   1.66
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "BaSO4 S-O stretch k-peak",
+  "value": 9.595,
+  "expected": [
+   8.5,
+   9.6
+  ],
+  "extra": 1.4936,
+  "ok": true
+ },
+ {
+  "check": "al2o3_film_franta: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "al2o3_sapphire_e: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "al2o3_sapphire_iso: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "al2o3_sapphire_o: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "baso4: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "calcite_e: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "calcite_iso: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "calcite_o: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "cellulose: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "dolomite_e: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "dolomite_iso: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "dolomite_o: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "fused_silica: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "fused_silica_kitamura: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "hematite_e: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "hematite_iso: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "hematite_o: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "magnetite: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "pdms: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "pmma: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "pmma_zhang_tomson: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "sodalime_clear: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "sodalime_green: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "sodalime_lowiron: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "tio2_anatase_film: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "tio2_rutile_e: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "tio2_rutile_iso: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "tio2_rutile_o: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "water: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "zno_e: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "zno_film_aguilar: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "zno_iso: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "zno_o: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ },
+ {
+  "check": "zno_pellet_querry: sorted, n>0, k>0",
+  "value": 1.0,
+  "expected": [
+   1,
+   1
+  ],
+  "extra": null,
+  "ok": true
+ }
+]

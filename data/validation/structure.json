@@ -1,0 +1,88 @@
+{
+ "closed_form_vs_baxter_max_relative": 1.20223e-08,
+ "hard_sphere_simulation": [
+  {
+   "fraction": 0.2,
+   "rms_difference": 0.0191162,
+   "simulated_peak": 1.25826,
+   "model_peak": 1.24114
+  },
+  {
+   "fraction": 0.337,
+   "rms_difference": 0.0328891,
+   "simulated_peak": 1.62511,
+   "model_peak": 1.66286
+  },
+  {
+   "fraction": 0.45,
+   "rms_difference": 0.0714932,
+   "simulated_peak": 2.31334,
+   "model_peak": 2.49453
+  }
+ ],
+ "random_packing_of_mixed_sizes": [
+  {
+   "paint": "barite",
+   "wavelength_um": 0.45,
+   "real_packing_over_independent": 0.843605,
+   "model_order1_over_independent": 0.804092,
+   "equivalent_order": 0.79831
+  },
+  {
+   "paint": "barite",
+   "wavelength_um": 0.7,
+   "real_packing_over_independent": 0.691458,
+   "model_order1_over_independent": 0.657909,
+   "equivalent_order": 0.901931
+  },
+  {
+   "paint": "barite",
+   "wavelength_um": 1.2,
+   "real_packing_over_independent": 0.463973,
+   "model_order1_over_independent": 0.442446,
+   "equivalent_order": 0.961389
+  },
+  {
+   "paint": "calcite",
+   "wavelength_um": 0.45,
+   "real_packing_over_independent": 0.896311,
+   "model_order1_over_independent": 0.878532,
+   "equivalent_order": 0.853634
+  },
+  {
+   "paint": "calcite",
+   "wavelength_um": 0.7,
+   "real_packing_over_independent": 0.760764,
+   "model_order1_over_independent": 0.743976,
+   "equivalent_order": 0.934426
+  },
+  {
+   "paint": "calcite",
+   "wavelength_um": 1.2,
+   "real_packing_over_independent": 0.566561,
+   "model_order1_over_independent": 0.548106,
+   "equivalent_order": 0.959161
+  },
+  {
+   "paint": "eggshell default",
+   "wavelength_um": 0.45,
+   "real_packing_over_independent": 0.913985,
+   "model_order1_over_independent": 0.845758,
+   "equivalent_order": 0.557662
+  },
+  {
+   "paint": "eggshell default",
+   "wavelength_um": 0.7,
+   "real_packing_over_independent": 0.811329,
+   "model_order1_over_independent": 0.732846,
+   "equivalent_order": 0.706225
+  },
+  {
+   "paint": "eggshell default",
+   "wavelength_um": 1.2,
+   "real_packing_over_independent": 0.629324,
+   "model_order1_over_independent": 0.569198,
+   "equivalent_order": 0.860433
+  }
+ ]
+}

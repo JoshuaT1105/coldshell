@@ -1,0 +1,6 @@
+numpy
+numcodecs
+requests
+pillow
+geonamescache==3.0.2
+tzdata

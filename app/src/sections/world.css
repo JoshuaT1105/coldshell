@@ -1,0 +1,88 @@
+#world { background: #07163d; color: #fff; --line: rgb(255 255 255 / .26); --ink-2: #c9d6f2; }
+#world { padding-top: clamp(36px, 4vw, 56px); }
+#world h2 { position: relative; z-index: 2; pointer-events: none; max-width: 40ch; font-size: clamp(28px, 3.05vw, 46px); }
+#world .lede { color: #dbe6ff; font-size: 18px; line-height: 1.5; }
+#world .cap, #world .note { color: #c9d6f2; font-size: 15px; line-height: 1.45; }
+#world a { color: #a9d4ff; }
+#world .globe { display: grid; grid-template-columns: minmax(300px, 372px) minmax(0, 1fr); gap: 0 28px; margin-top: 26px; }
+#world .side { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 16px; align-items: stretch; }
+#world .side > * { margin: 0; }
+#world .seg { align-self: start; background: rgb(255 255 255 / .13); }
+#world .seg button[aria-pressed=true] { color: var(--ink); }
+
+#world .picks { display: grid; gap: 6px; }
+#world .picks button { position: relative; display: grid; grid-template-columns: 108px 1fr; align-items: baseline; gap: 0 12px; text-align: left; background: none; border: 0; border-left: 4px solid rgb(255 255 255 / .25); padding: 7px 10px 16px 14px; cursor: pointer; }
+#world .picks b { font: 700 38px/1 var(--display); }
+#world .picks span { font-size: 16px; line-height: 1.25; }
+#world .picks small { display: block; font-size: 15px; font-weight: 400; color: #c9d6f2; margin-top: 2px; }
+#world .picks i { position: absolute; left: 14px; right: 10px; bottom: 6px; height: 5px; border-radius: 4px; background: linear-gradient(90deg, #fff var(--l, 0%), #6aa6ff var(--l, 0%) var(--w, 0%), rgb(255 255 255 / .2) var(--w, 0%)); }
+#world .picks button[aria-pressed=true] { border-left-color: #fff; background: rgb(255 255 255 / .1); border-radius: 0 12px 12px 0; }
+#world .picks button[aria-pressed=true] span { font-weight: 600; }
+#world .picks button:hover { background: rgb(255 255 255 / .16); border-radius: 0 12px 12px 0; }
+
+#world .btn { border-color: #fff; color: #fff; font-size: 16px; }
+#world .btn:hover { background: #fff; color: var(--ink); }
+#world .playrow { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
+#world .playrow .btn { flex: none; min-width: 128px; }
+#world .playrow p { min-height: 2.9em; display: flex; align-items: center; }
+
+#world .legend .bar { height: 14px; border-radius: 3px; }
+#world .ticks { display: grid; grid-template-columns: 1fr auto 1fr; font-size: 14px; margin-top: 5px; color: #fff; }
+#world .ticks span:last-child { text-align: right; }
+#world .legend ul { list-style: none; margin: 8px 0 0; padding: 0; font-size: 14px; color: #c9d6f2; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+#world .legend li { display: flex; align-items: center; gap: 7px; }
+#world .legend li::before { content: ''; flex: none; width: 16px; height: 12px; border-radius: 2px; }
+#world .l-hot::before { background: repeating-linear-gradient(135deg, #fb87a8 0 3px, #8d1a4c 3px 5px); }
+#world .l-none::before { background: #7f8aa8; }
+#world .l-night::before { background: linear-gradient(90deg, #3a8dfb 40%, #ffb800 40% 56%, #1c4585 56%); }
+
+#world .fig { position: relative; margin-right: calc(-1 * var(--pad)); margin-left: -44px; }
+#world .box { position: relative; height: min(calc(100svh - 196px), 860px); min-height: 560px; margin-top: -48px; }
+#world .box canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#world .box canvas:active { cursor: grabbing; }
+#world .fig:has(.flat) { margin-left: 0; align-self: center; } #world .fig:has(.flat) .tools { position: static; justify-content: end; margin: 14px var(--pad) 0 0; }
+#world .box.flat { height: auto; aspect-ratio: 2; min-height: 0; margin-top: 0; } #world .box.flat canvas { cursor: pointer; touch-action: auto; }
+#world .box canvas:focus-visible { outline-offset: -3px; }
+#world .tools { position: absolute; right: calc(var(--pad) / 2); bottom: 2px; display: flex; gap: 10px; z-index: 3; margin: 0; }
+#world .tools select { color: var(--ink); border-color: #fff; border-radius: 99px; max-width: 170px; }
+#world .pin, #world .sun, #world .cross { position: absolute; left: 0; top: 0; pointer-events: none; margin: 0; opacity: 0; }
+#world .pin.on, #world .sun.on { opacity: 1; }
+#world .pin i { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; box-shadow: 0 0 0 2px #fff; }
+#world .pin span, #world .sun span { position: absolute; left: 17px; top: -17px; white-space: nowrap; background: #fff; color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.2; padding: 7px 12px; border-radius: 99px; font-variant-numeric: tabular-nums; }
+#world .flip span { left: auto; right: 17px; }
+#world .sun i { position: absolute; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: var(--yolk); border: 2px solid var(--ink); }
+#world .sun span { background: var(--yolk); font-size: 14px; padding: 4px 10px; top: -13px; }
+#world .sun.low span { left: -18px; right: auto; top: 15px; } #world .sun.high span { left: -18px; right: auto; top: -39px; }
+#world .cross { left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border: 2px dashed var(--ink); border-radius: 50%; box-shadow: 0 0 0 2px #fff; }
+#world .box canvas:focus-visible ~ .cross { opacity: 1; }
+
+#world .more { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 36px 56px; margin-top: 40px; padding-top: 32px; border-top: 1px solid rgb(255 255 255 / .25); }
+#world .more h3 { font-size: 26px; }
+/* Room for the text that arrives with the data, so the globe and the sections below stay put. */
+#world h2 { min-height: 2lh; } @media (max-width: 460px) { #world h2 { min-height: 4lh; } }
+@media (min-width: 1181px) { #world .lede { min-height: 5lh; } #world .more { min-height: 624px; } }
+#world .more p { margin: 8px 0 0; }
+#world .place .verdict { font: 600 22px/1.3 var(--display); }
+#world .place dl { display: grid; grid-template-columns: repeat(4, auto); gap: 14px 18px; margin: 16px 0 0; }
+#world .place dt { font-size: 14px; line-height: 1.3; color: #c9d6f2; }
+#world .place dl div { display: flex; flex-direction: column; justify-content: space-between; }
+#world .place dd { margin: 2px 0 0; font: 600 21px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+#world .chart { margin-top: 18px; min-height: 250px; }
+#world .chart .halo { paint-order: stroke; stroke: #07163d; stroke-width: 5px; stroke-linejoin: round; }
+#world .chart svg { overflow: visible; } #world .chart svg { fill: #c9d6f2; font: 14px var(--text); }
+
+#world .key { display: flex; gap: 4px 22px; font-size: 15px; flex-wrap: wrap; } #world .key span { display: flex; align-items: center; gap: 8px; }
+#world .key i { width: 14px; height: 14px; flex: none; } #world .key .dot { border-radius: 50%; background: #8cc4ff; } #world .key .sq { border: 2.5px solid #f6e4d3; }
+#world > .note { margin-top: 36px; max-width: 92ch; }
+
+@media (max-width: 1180px) and (min-width: 1021px), (max-width: 860px) {
+  #world .globe { display: flex; flex-direction: column; } #world .side { display: contents; }
+  #world .globe > * , #world .side > * { margin-bottom: 18px; }
+  #world .side > .seg { order: 1; } #world .globe > .fig { order: 2; margin: 0 calc(-1 * var(--pad)) 18px; } #world .time { order: 3; } #world .lede { order: 4; } #world .picks ~ .seg { order: 4 !important; } #world .picks { order: 5; margin-bottom: 6px; } #world .side > .cap { order: 6; } #world .legend { order: 8; }
+  #world .box { margin-top: 0; min-height: 0; height: auto; aspect-ratio: 1; max-height: 78svh; width: 100%; }
+  #world .tools { position: static; justify-content: center; margin-top: 8px; }
+}
+@media (max-width: 860px) { #world .more { grid-template-columns: 1fr; min-height: 1080px; } }
+@media (max-width: 1180px) and (min-width: 1021px) { #world .more { min-height: 780px; } #world .place dl { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 460px) { #world .more { min-height: 1300px; } }
+@media (max-width: 620px) { #world .place dl { grid-template-columns: 1fr 1fr; } #world .pin span { font-size: 15px; padding: 6px 10px; } }

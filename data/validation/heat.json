@@ -1,0 +1,540 @@
+{
+ "sky_flux_vs_direct_lowtran": {
+  "cases": 24,
+  "mean": -0.191076,
+  "rms": 1.56523,
+  "max": 3.80869,
+  "rows": [
+   {
+    "case": "Subarctic winter",
+    "pw_mm": 4.16,
+    "air_K": 257.2,
+    "lowtran_direct": 177.2,
+    "coldshell": 174.929
+   },
+   {
+    "case": "Midlatitude winter",
+    "pw_mm": 8.52,
+    "air_K": 272.2,
+    "lowtran_direct": 227.4,
+    "coldshell": 225.843
+   },
+   {
+    "case": "US Standard 1976",
+    "pw_mm": 14.16,
+    "air_K": 288.2,
+    "lowtran_direct": 289.6,
+    "coldshell": 291.248
+   },
+   {
+    "case": "Subarctic summer",
+    "pw_mm": 20.81,
+    "air_K": 287.2,
+    "lowtran_direct": 302.2,
+    "coldshell": 300.504
+   },
+   {
+    "case": "Midlatitude summer",
+    "pw_mm": 29.22,
+    "air_K": 294.2,
+    "lowtran_direct": 349.5,
+    "coldshell": 345.691
+   },
+   {
+    "case": "Tropical",
+    "pw_mm": 41.15,
+    "air_K": 299.7,
+    "lowtran_direct": 394.1,
+    "coldshell": 393.464
+   },
+   {
+    "case": "Ts=303.15K PW=2",
+    "pw_mm": 2.0,
+    "air_K": 303.15,
+    "lowtran_direct": 299.7,
+    "coldshell": 300.817
+   },
+   {
+    "case": "Ts=303.15K PW=5",
+    "pw_mm": 5.0,
+    "air_K": 303.15,
+    "lowtran_direct": 321.3,
+    "coldshell": 322.293
+   },
+   {
+    "case": "Ts=303.15K PW=10",
+    "pw_mm": 10.0,
+    "air_K": 303.15,
+    "lowtran_direct": 339.4,
+    "coldshell": 340.268
+   },
+   {
+    "case": "Ts=303.15K PW=20",
+    "pw_mm": 20.0,
+    "air_K": 303.15,
+    "lowtran_direct": 365.3,
+    "coldshell": 366.258
+   },
+   {
+    "case": "Ts=303.15K PW=30",
+    "pw_mm": 30.0,
+    "air_K": 303.15,
+    "lowtran_direct": 388.4,
+    "coldshell": 389.224
+   },
+   {
+    "case": "Ts=303.15K PW=40",
+    "pw_mm": 40.0,
+    "air_K": 303.15,
+    "lowtran_direct": 408.8,
+    "coldshell": 409.339
+   },
+   {
+    "case": "Ts=303.15K PW=50",
+    "pw_mm": 50.0,
+    "air_K": 303.15,
+    "lowtran_direct": 425.7,
+    "coldshell": 425.913
+   },
+   {
+    "case": "Ts=303.15K PW=60",
+    "pw_mm": 60.0,
+    "air_K": 303.15,
+    "lowtran_direct": 439.1,
+    "coldshell": 438.971
+   },
+   {
+    "case": "Ts=283.15K PW=5 (off-table)",
+    "pw_mm": 5.0,
+    "air_K": 283.15,
+    "lowtran_direct": 248.4,
+    "coldshell": 251.086
+   },
+   {
+    "case": "Ts=283.15K PW=12 (off-table)",
+    "pw_mm": 12.0,
+    "air_K": 283.15,
+    "lowtran_direct": 269.0,
+    "coldshell": 268.542
+   },
+   {
+    "case": "Ts=293.15K PW=5 (off-table)",
+    "pw_mm": 5.0,
+    "air_K": 293.15,
+    "lowtran_direct": 282.8,
+    "coldshell": 284.883
+   },
+   {
+    "case": "Ts=293.15K PW=12 (off-table)",
+    "pw_mm": 12.0,
+    "air_K": 293.15,
+    "lowtran_direct": 304.9,
+    "coldshell": 305.168
+   },
+   {
+    "case": "Ts=293.15K PW=27 (off-table)",
+    "pw_mm": 27.0,
+    "air_K": 293.15,
+    "lowtran_direct": 339.3,
+    "coldshell": 336.781
+   },
+   {
+    "case": "Ts=298.15K PW=45 (off-table)",
+    "pw_mm": 45.0,
+    "air_K": 298.15,
+    "lowtran_direct": 393.3,
+    "coldshell": 391.58
+   },
+   {
+    "case": "Ts=308.15K PW=7 (off-table)",
+    "pw_mm": 7.0,
+    "air_K": 308.15,
+    "lowtran_direct": 351.1,
+    "coldshell": 350.15
+   },
+   {
+    "case": "Ts=313.15K PW=7 (off-table)",
+    "pw_mm": 7.0,
+    "air_K": 313.15,
+    "lowtran_direct": 373.7,
+    "coldshell": 371.885
+   },
+   {
+    "case": "Ts=313.15K PW=25 (off-table)",
+    "pw_mm": 25.0,
+    "air_K": 313.15,
+    "lowtran_direct": 427.2,
+    "coldshell": 427.857
+   },
+   {
+    "case": "Ts=313.15K PW=55 (off-table)",
+    "pw_mm": 55.0,
+    "air_K": 313.15,
+    "lowtran_direct": 490.8,
+    "coldshell": 490.922
+   }
+  ]
+ },
+ "heat_balance_vs_python": {
+  "cases": 32,
+  "max_dT_K": 0.11012,
+  "rms_dT_K": 0.0691023,
+  "max_dP_W": 1.93513,
+  "rms_dP_W": 0.995328,
+  "rows": [
+   {
+    "surface": "Eggshell default",
+    "air_K": 303.15,
+    "sun": 1000,
+    "pw_mm": 20,
+    "wind": 2,
+    "coldshell_K": 297.72,
+    "python_K": 297.801,
+    "coldshell_W": 69.5151,
+    "python_W": 68.4121
+   },
+   {
+    "surface": "Eggshell default",
+    "air_K": 313.15,
+    "sun": 1000,
+    "pw_mm": 12,
+    "wind": 3,
+    "coldshell_K": 306.155,
+    "python_K": 306.198,
+    "coldshell_W": 108.407,
+    "python_W": 107.612
+   },
+   {
+    "surface": "Eggshell default",
+    "air_K": 305.15,
+    "sun": 900,
+    "pw_mm": 50,
+    "wind": 2,
+    "coldshell_K": 303.675,
+    "python_K": 303.739,
+    "coldshell_W": 19.2141,
+    "python_W": 18.3535
+   },
+   {
+    "surface": "Eggshell default",
+    "air_K": 295.15,
+    "sun": 0,
+    "pw_mm": 20,
+    "wind": 1,
+    "coldshell_K": 285.921,
+    "python_K": 286.021,
+    "coldshell_W": 93.2184,
+    "python_W": 92.1389
+   },
+   {
+    "surface": "Eggshell default",
+    "air_K": 268.15,
+    "sun": 0,
+    "pw_mm": 4,
+    "wind": 4,
+    "coldshell_K": 262.615,
+    "python_K": 262.665,
+    "coldshell_W": 85.3837,
+    "python_W": 84.5898
+   },
+   {
+    "surface": "Eggshell default",
+    "air_K": 283.15,
+    "sun": 700,
+    "pw_mm": 8,
+    "wind": 0,
+    "coldshell_K": 273.142,
+    "python_K": 273.248,
+    "coldshell_W": 73.1651,
+    "python_W": 72.354
+   },
+   {
+    "surface": "Eggshell default",
+    "air_K": 318.15,
+    "sun": 1050,
+    "pw_mm": 35,
+    "wind": 6,
+    "coldshell_K": 315.667,
+    "python_K": 315.715,
+    "coldshell_W": 55.7409,
+    "python_W": 54.6099
+   },
+   {
+    "surface": "Eggshell default",
+    "air_K": 299.0,
+    "sun": 0,
+    "pw_mm": 58,
+    "wind": 0.5,
+    "coldshell_K": 294.963,
+    "python_K": 295.037,
+    "coldshell_W": 37.7578,
+    "python_W": 37.0181
+   },
+   {
+    "surface": "BaSO4 paint",
+    "air_K": 303.15,
+    "sun": 1000,
+    "pw_mm": 20,
+    "wind": 2,
+    "coldshell_K": 297.389,
+    "python_K": 297.447,
+    "coldshell_W": 73.8724,
+    "python_W": 73.0635
+   },
+   {
+    "surface": "BaSO4 paint",
+    "air_K": 313.15,
+    "sun": 1000,
+    "pw_mm": 12,
+    "wind": 3,
+    "coldshell_K": 305.831,
+    "python_K": 305.855,
+    "coldshell_W": 113.653,
+    "python_W": 113.16
+   },
+   {
+    "surface": "BaSO4 paint",
+    "air_K": 305.15,
+    "sun": 900,
+    "pw_mm": 50,
+    "wind": 2,
+    "coldshell_K": 303.456,
+    "python_K": 303.499,
+    "coldshell_W": 22.1032,
+    "python_W": 21.5257
+   },
+   {
+    "surface": "BaSO4 paint",
+    "air_K": 295.15,
+    "sun": 0,
+    "pw_mm": 20,
+    "wind": 1,
+    "coldshell_K": 285.75,
+    "python_K": 285.827,
+    "coldshell_W": 95.0856,
+    "python_W": 94.2504
+   },
+   {
+    "surface": "BaSO4 paint",
+    "air_K": 268.15,
+    "sun": 0,
+    "pw_mm": 4,
+    "wind": 4,
+    "coldshell_K": 262.525,
+    "python_K": 262.575,
+    "coldshell_W": 86.7568,
+    "python_W": 85.9802
+   },
+   {
+    "surface": "BaSO4 paint",
+    "air_K": 283.15,
+    "sun": 700,
+    "pw_mm": 8,
+    "wind": 0,
+    "coldshell_K": 272.666,
+    "python_K": 272.76,
+    "coldshell_W": 76.6216,
+    "python_W": 75.9119
+   },
+   {
+    "surface": "BaSO4 paint",
+    "air_K": 318.15,
+    "sun": 1050,
+    "pw_mm": 35,
+    "wind": 6,
+    "coldshell_K": 315.49,
+    "python_K": 315.518,
+    "coldshell_W": 59.841,
+    "python_W": 59.1484
+   },
+   {
+    "surface": "BaSO4 paint",
+    "air_K": 299.0,
+    "sun": 0,
+    "pw_mm": 58,
+    "wind": 0.5,
+    "coldshell_K": 294.906,
+    "python_K": 294.958,
+    "coldshell_W": 38.3848,
+    "python_W": 37.86
+   },
+   {
+    "surface": "Black",
+    "air_K": 303.15,
+    "sun": 1000,
+    "pw_mm": 20,
+    "wind": 2,
+    "coldshell_K": 360.42,
+    "python_K": 360.359,
+    "coldshell_W": -887.361,
+    "python_W": -886.196
+   },
+   {
+    "surface": "Black",
+    "air_K": 313.15,
+    "sun": 1000,
+    "pw_mm": 12,
+    "wind": 3,
+    "coldshell_K": 360.066,
+    "python_K": 359.979,
+    "coldshell_W": -845.214,
+    "python_W": -843.413
+   },
+   {
+    "surface": "Black",
+    "air_K": 305.15,
+    "sun": 900,
+    "pw_mm": 50,
+    "wind": 2,
+    "coldshell_K": 359.573,
+    "python_K": 359.516,
+    "coldshell_W": -845.294,
+    "python_W": -844.197
+   },
+   {
+    "surface": "Black",
+    "air_K": 295.15,
+    "sun": 0,
+    "pw_mm": 20,
+    "wind": 1,
+    "coldshell_K": 285.738,
+    "python_K": 285.657,
+    "coldshell_W": 99.1326,
+    "python_W": 99.9686
+   },
+   {
+    "surface": "Black",
+    "air_K": 268.15,
+    "sun": 0,
+    "pw_mm": 4,
+    "wind": 4,
+    "coldshell_K": 262.358,
+    "python_K": 262.349,
+    "coldshell_W": 91.1127,
+    "python_W": 91.2567
+   },
+   {
+    "surface": "Black",
+    "air_K": 283.15,
+    "sun": 700,
+    "pw_mm": 8,
+    "wind": 0,
+    "coldshell_K": 343.562,
+    "python_K": 343.524,
+    "coldshell_W": -594.675,
+    "python_W": -594.193
+   },
+   {
+    "surface": "Black",
+    "air_K": 318.15,
+    "sun": 1050,
+    "pw_mm": 35,
+    "wind": 6,
+    "coldshell_K": 356.804,
+    "python_K": 356.732,
+    "coldshell_W": -950.587,
+    "python_W": -948.652
+   },
+   {
+    "surface": "Black",
+    "air_K": 299.0,
+    "sun": 0,
+    "pw_mm": 58,
+    "wind": 0.5,
+    "coldshell_K": 294.957,
+    "python_K": 294.88,
+    "coldshell_W": 39.7339,
+    "python_W": 40.482
+   },
+   {
+    "surface": "Grey, 5 % sun absorbed, emissivity 0.95",
+    "air_K": 303.15,
+    "sun": 1000,
+    "pw_mm": 20,
+    "wind": 2,
+    "coldshell_K": 298.773,
+    "python_K": 298.687,
+    "coldshell_W": 57.0067,
+    "python_W": 58.1141
+   },
+   {
+    "surface": "Grey, 5 % sun absorbed, emissivity 0.95",
+    "air_K": 313.15,
+    "sun": 1000,
+    "pw_mm": 12,
+    "wind": 3,
+    "coldshell_K": 306.987,
+    "python_K": 306.877,
+    "coldshell_W": 97.0467,
+    "python_W": 98.7574
+   },
+   {
+    "surface": "Grey, 5 % sun absorbed, emissivity 0.95",
+    "air_K": 305.15,
+    "sun": 900,
+    "pw_mm": 50,
+    "wind": 2,
+    "coldshell_K": 304.624,
+    "python_K": 304.545,
+    "coldshell_W": 6.97097,
+    "python_W": 8.01259
+   },
+   {
+    "surface": "Grey, 5 % sun absorbed, emissivity 0.95",
+    "air_K": 295.15,
+    "sun": 0,
+    "pw_mm": 20,
+    "wind": 1,
+    "coldshell_K": 285.972,
+    "python_K": 285.893,
+    "coldshell_W": 94.176,
+    "python_W": 94.9702
+   },
+   {
+    "surface": "Grey, 5 % sun absorbed, emissivity 0.95",
+    "air_K": 268.15,
+    "sun": 0,
+    "pw_mm": 4,
+    "wind": 4,
+    "coldshell_K": 262.574,
+    "python_K": 262.565,
+    "coldshell_W": 86.5571,
+    "python_W": 86.6939
+   },
+   {
+    "surface": "Grey, 5 % sun absorbed, emissivity 0.95",
+    "air_K": 283.15,
+    "sun": 700,
+    "pw_mm": 8,
+    "wind": 0,
+    "coldshell_K": 274.441,
+    "python_K": 274.378,
+    "coldshell_W": 65.0586,
+    "python_W": 65.517
+   },
+   {
+    "surface": "Grey, 5 % sun absorbed, emissivity 0.95",
+    "air_K": 318.15,
+    "sun": 1050,
+    "pw_mm": 35,
+    "wind": 6,
+    "coldshell_K": 316.304,
+    "python_K": 316.223,
+    "coldshell_W": 41.9425,
+    "python_W": 43.7808
+   },
+   {
+    "surface": "Grey, 5 % sun absorbed, emissivity 0.95",
+    "air_K": 299.0,
+    "sun": 0,
+    "pw_mm": 58,
+    "wind": 0.5,
+    "coldshell_K": 295.041,
+    "python_K": 294.965,
+    "coldshell_W": 37.7472,
+    "python_W": 38.4579
+   }
+  ]
+ },
+ "cloud_rule_returns_measured_flux_max_error": 0.0
+}
