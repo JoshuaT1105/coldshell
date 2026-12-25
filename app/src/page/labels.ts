@@ -9,7 +9,7 @@ interface Tag { act: number; name: string; el: HTMLElement; from: number; to: nu
 export function labels(st: Store) {
   const box = (id: string) => document.querySelector<HTMLElement>(`#${id} .labels`)!, mm = () => `${+(st.recipe.thickness / 1000).toFixed(2)} mm`, tags: Tag[] = [], P = new Vector3();
   const tag = (id: string, act: number, name: string, from: number, to: number, side: Tag['side'], text: () => string, cls = '') => { const el = h('span', { class: `tag ${side} ${cls}` }, text()); box(id).append(el); tags.push({ act, name, el, from, to, text, side, on: false, w: 0 }); };
-  tag('spectrum', 1, 'sky', 1.2, 1.76, 'right', () => 'Clear sky', 'wide'); tag('spectrum', 1, 'paint', 1.08, 1.76, 'right', () => `Paint, ${mm()}`); tag('spectrum', 1, 'clay', 1.08, 1.76, 'right', () => 'Clay tiles'); tag('spectrum', 1, 'deck', 1.08, 1.76, 'right', () => 'Roof boards'); tag('spectrum', 1, 'gap', 1.5, 1.74, 'left', () => 'The gap');
+  tag('spectrum', 1, 'sky', 1.2, 1.76, 'right', () => 'Clear sky', 'wide'); tag('spectrum', 1, 'paint', 1.08, 1.76, 'right', () => innerWidth < 700 ? 'Paint' : `Paint, ${mm()}`); tag('spectrum', 1, 'clay', 1.08, 1.76, 'right', () => 'Clay tiles'); tag('spectrum', 1, 'deck', 1.08, 1.76, 'right', () => 'Roof boards'); tag('spectrum', 1, 'gap', 1.5, 1.74, 'left', () => 'The gap');
   tag('coat', 2, 'paint', 2.2, 2.7, 'left', () => `Paint, ${mm()} thick`); tag('coat', 2, 'tile', 2.2, 2.7, 'left', () => 'Clay tile');
   const measure = () => tags.forEach(t => { t.w = t.el.offsetWidth; }); void document.fonts.ready.then(measure);
   st.on('recipe', () => { tags.forEach(t => { t.el.textContent = t.text(); }); measure(); });

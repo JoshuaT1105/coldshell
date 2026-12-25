@@ -1,4 +1,4 @@
-#world { background: var(--night); color: #fff; padding-block: clamp(76px, 7.8vw, 120px); }
+#world { background: var(--night); color: #fff; padding-block: clamp(104px, 13svh, 170px) clamp(76px, 7.8vw, 120px); }
 #world > .lede, #world > .fine, #world .scale { color: #c9d6f2; }
 #world > .lede, #world > h2 { position: relative; z-index: 1; } #world > h2 { max-width: none; } #world > .lede { max-width: 52ch; text-wrap: balance; } #world > .fine { text-wrap: balance; }
 

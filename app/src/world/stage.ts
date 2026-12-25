@@ -4,7 +4,7 @@ import { BufferAttribute, BufferGeometry, Color, DepthTexture, GLSL3, HalfFloatT
 import { clamp, NOISE, type Env } from './kit.ts';
 
 export type Tier = 'full' | 'light';
-export interface Moment { /** page time: whole part = act, fraction = how far through it */ T: number; /** progress inside the act that is drawing */ p: number; /** seconds of idle motion; stands still while paused */ clock: number; dt: number; w: number; h: number; aspect: number; /** narrow and tall, as on a phone */ tall: boolean; tier: Tier; /** pointer, -1 to 1, eased */ mx: number; my: number; still: boolean }
+export interface Moment { /** how far the picture moves left to make room for the recipe, in half-pictures */ side: number; /** page time: whole part = act, fraction = how far through it */ T: number; /** progress inside the act that is drawing */ p: number; /** seconds of idle motion; stands still while paused */ clock: number; dt: number; w: number; h: number; aspect: number; /** narrow and tall, as on a phone */ tall: boolean; tier: Tier; /** pointer, -1 to 1, eased */ mx: number; my: number; still: boolean }
 /** What an act asks of the grading. */
 export interface Look { exposure: number; glow: number; /** distance in focus and strength of the blur, 0 = everything sharp */ focus: number; blur: number; vignette: number; /** picture height at the subject, metres: drives the ruler */ metres: number; /** colour the whole picture sinks into, and how far */ veil: Color; veilBy: number; /** distance at which the headline stands */ wordAt: number; saturate: number }
 export interface Act {
@@ -28,13 +28,14 @@ export class Stage {
   private flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1); private sheet = new Mesh(quad()); private board = new Scene();
   private mDown; private mUp; private mBlur; private mOut; private slots: Slot[] = []; private current: Slot | null = null;
   private raf = 0; private last = 0; private scale = 1; private slow = 0; private shown = 0; private dirty = true; private warm = false;
+  /** by section: the free band between headline and text, as shares of the window height */ zones: [number, number][] = []; /** where `moment.side` is heading */ side = 0;
   paused = false; hidden = false; tier: Tier; /** drawing waits for step() */ manual = false; frames = 0; ms = 0;
 
   constructor(canvas: HTMLCanvasElement, tier: Tier, still: boolean) {
     this.tier = tier; this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
     this.renderer.toneMapping = NoToneMapping; this.renderer.autoClear = false; this.renderer.info.autoReset = false;
     this.look = { exposure: 1, glow: .5, focus: 10, blur: 0, vignette: .25, metres: 10, veil: new Color(1, 1, 1), veilBy: 0, wordAt: 10, saturate: 1 };
-    this.moment = { T: 0, p: 0, clock: 0, dt: 0, w: 1, h: 1, aspect: 1, tall: false, tier, mx: 0, my: 0, still };
+    this.moment = { side: 0, T: 0, p: 0, clock: 0, dt: 0, w: 1, h: 1, aspect: 1, tall: false, tier, mx: 0, my: 0, still };
     this.board.add(this.sheet); this.sheet.frustumCulled = false;
     const u = (v: unknown) => ({ value: v });
     this.mDown = pass(`uniform sampler2D uA; uniform vec2 uT; uniform float uFirst; void main(){ vec3 c=texture(uA,st).rgb*4.; c+=texture(uA,st+uT*vec2(1,1)).rgb+texture(uA,st+uT*vec2(-1,1)).rgb+texture(uA,st+uT*vec2(1,-1)).rgb+texture(uA,st+uT*vec2(-1,-1)).rgb; c/=8.; if(uFirst>.5){ float l=max(c.r,max(c.g,c.b)); c*=clamp((l-1.15)/max(l,1e-4),0.,1.); c=min(c,vec3(14.)); } frag=vec4(c,1.); }`, { uA: u(null), uT: u(new Vector2()), uFirst: u(0) });
@@ -55,6 +56,7 @@ export class Stage {
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.hidden = true; });
     canvas.addEventListener('webglcontextrestored', () => { this.hidden = false; this.resize(this.moment.w, this.moment.h); this.wake(); });
   }
+  zone(section: number): [number, number] { return this.zones[section] ?? [.25, .7]; }
   add(...s: Slot[]) { this.slots.push(...s); }
   /** Rebuilds the pictures for a window size. Type is always drawn at the screen's own sharpness; only the scene behind it gives way on slow machines. */
   resize(w: number, h: number) {
@@ -80,7 +82,7 @@ export class Stage {
   alive() { return !this.paused && !this.moment.still && !!this.current?.act?.alive?.(); }
   /** Lowers the scene's sharpness when frames keep running late, a step at a time. */
   private pace(ms: number) { if (ms > 200) return; this.ms += (ms - this.ms) * .05; if (this.frames < 40) return; if (this.ms > 25) this.slow++; else this.slow = Math.max(0, this.slow - 2); if (this.slow > 70 && this.scale > .3) { this.slow = 0; this.scale *= .66; this.ms = 16; this.resize(this.moment.w, this.moment.h); } }
-  private slotAt(T: number) { return this.slots.find(s => T >= s.from && T < s.to) ?? this.slots[T < this.slots[0].from ? 0 : this.slots.length - 1]; }
+  private slotAt(T: number): Slot | undefined { if (!this.slots.length) return undefined; return this.slots.find(s => T >= s.from && T < s.to) ?? this.slots[T < this.slots[0].from ? 0 : this.slots.length - 1]; }
   load(s: Slot): Promise<void> {
     return s.busy ??= s.make().then(async a => { a.resize?.(this.moment); try { await this.renderer.compileAsync(a.scene, a.camera); } catch { /* the first draw compiles it instead */ } s.act = a; this.wake(); }).catch(e => { console.error('scene', e); s.busy = undefined; throw e; });
   }
@@ -97,6 +99,7 @@ export class Stage {
     this.onwait(!want.act); const s = want.act ? want : this.current; if (!s?.act) return; this.current = s; const act = s.act, r = this.renderer;
     if (!this.paused && !m.still) m.clock += dt; m.dt = dt; m.p = clamp(m.T, s.from, s.to);
     L.exposure = 1; L.glow = .5; L.blur = 0; L.vignette = .25; L.veilBy = 0; L.saturate = 1;
+    const push = this.side - m.side; m.side += this.manual || m.still ? push : push * (1 - Math.exp(-dt * 7)); if (Math.abs(push) > .001) this.dirty = true;
     act.update(m, L); this.onframe(m, L, act); r.info.reset();
     const c = act.camera, e = act.env.uniforms; e.uTime.value = m.clock; (e.uEye.value as Vector3).setFromMatrixPosition(c.matrixWorld); this.shared.uNF.value.set(c.near, c.far);
     act.env.sun.draw(r, act.scene);
@@ -115,5 +118,5 @@ export class Stage {
 const _m = new Matrix4();
 /** Points a camera and moves the middle of the picture by `sx`, `sy` (in half-pictures) without turning it. */
 export function shoot(c: PerspectiveCamera, m: Moment, eye: Vector3, at: Vector3, fov: number, sx = 0, sy = 0, roll = 0) {
-  c.fov = fov; c.aspect = m.aspect; c.up.set(Math.sin(roll), Math.cos(roll), 0); c.position.copy(eye); c.lookAt(at); c.updateProjectionMatrix(); c.projectionMatrix.elements[8] = -sx; c.projectionMatrix.elements[9] = -sy; c.projectionMatrixInverse.copy(_m.copy(c.projectionMatrix).invert()); c.updateMatrixWorld();
+  c.fov = fov; c.aspect = m.aspect; c.up.set(Math.sin(roll), Math.cos(roll), 0); c.position.copy(eye); c.lookAt(at); c.updateProjectionMatrix(); c.projectionMatrix.elements[8] = -sx + m.side; c.projectionMatrix.elements[9] = -sy; c.projectionMatrixInverse.copy(_m.copy(c.projectionMatrix).invert()); c.updateMatrixWorld();
 }

@@ -9,7 +9,7 @@
 #colour .shut .blade { --up: 0px; transform: rotate(var(--from)); }
 #colour .rivet { --d: calc(var(--w) * .34); position: absolute; left: calc(var(--x) - var(--d) / 2); bottom: calc(var(--y) - var(--d) / 2); width: var(--d); height: var(--d); border-radius: 50%; background: #fff; z-index: 2; pointer-events: none; }
 
-#colour .pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 0 24px; max-width: 920px; margin: -80px auto 0; }
+#colour .pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 0 24px; max-width: 920px; margin: 28px auto 0; }
 #colour .pair p { margin: 0; } #colour .pair span { display: block; line-height: 1.35; }
 #colour .big { display: block; margin-bottom: 10px; } #colour .big + span { font-weight: 600; } #colour .big ~ span + span { color: var(--ink-2); }
 #colour .hot { color: var(--heat); } #colour .cold { color: var(--zenith); }

@@ -73,7 +73,7 @@ void main(void) {
 }`;
 
 export async function globe(canvas: HTMLCanvasElement, coast: { w: number; h: number; d: Uint8Array }, valid: Uint8Array): Promise<MapView> {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false }); if (!gl) throw new Error('WebGL 2 is not available');
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: true /* an opaque canvas makes Chromium cull the wrong strip of the page canvas behind it */, depth: false, stencil: false }); if (!gl) throw new Error('WebGL 2 is not available');
   const part = (type: number, code: string) => { const q = gl.createShader(type)!; gl.shaderSource(q, code); gl.compileShader(q); return q; }, prog = gl.createProgram()!;
   gl.attachShader(prog, part(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, part(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'globe'); gl.useProgram(prog);
   const texture = (unit: number, w: number, h: number, inner: number, format: number, type: number, filter: number, wrapS: number, d: ArrayBufferView | null) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, format, type, d); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, wrapS], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };

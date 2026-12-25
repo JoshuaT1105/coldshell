@@ -125,7 +125,7 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
   const look = track([[0, .10, .45, 0], [.3, .08, .48, 0], [.72, 0, -.2, .9], [1.0, 0, 3.0, .4], [1.18, 0, 3.35, .4], [1.42, 0, 3.42, .3], [1.5, 0, 3.42, .3], [1.74, 0, 3.55, .3], [1.82, 0, 3.55, .3], [1.96, 0, 3.05, .3], [2, 0, 2.85, .3]]);
   const tmp: number[] = [], A = new Vector3(), B = new Vector3(), home = new Vector3(), quat = new Quaternion(), flatQ = new Quaternion(), up = new Vector3(0, 2.4, .3);
   slope.localToWorld(home.set(mid.x, 0, mid.z)); const slopeQ = slope.quaternion.clone(); const labels = [{ name: 'deck', at: new Vector3() }, { name: 'clay', at: new Vector3() }, { name: 'paint', at: new Vector3() }, { name: 'sky', at: new Vector3() }, { name: 'gap', at: new Vector3() }];
-  let was = -1;
+  let was = -1, dark = st.scene.w.sun > 0 ? 0 : 1; const DAY = ['uZenith', 'uMid', 'uHorizon', 'uGroundCol'].map((k, i) => ({ c: u[k].value as Color, day: (u[k].value as Color).clone(), night: lin(['#030a22', '#0a1c48', '#23417c', '#0c1836'][i]) }));
   await Promise.resolve(); tint(); aimRays();
   return {
     scene, camera, env: e, front, labels,
@@ -141,8 +141,10 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
       eye(t, tmp); A.set(tmp[0], tmp[1], tmp[2]); look(t, tmp); B.set(tmp[0], tmp[1], tmp[2]);
       if (tall) { const c = glide(.5, 1.1, t); A.sub(B).multiplyScalar(mix(1, 1.78, c)).add(B); }
       const sway = 1 - glide(1.8, 2, t); A.x += (m.mx * .10 + Math.sin(m.clock * .11) * .03) * sway; A.y += (m.my * -.05) * sway;
-      const side = glide(.9, 1.2, t) * (1 - glide(1.82, 2, t)); shoot(camera, m, A, B, tall ? mix(52, 40, glide(.4, 1, t)) : 34, tall ? 0 : side * .30, tall ? mix(0, .16, side) : 0);
-      sun.copy(noon).lerp(front_, glide(.86, .98, t)).normalize(); u.uSpace.value = space * .985; uStars.value = glide(.8, 1.4, t); uDisc.value = 1; u.uFog.value = mix(.02, .20, glide(.84, 1.0, t)) * (1 - glide(.945, .96, t)); u.uAmb.value = mix(.85, 1.9, space); (u.uSunCol.value as Color).setRGB(1.62, 1.50, 1.30).multiplyScalar(mix(1, 1.25, space));
+      const low = 2 * clamp(stage.zone(0)[0] + .035 - (tall ? .565 : .605), 0, .4) * (1 - glide(.2, .6, t)); // the ridge stays below the words of the first screen
+      const side = glide(.9, 1.2, t) * (1 - glide(1.82, 2, t)); shoot(camera, m, A, B, tall ? mix(52, 40, glide(.4, 1, t)) : 34, tall ? 0 : side * .30, tall ? side * (.16 + 2 * Math.max(0, .71 - stage.zone(1)[1])) - low : -low);
+      const goal = st.scene.w.sun > 0 ? 0 : 1; if (dark !== goal) { dark = stage.manual || m.still || Math.abs(goal - dark) < .01 ? goal : dark + (goal - dark) * (1 - Math.exp(-m.dt * 3)); stage.wake(); } const nf = dark * (1 - glide(.85, .95, t)); for (const q of DAY) q.c.copy(q.day).lerp(q.night, nf);
+      sun.copy(noon).lerp(front_, glide(.86, .98, t)).normalize(); u.uSpace.value = space * .985; uStars.value = Math.max(nf, glide(.8, 1.4, t)); uDisc.value = 1 - dark; u.uFog.value = mix(.02, .20, glide(.84, 1.0, t)) * (1 - glide(.945, .96, t)); u.uAmb.value = mix(.85, 1.9, space); (u.uSunCol.value as Color).setRGB(mix(1.62, .34, dark), mix(1.50, .46, dark), mix(1.30, .78, dark)).multiplyScalar(mix(1, 1.25, space));
       const old = 1 - glide(.93, .96, t); slope.visible = back.visible = walls.visible = town.visible = field.visible = pot.visible = lip.visible = old > .01; scene.children.forEach(c => { if ((c as InstancedMesh).isInstancedMesh) c.visible = old > .01; });
       rays.uniforms.uShow.value = (1 - glide(.55, .85, t)) * (st.scene.w.sun > 0 ? 1 : 0); front.visible = rays.uniforms.uShow.value > .01 && stage.words.children.some(c => c.visible); raysFront.uniforms.uNear.value = 3;
       const fade = 1 - glide(1.84, 1.95, t); beams.uniforms.uShow.value = glide(1.1, 1.3, t) * fade * mix(1, .16, glide(1.40, 1.54, t)); warm.uniforms.uShow.value = glide(1.42, 1.6, t) * fade * 1.3 + glide(1.1, 1.3, t) * fade * .12; slabSky.uShow.value = glide(1.12, 1.36, t) * fade;

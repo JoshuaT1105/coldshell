@@ -52,17 +52,17 @@ export async function eggWall(stage: Stage, st: Store): Promise<Act & { labels: 
   st.on('recipe', build); build();
 
   // ---------- the shot, page time 4 to 6
-  const back = track([[4, Math.log(H * 1.9375)], [4.05, Math.log(H * 1.9375)], [4.2, Math.log(.52)], [4.5, 0], [4.76, .06], [5, .02], [6, -.16]]), out: number[] = [], A = new Vector3(), B = new Vector3(), mid = new Vector3(); const labels = [{ name: 'wall', at: new Vector3() }];
+  const back = track([[4, Math.log(H * 1.9375)], [4.05, Math.log(H * 1.9375)], [4.2, Math.log(.52)], [4.5, 0], [4.7, .06], [5, .02], [6, -.16]]), out: number[] = [], A = new Vector3(), B = new Vector3(), mid = new Vector3(); const labels = [{ name: 'wall', at: new Vector3() }];
   return { scene, camera, env: e, labels, alive: () => true, resize: build,
     update(m, L) {
-      const t = m.T, tall = m.tall, near = Math.exp(back(Math.min(t, 4.2), out)[0]), wide = glide(4.12, 4.5, t), fov = 30, room = W + 1.5, fit = Math.max((T + (tall ? 1.1 : 1.75)) / (2 * Math.tan(fov * Math.PI / 360)), room / (2 * Math.tan(fov * Math.PI / 360) * m.aspect) * (tall ? 1.02 : 1.72)), lift = glide(4.78, 5.18, t);
-      const dist = Math.exp(mix(Math.log(near), Math.log(fit), wide)) * (1 - lift * .16); mid.set(.5, T * .5 + (tall ? .1 : .34), 0); B.lerpVectors(heroAt, mid, glide(4.16, 4.5, t)); const drop = (.02 / 1.858) * H * (1 - glide(4.05, 4.2, t)); if (t < 4.2) B.y += 0;
+      const t = m.T, tall = m.tall, near = Math.exp(back(Math.min(t, 4.2), out)[0]), wide = glide(4.12, 4.5, t), fov = 30, room = W + 1.5, band = stage.zone(4), fit = Math.max((tall ? Math.max(T, 1.75) / Math.max(.2, band[1] - band[0] - .05) : T + 1.75) / (2 * Math.tan(fov * Math.PI / 360)), room / (2 * Math.tan(fov * Math.PI / 360) * m.aspect) * (tall ? 1.02 : 1.72)), lift = glide(4.70, 5.06, t);
+      const dist = Math.exp(mix(Math.log(near), Math.log(fit), wide)) * (1 - lift * .16) * (1 + m.side * 1.3 * wide); mid.set(.5, T * .5 + (tall ? 0 : .34), 0); B.lerpVectors(heroAt, mid, glide(4.16, 4.5, t)); const drop = (.02 / 1.858) * H * (1 - glide(4.05, 4.2, t)); if (t < 4.2) B.y += 0;
       const yaw = -.42 * glide(4.06, 4.26, t) * (1 - glide(4.26, 4.6, t)) + .10 * glide(4.4, 5, t) - .10 + .10 * (1 - glide(4.05, 4.2, t)) + m.mx * .03 * wide + lift * .2, pitch = .02 * wide - m.my * .012 * wide; A.set(Math.sin(yaw) * dist, drop + Math.sin(pitch) * dist, Math.cos(yaw) * dist).add(B); A.y = Math.max(A.y, .25);
-      camera.near = Math.max(.02, dist * .08); camera.far = 60; shoot(camera, m, A, B, fov, tall ? 0 : .33 * wide * (1 - lift), tall ? .14 * wide : 0);
+      camera.near = Math.max(.02, dist * .08); camera.far = 60; shoot(camera, m, A, B, fov, tall ? 0 : .33 * wide * (1 - lift), tall ? (1 - band[0] - band[1]) * wide : 0);
       uFill.value = lin2(4.05, 4.5, t); uLift.value = lift; uBareHero.value = 1 - glide(4.02, 4.14, t); hero.visible = n > 0 && lift < .02; person.visible = t > 4.12 && lift < .6; person.position.y = -lift * 3; ground.visible = t > 4.12;
-      const dark = glide(4.8, 5.1, t); uNight.value = dark; u.uSpace.value = dark * .985; flat.set(paper.r, paper.g, paper.b, 1 - dark); u.uFog.value = mix(.0001, .045, dark); (u.uFog as { value: number }).value = Math.max(u.uFog.value, .004); u.uAmb.value = mix(.62, 1.3, dark);
+      const dark = glide(4.70, 4.85, t); uNight.value = dark; u.uSpace.value = dark * .985; flat.set(paper.r, paper.g, paper.b, 1 - dark); u.uFog.value = mix(.0001, .045, dark); (u.uFog as { value: number }).value = Math.max(u.uFog.value, .004); u.uAmb.value = mix(.62, 1.3, dark);
       e.sun.aimIfNeeded(t < 4.12 ? [heroAt.x, heroAt.y, 0, .2] : [.4, T / 2, 0, Math.hypot(W + 2.4, T + 1) / 2 + .3], u.uSun.value); if (t > 4.08 && t < 5.2) e.sun.dirty = e.sun.dirty || Math.abs(t - was) > 1e-5; was = t; void mix;
-      labels[0].at.set(0, T, 0); L.exposure = 1; L.glow = mix(.12, .5, dark); L.focus = Math.max(dist, .08); L.blur = 0; L.vignette = mix(.05, .25, dark); L.wordAt = fit + 1.2; L.metres = 2 * dist * Math.tan(fov * Math.PI / 360); L.veilBy = 0;
+      labels[0].at.set(0, T, 0); L.exposure = 1; L.glow = mix(.12, .5, dark); L.focus = Math.max(dist, .08); L.blur = 0; L.vignette = mix(.05, .25, dark); L.wordAt = fit + 1.2; L.metres = 2 * dist * Math.tan(fov * Math.PI / 360); L.veil.setRGB(.012, .045, .15); L.veilBy = .42 * glide(4.86, 5.02, t);
     } };
 }
 let was = 0; const lin2 = (a: number, b: number, t: number) => clamp((t - a) / (b - a));

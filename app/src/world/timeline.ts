@@ -4,6 +4,7 @@
 import { clamp, glide } from './kit.ts';
 import type { Stage } from './stage.ts';
 import { Word } from './words.ts';
+import { zones } from '../page/zones.ts';
 
 interface Panel { el: HTMLElement; section: number; /** in, full, out, gone: progress inside the section */ span: [number, number, number, number]; word: Word | null; head: HTMLElement | null; ink: string; over: number; on: boolean; seen: boolean }
 export class Timeline {
@@ -13,7 +14,7 @@ export class Timeline {
   constructor(stage: Stage | null, sections: HTMLElement[], still: () => boolean) {
     this.stage = stage; this.sections = sections; this.still = still;
     sections.forEach((s, i) => s.querySelectorAll<HTMLElement>('.panel').forEach(el => {
-      const span = el.dataset.span!.split(' ').map(Number) as Panel['span'], head = el.querySelector<HTMLElement>('.sky-type');
+      el.classList.add('placed'); const span = el.dataset.span!.split(' ').map(Number) as Panel['span'], head = el.querySelector<HTMLElement>('.sky-type');
       this.panels.push({ el, section: i, span, head, word: stage && head ? new Word(stage, head) : null, ink: el.dataset.tone === 'ink' ? '#14213f' : '#fff', over: +(el.dataset.over ?? 0), on: false, seen: false });
       // tabbing to something in a panel that is not on screen scrolls to the moment that shows it
       el.addEventListener('focusin', () => { const p = this.panels.find(q => q.el === el)!; if (!p.on) this.go(i, (p.span[1] + p.span[2]) / 2, true); });
@@ -27,7 +28,7 @@ export class Timeline {
     this.words(); this.run(); if (this.snap || this.still()) this.y = this.target;
   }
   /** Call after a heading's text changes. */
-  words() { for (const p of this.panels) if (p.word) p.word.measure(p.el.closest('.pin')!.getBoundingClientRect()); this.stage?.wake(); }
+  words() { if (this.stage) this.stage.zones = zones(this.sections); for (const p of this.panels) if (p.word) p.word.measure(p.el.closest('.pin')!.getBoundingClientRect()); this.stage?.wake(); }
   place(at: number) { for (const p of this.panels) if (p.on) p.word?.place(at); }
   timeAt(y: number) { let i = this.tops.length - 1; while (i > 0 && y < this.tops[i]) i--; return i + clamp((y - this.tops[i]) / this.lens[i], 0, .99999); }
   yAt(section: number, p: number) { return this.tops[section] + p * this.lens[section]; }

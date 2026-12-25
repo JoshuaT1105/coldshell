@@ -82,7 +82,7 @@ recipe -> grain scattering -> crowding + air pockets -> light through the coat -
 ```
 
 - `core/`: the solver, plain Rust with no dependencies, compiled to a 135 kB WebAssembly file
-- `app/`: the interface, TypeScript, with PlayCanvas for 3D. Heavy work runs in web workers
+- `app/`: the interface, TypeScript, with three.js for 3D. Heavy work runs in web workers
 - `data/`, `tools/`: source data, and the Python that builds and checks it
 - `tools/validate/`: independent checks written against other codes and published results
 

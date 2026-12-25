@@ -1,18 +1,18 @@
-#proof { background: var(--paint); }
+#proof { background: var(--paper); }
 #proof .chart { width: 100%; } #proof .chart svg { overflow: visible; }
 #proof .legend { margin-bottom: 32px; } #proof .legend .key { justify-content: center; font-size: 16px; }
 #proof .key { display: flex; flex-wrap: wrap; gap: 6px 28px; list-style: none; padding: 0; margin-bottom: 0; font-size: 15px; } #proof .key li { display: flex; gap: 9px; align-items: center; } #proof .key svg { flex: none; }
 
 /* the honest part that ends the page */
-#proof .honest { width: 100%; max-width: var(--wide); margin-top: clamp(96px, 11vw, 160px); display: grid; justify-items: center; }
-#proof .honest h3 { font-size: clamp(32px, 4vw, 54px); line-height: 1.06; letter-spacing: -.02em; }
+#proof .honest { width: 100%; max-width: var(--wide); margin-top: clamp(96px, 11vw, 160px); }
+#proof .honest h3 { font: 540 clamp(28px, 3.6vw, 56px)/1.04 var(--display); font-stretch: 125%; letter-spacing: -.025em; margin-bottom: 18px; }
 #proof .honest ul { list-style: none; padding: 0; margin: clamp(40px, 4.5vw, 64px) 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(32px, 5vw, 72px); }
 #proof .honest li p { margin-top: 8px; color: var(--ink-2); text-wrap: pretty; } #proof .honest + .more { margin-top: 48px; }
 #proof h4 { font: 650 21px/1.25 var(--display); margin: 0; }
 
 /* marks and labels */
 #proof svg text { font: 15px var(--text); fill: var(--ink); } #proof svg .tick, #proof svg .val, #proof svg .lab { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
-#proof svg .tick, #proof svg .coat { font-size: 14px; fill: var(--ink-2); } #proof svg .group { font: 650 17px var(--display); }
+#proof svg .tick, #proof svg .coat { font-size: 14px; fill: var(--ink-2); } #proof svg .group { font: 650 17px var(--display); } @media (max-width: 620px) { #proof .closer svg .group { font: 650 15px var(--text); } }
 #proof svg .val { font-weight: 600; font-variant-numeric: tabular-nums; } #proof svg .val.model { fill: var(--zenith); }
 #proof svg .fit { font-weight: 700; } #proof svg .miss { font-weight: 700; fill: var(--heat); }
 #proof .grid { stroke: var(--line); } #proof .row { stroke: var(--line); stroke-dasharray: 1 5; stroke-linecap: round; stroke-width: 2; } #proof .zero { stroke: var(--ink); stroke-width: 2; } #proof .stem { stroke: var(--zenith); stroke-width: 3; }

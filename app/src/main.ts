@@ -1,14 +1,13 @@
 import './style.css';
 import { Engine } from './core/engine.ts';
 import { Store } from './store.ts';
-import { labels } from './page/labels.ts';
 import { places } from './page/places.ts';
 import { stills } from './page/stills.ts';
 import { lightWords, verdict } from './page/words.ts';
 import { h, s } from './ui/dom.ts';
 import { mountRecipe } from './ui/recipe.ts';
 import type { Act, Slot, Stage } from './world/stage.ts';
-import { Timeline } from './world/timeline.ts';
+import type { Timeline } from './world/timeline.ts';
 
 const $ = (id: string) => document.getElementById(id)!, query = new URLSearchParams(location.search), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const sections = [...document.querySelectorAll<HTMLElement>('main > section')], index = (id: string) => sections.findIndex(q => q.id === id);
@@ -27,10 +26,10 @@ const SCENES = (stage: Stage, st: Store): Slot[] => [
   { from: 10, to: 11, make: async () => (await import('./world/acts/after.ts')).rest() },
 ];
 /** Dark words on light scenes. */
-const inked = (T: number) => T > 1.955 && T < 2.05 || T > 2.95 && T < 4.93 || T >= 7.985;
+const inked = (T: number) => T > 1.955 && T < 2.05 || T > 2.95 && T < 4.8 || T >= 7.985;
 
 async function makeStage(still: boolean): Promise<Stage | null> {
-  if (query.has('flat')) return null;
+  if (query.has('flat') || !document.createElement('canvas').getContext('webgl2')) return null;
   const small = Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer: coarse)').matches, tier = (query.get('q') ?? (small ? 'light' : 'full')) as 'full' | 'light';
   try { const { Stage } = await import('./world/stage.ts'), c = $('world-canvas') as HTMLCanvasElement, stage = new Stage(c, tier, still); stage.manual = still || query.has('shot'); stage.resize(innerWidth, c.clientHeight || innerHeight); return stage; } catch (e) { console.info('No 3D here, showing pictures instead.', e); return null; }
 }
@@ -54,16 +53,18 @@ async function start() {
 
   if (!stage || still) {
     const pics = stills(sections, stage); if (stage) { const fit = () => { stage.resize(innerWidth, innerHeight); pics.redraw(); }; addEventListener('resize', fit); for (const e of ['film', 'scene', 'result'] as const) st.on(e, pics.redraw); fit(); }
-    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = sections.indexOf(e.target as HTMLElement); nav.current(sections[i].id); if (i > 3) restoreAir(); } }), { rootMargin: '-45% 0px -50%' }).observe(sections[0]);
+    const watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = sections.indexOf(e.target as HTMLElement); nav.current(sections[i].id); if (i > 3) restoreAir(); } }), { rootMargin: '-45% 0px -50%' }); sections.forEach(q => watch.observe(q));
     if (index(target) > 0) go(target); return;
   }
 
   // ---------- the moving page
+  const makeRoom = () => { const on = innerWidth > 1020 && document.body.classList.contains('sheet-open'); stage.side = on ? Math.min(.32, 350 / innerWidth) : 0; stage.wake(); }; new MutationObserver(makeRoom).observe(document.body, { attributeFilter: ['class'] });
+  const [{ Timeline }, { labels }] = await Promise.all([import('./world/timeline.ts'), import('./page/labels.ts')]);
   tl = new Timeline(stage, sections, () => false); const time = tl, name = labels(st), pin = () => time.words(); let wide = innerWidth;
   const resize = () => { const h2 = $('backdrop').clientHeight; if (innerWidth === wide && Math.abs(h2 - stage.moment.h) < 2) return; wide = innerWidth; stage.resize(innerWidth, h2); time.layout(); }; addEventListener('resize', resize);
   new MutationObserver(pin).observe(document.querySelector('main')!, { subtree: true, childList: true, characterData: true });
   stage.onframe = (m, L, act) => { time.place(L.wordAt); name(m.T, m.w, m.h, act.camera, (act as Act & { labels?: Parameters<typeof name>[4] }).labels); nav.metres(m.T >= 5 && m.T < 6 || m.T >= 8 ? null : L.metres); if (!document.body.classList.contains('drawn')) document.body.classList.add('drawn'); };
-  time.ontime = T => tone(inked(T)); time.onsection = i => { nav.current(sections[i].id); if (i > 3) restoreAir(); };
+  time.ontime = T => tone(inked(T)); time.onsection = i => { document.body.classList.toggle('barred', i > 4 && i < 10); document.body.classList.toggle('covered', i === 6 || i > 7); nav.current(sections[i].id); if (i > 3) restoreAir(); };
   window.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; aimX = e.clientX / innerWidth * 2 - 1; aimY = e.clientY / innerHeight * 2 - 1; if (!drift) drift = requestAnimationFrame(follow); }, { passive: true }); let aimX = 0, aimY = 0, drift = 0;
   const follow = () => { const m = stage.moment; m.mx += (aimX - m.mx) * .06; m.my += (aimY - m.my) * .06; stage.wake(); drift = Math.abs(aimX - m.mx) + Math.abs(aimY - m.my) > .002 ? requestAnimationFrame(follow) : 0; };
   document.addEventListener('visibilitychange', () => { stage.hidden = document.hidden; if (!document.hidden) stage.wake(); });
@@ -72,9 +73,10 @@ async function start() {
   const hush = (on: boolean) => { stage.paused = on; bars.setAttribute('d', on ? 'M5 2.5v15l13-7.5z' : 'M4 3h4.5v14H4zM11.5 3H16v14h-4.5z'); pause.setAttribute('aria-label', on ? 'Play the background motion' : 'Pause the background motion'); stage.wake(); }; hush(false); pause.addEventListener('click', () => hush(!stage.paused));
   calm.addEventListener('change', () => location.reload());
 
-  if (index(target) > 0) go(target, true); const hold = index(target) > 4; // sections above a link's target grow while they load
+  if (index(target) > 0) go(target, true); // sections above a link's target grow while they load, so stay on it until the reader moves
+  if (index(target) > 4) { const keep = new ResizeObserver(() => { time.layout(); go(target, true); }), free = () => { keep.disconnect(); clearTimeout(end); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) removeEventListener(e, free); }, end = setTimeout(free, 15000); keep.observe(document.body); for (const e of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(e, free, { passive: true }); }
   await document.fonts.ready; time.layout(); await stage.ready(time.T); stage.wake();
   Object.assign(window, { coldshellStage: { stage, tl: time, ready: (T: number) => stage.ready(T), seek(T: number, clock = 3) { const i = Math.floor(T); scrollTo({ top: time.yAt(i, T - i), behavior: 'instant' }); time.settle(); stage.moment.clock = clock; stage.step(0); stage.step(0); return time.T; } }, ready: true });
-  if (!query.has('shot')) void stage.warmUp(); await loaded; if (hold && Math.abs(time.T - index(target)) < 1.5) { time.layout(); go(target, true); }
+  if (!query.has('shot')) void stage.warmUp(); await loaded;
 }
 start().catch(e => { console.error(e); document.body.classList.add('failed'); $('verdict').textContent = 'The solver could not start.'; $('verdict-sub').textContent = e instanceof TypeError || /^Could not load/.test(e?.message) ? 'A data file did not load. Check your connection and reload the page.' : 'Coldshell needs WebAssembly and web workers. Try a recent version of Chrome, Edge, Firefox or Safari.'; });

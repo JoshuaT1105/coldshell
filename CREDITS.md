@@ -5,8 +5,8 @@ Coldshell's own code is MIT licensed. It stands on the work below.
 ## Software in the app
 | What | Licence | Used for |
 |---|---|---|
-| [PlayCanvas engine](https://github.com/playcanvas/engine) 2.25 | MIT | 3D paint view and globe |
-| [Gabarito](https://fontsource.org/fonts/gabarito), [Atkinson Hyperlegible Next](https://fontsource.org/fonts/atkinson-hyperlegible-next) via Fontsource | SIL OFL 1.1 | Type |
+| [three.js](https://github.com/mrdoob/three.js) 0.188 | MIT | 3D scenes |
+| [Anybody](https://fontsource.org/fonts/anybody), [Mona Sans](https://fontsource.org/fonts/mona-sans) via Fontsource | SIL OFL 1.1 | Type |
 
 The physics core (`core/`) has no dependencies. It implements published methods: Lorenz-Mie scattering (Bohren & Huffman 1983),
 the Percus-Yevick hard-sphere structure factor, Bruggeman mixing, delta-M scaling (Wiscombe 1977), adding-doubling

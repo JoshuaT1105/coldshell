@@ -1,9 +1,8 @@
 /** Finding your way: the list of sections, and the ruler that says how big the picture is, from the whole Earth down to one grain. */
 import { h } from '../ui/dom.ts';
-import { clamp } from '../world/kit.ts';
 
 export const SECTIONS: [id: string, name: string][] = [['light', 'The roof'], ['spectrum', 'Sun and sky'], ['coat', 'The coat'], ['air', 'Trapped air'], ['shell', 'The eggs'], ['search', 'Better recipes'], ['world', 'The world'], ['city', 'A year in a city'], ['colour', 'Colour'], ['proof', 'Proof'], ['end', 'What is missing']];
-const TOP = 7.4, BOTTOM = -6.4, at = (exp: number) => clamp((TOP - exp) / (TOP - BOTTOM)) * 100;
+const TOP = 7.4, BOTTOM = -6.4, at = (exp: number) => Math.min(1, Math.max(0, (TOP - exp) / (TOP - BOTTOM))) * 100;
 const STOPS: [id: string, name: string, metres: number][] = [['world', 'Earth', 1.27e7], ['city', 'City', 2e4], ['light', 'Roof', 5], ['shell', 'Egg', .057], ['coat', 'Coat', 5e-4], ['air', 'Grain', 1e-6]];
 export const size = (m: number) => { const f = (v: number) => (v >= 100 ? Math.round(+v.toPrecision(2)) : +v.toPrecision(2)).toLocaleString('en-US'); return m >= 1000 ? `${f(m / 1000)} km` : m >= 1 ? `${f(m)} m` : m >= .01 ? `${f(m * 100)} cm` : m >= .001 ? `${f(m * 1000)} mm` : `${f(m * 1e6)} µm`; };
 
