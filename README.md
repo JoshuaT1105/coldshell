@@ -8,7 +8,7 @@ Coldshell is a materials lab that runs in your browser. Pick a filler, its grain
 
 It is a simulation. No paint was made or tested, and every figure for our recipe is a prediction.
 
-![The Coldshell lab: a 3D cross-section of eggshell paint on a clay roof tile, with sunlight scattering inside it, beside the recipe panel](docs/img/light.jpg)
+![The first screen of Coldshell: a roof under a blue sky, painted white, with traced sunlight bouncing off its tiles](docs/img/light.jpg)
 
 ## The idea
 
@@ -43,18 +43,18 @@ Summer noon, 30 °C air, clear sky, 20 mm of water vapour, 2 m/s wind, insulated
 
 ## The lab
 
-One minute to spare? Open the lab, press **Grains**, take the air pockets out, then visit **Search** and **Proof**.
+One minute to spare? Open the lab and scroll into the paint, switch the trapped air off, then use the bar at the top to visit **Search** and **Proof**.
 
-![Close up on the grains: light bouncing between eggshell grains and air pockets](docs/img/grains.jpg)
+![Inside the paint: a ray of light bouncing between eggshell grains and pockets of air](docs/img/grains.jpg)
 
-- **Light**: a 3D roof you can zoom from metres to micrometres, with light paths traced from the solver. Take the air pockets out and watch the paint fail.
-- **Shell**: how many eggs one roof takes, how many coats it needs, and how white real shell has measured.
-- **Spectrum**: where the sun shines, where the roof glows, and the gap in the sky between them.
+- **Into the paint**: a 3D roof that opens into layers as you scroll, then the coat cut open with light paths traced from the solver, then the grains. Take the air pockets out and watch the paint fail. A sheet shows the full spectrum of the sun, the roof and the gap in the sky.
+- **Eggshell**: how many eggs one roof takes, how many coats it needs, and how white real shell has measured.
 - **Search**: an evolutionary search (NSGA-II) for paints that cool well with little carbon or weight.
 - **World**: the paint on every land cell of NASA's climate record, at its hottest hours or hour by hour, with a low case.
-- **City**: a full year of weather in 45 cities, fresh and aged, with winter losses and upkeep.
+- **Cities**: a full year of weather in 45 cities, flat and then as a 3D landscape, fresh and aged, with winter losses and upkeep.
+- **Colours**: the coolest a chosen roof colour could be when built on your paint, solved exactly.
 - **Proof**: how the model does against published measurements, including where it fails.
-- **Colour**: the coolest a chosen roof colour could be when built on your paint, solved exactly.
+- **Design your paint**: change the shell, the grains, the thickness, the air and the weather, and the whole page answers.
 
 ![The globe, coloured by how much colder than the air the roof would be](docs/img/world.jpg)
 

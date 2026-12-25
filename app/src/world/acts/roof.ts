@@ -146,7 +146,7 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
       const at = (i: number, x: number, y: number, z: number) => lift.localToWorld(labels[i].at.set(x, y, z)); at(0, SW / 2, Y.deck, SD / 2); at(1, SW / 2, Y.clay + .1, SD / 2); at(2, SW / 2, Y.paint + .1, SD / 2); at(3, SW * .47, Y.sky, SD * .3); at(4, slabSky.gap(), Y.sky + (tall ? .34 : .5), 0);
       L.exposure = 1; L.glow = .30; L.focus = far; L.blur = .35 * k4; L.vignette = .04; uFull.value = stage.pixels;
       if (m.side < 0) uQuiet.value.set(-1, -1, -m.side, 2); else uQuiet.value.set(-1, (foot + 1) / 2 - .02, 2, 2); // no ray crosses the words
-      { const { x: w, y: h } = stage.pixels, up_ = glide(.24, .5, t), px = h / m.h, R = tall ? 25 * px : .062 * h, open_ = clamp(1 - Math.max(0, m.side) * 8); uGlare.value.set(tall ? w - 34 * px : .915 * w, h - (tall ? 90 * px : m.side < 0 ? 100 * px : .155 * h) + up_ * .2 * h, R, (1 - dark) * (1 - up_) * open_); }
+      { const { x: w, y: h } = stage.pixels, up_ = glide(.24, .5, t), px = h / m.h, R = tall ? (m.h <= 660 ? 0 : 25 * px) : .062 * h, open_ = clamp(1 - Math.max(0, m.side) * 8); uGlare.value.set(tall ? w - 34 * px : .915 * w, h - (tall ? 90 * px : m.side < 0 ? 100 * px : .155 * h) + up_ * .2 * h, R, (1 - dark) * (1 - up_) * open_); }
       { const w = warmTo * (1 - glide(1.8, 1.95, t)); uWarm.value += stage.manual || m.still ? w - uWarm.value : (w - uWarm.value) * (1 - Math.exp(-(m.dt || .016) * 4)); if (Math.abs(w - uWarm.value) > .004) stage.wake(); }
       L.veil.copy(PAPER); L.veilBy = .35 * glide(1.95, 1.995, t);
     },

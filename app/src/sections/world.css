@@ -53,6 +53,6 @@
 }
 
 body[data-at=world] #backdrop { background: var(--night); }
-@media (max-width: 620px) and (max-height: 720px) { #world .hint { display: none; } }
+@media (max-width: 620px) and (max-height: 720px) { #world .hint { display: none; } } @media (max-width: 360px) { #world .cases button { padding-inline: 6px; } #world .cases b { font-size: 14px; } }
 .still #world .panel { padding-bottom: 44px; }
 #world.failed .base { visibility: hidden; }

@@ -85,7 +85,7 @@ main > .flat.mist { --ground: rgb(243 246 251 / .996); } main > .flat h2 { max-w
 .jump { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; margin-bottom: 18px; } .jump a { min-height: 44px; display: grid; place-items: center; font-size: 16px; text-decoration: none; } @media (min-width: 1021px) { .jump { display: none; } }
 
 /* the second layer */
-.more { text-wrap: balance; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 30px; padding: 0; border: 0; background: none; color: var(--zenith); font: 600 18px var(--text); cursor: pointer; } .more:hover { text-decoration: underline; text-underline-offset: 4px; }
+.more { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin-top: 30px; padding: 0; border: 0; background: none; color: var(--zenith); font: 600 18px var(--text); cursor: pointer; } .more:hover { text-decoration: underline; text-underline-offset: 4px; }
 .acts .more { margin: 0; }
 .closer { width: min(1000px, 100vw - 48px); max-width: none; max-height: calc(100svh - 48px); margin: auto; pointer-events: auto; padding: 0; border: 0; border-radius: 28px; background: #fff; color: var(--ink); text-align: left; overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 30px 90px rgb(5 13 38 / .35); }
 .closer::backdrop { background: rgb(5 13 38 / .5); backdrop-filter: blur(10px); }
@@ -146,6 +146,12 @@ table { border-collapse: collapse; width: 100%; font-size: 16px; } th, td { text
 }
 @media (max-width: 420px) { .top [data-design] { min-width: 0; } .yours { display: none; } aside .head { flex-wrap: wrap; gap: 2px 14px; } aside .now { order: 3; flex: 1 0 100%; max-width: none; } }
 @media (max-width: 360px) { :root { --size: 30px; } }
+/* a small phone: smaller words, so that every picture keeps room under them; the sheets say the rest */
+@media (max-width: 480px) and (max-height: 660px) and (min-height: 481px) {
+  :root { --size: 25px; } body:not(.still) .panel { padding-top: 66px; } body:not(.still) .panel .lede { font-size: 15.5px; line-height: 1.36; margin-top: 9px; } body:not(.still) .panel .more { font-size: 16px; } body:not(.still) .panel .acts, body:not(.still) .panel .copy > .more { margin-top: 6px; }
+  body:not(.still) :is(#shell .fine, #world .means, #city .tag.pill, #city .tag.count) { display: none; } body:not(.still) #light .btn { padding-block: 9px; } body:not(.still) #light .fine { margin-top: 10px; line-height: 1.32; }
+  body:not(.still) #world .panel > .base { bottom: 8px; } body:not(.still) #city .panel > .base { bottom: 20px; }
+}
 /* a phone on its side: words on the left, picture on the right. The same rule is `beside` in src/page/zones.ts */
 @media (max-height: 480px) and (min-aspect-ratio: 6/5) {
   body:not(.still) .panel { right: 50%; padding: calc(var(--top) + 14px) 10px 0 max(18px, env(safe-area-inset-left)); } body:not(.still) .panel > .base { left: 18px; right: 10px; bottom: 12px; }
