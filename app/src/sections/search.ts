@@ -123,13 +123,13 @@ export function mount(el: HTMLElement, st: Store) {
     if (state !== 'done') {
       const lead = state === 'idle' ? undefined : soFar();
       title.textContent = state === 'idle' ? 'A computer can search for a better recipe.' : state === 'pause' ? 'The search for a better recipe is paused.' : 'A computer is searching for a better recipe.';
-      lede.textContent = `It tries recipes in the model, keeps the best ones and mixes them to make new ones.${lead ? ` So far, its best match for ordinary white paint has ${less(1 - xOf(lead, axis) / xOf(white, axis))} less ${axis === 'foot' ? 'carbon' : 'weight'}.` : ''}`;
+      lede.textContent = `It tries recipes in the model, keeps the best ones and mixes them to make new ones.${lead ? ` So far, the best recipe that cools like ordinary white paint ${axis === 'foot' ? 'has' : 'weighs'} ${less(1 - xOf(lead, axis) / xOf(white, axis))} less${axis === 'foot' ? ' carbon' : ''}.` : ''}`;
       fine.textContent = 'Every result is a prediction from the model, not a measurement.' + limit; return;
     }
     const what = axis === 'foot' ? 'carbon' : 'weight';
     if (!match) { title.textContent = 'The search found nothing better than white paint.'; lede.textContent = `No recipe cooled as well as ordinary white paint ${place()} with less ${what}. Search again, or change the rules.`; fine.textContent = `Every result is a prediction from the model, not a measurement.${limit}`; return; }
     const r = match.r, lead = match.p[scene] - white.p[scene], miss = DAY[scene].w.sun * WORST, close = lead < miss, n = coats(r.thickness), mineNow = encode(st.recipe) === encode(r), warm = roof?.[scene] ?? 0, saved = less(1 - xOf(match, axis) / xOf(white, axis));
-    title.textContent = mineNow ? `Your paint now has ${saved} less ${what} than white paint.` : `The computer found a paint with ${saved} less ${what} than white paint.`;
+    title.textContent = axis === 'mass' ? (mineNow ? `Your paint now weighs ${saved} less than white paint.` : `The computer found a paint that weighs ${saved} less than white paint.`) : mineNow ? `Your paint now has ${saved} less carbon than white paint.` : `The computer found a paint with ${saved} less carbon than white paint.`;
     const now = coats(st.recipe.thickness), times = (k: number) => `${COATS[k] ?? k} ${k === 1 ? 'coat' : 'coats'}`;
     lede.textContent = `In the model, ${named(r) === 'A new mix' ? 'this new mix' : `this ${makers(r)} paint`} would keep a roof as cool as ordinary white paint does ${place()}. It takes ${times(n)}${mineNow || now === n ? '' : `, and the recipe on this page takes ${COATS[now] ?? now}`}.`;
     // a real film ran up to NOON_GAP warmer than the model, so only a clear margin counts as colder than the air
@@ -172,7 +172,7 @@ export function mount(el: HTMLElement, st: Store) {
     const base = { axis, scene, weather: place(), yMax: white.p[scene] + HEADROOM, cands, front, match: found, running: state !== 'done' };
     chart.view = { ...base, xMax: at(white) * 1.12, yMin: white.p[scene] - 42, marks: few, shown: null, band: null };
     map.view = { ...base, xMax: axis === 'foot' ? at(white) * 1.12 : Math.max(at(lab) * 1.06, 0.8), yMin: floor, marks: all, shown, band };
-    const about = `Scatter chart of ${cands.length} tested paints: ${axis === 'foot' ? 'carbon footprint' : 'dry weight'} across, cooling power at air temperature up. Weather: ${DAY[scene].name.toLowerCase()}. ${title.textContent}`;
+    const about = `Scatter chart of ${cands.length} recipes the computer tried: ${axis === 'foot' ? 'carbon footprint' : 'dry weight'} across, cooling power when the roof is as warm as the air up the side. Weather: ${DAY[scene].name.toLowerCase()}. ${title.textContent}`;
     chart.el.setAttribute('aria-label', about); map.el.setAttribute('aria-label', `${about} The table below lists the best paints.`);
     if (state === 'done' || !reduced) for (const c of charts) c.draw();
   };
