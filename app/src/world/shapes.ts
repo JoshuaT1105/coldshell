@@ -41,3 +41,7 @@ export function rounded(w: number, h: number, d: number, seg: number, r: number)
   for (let i = 0; i < p.count; i++) { const v = [p.getX(i), p.getY(i), p.getZ(i)], at = v.map((x, k) => Math.sign(x) * half[k]), a = v.map(x => { const j = (Math.abs(x) - .5 / n) / (.5 - .5 / n); return Math.sign(x) * Math.tan(Math.max(0, j) * Math.PI / 4); }), l = Math.hypot(...a) || 1; q.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); p.setXYZ(i, at[0] + a[0] / l * r, at[1] + a[1] / l * r, at[2] + a[2] / l * r); }
   g.deleteAttribute('uv'); return g;
 }
+/** A hen's egg: cream to brown, mottled, speckled, finely pitted. Seed: x pattern, y colour. */
+export const EGGSHELL = /* glsl */`vec3 q=vO; float mot=fbm3(q*6.+vSeed.x*37.), pit=vn3(q*120.), n1=vn3(q*21.+vSeed.x*53.), n2=vn3(q*52.+vSeed.y*41.); vec3 cream=vec3(.87,.76,.62), buff=vec3(.80,.60,.42), brown=vec3(.62,.37,.22); float tone=vSeed.y; vec3 base=tone<.6?mix(cream,buff,tone/.6):mix(buff,brown,(tone-.6)/.4);
+  s.albedo=base*(.90+.18*mot); float sp=smoothstep(.79,.86,n1)*.45+smoothstep(.83,.90,n2)*.55; s.albedo=mix(s.albedo,base*vec3(.46,.34,.27),clamp(sp,0.,1.)*.75); s.albedo=mix(s.albedo,vec3(.90,.84,.75)*(.93+.07*mot),uBare); s.wrap=.35; s.gloss=.20*(1.-uBare);
+  float near=smoothstep(.9,.1,distance(vP,uEye)); if(near>0.) s.n=bump(s.n,vP,(pit*.00007+mot*.0002)*near,1.);`;

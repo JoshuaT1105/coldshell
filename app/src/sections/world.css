@@ -1,9 +1,8 @@
 /* on the moving page the globe is part of the scene, and .box is a clear pane over the whole window that takes the pointer */
 #world .reach, #world .reach .box { position: absolute; inset: 0; } #world .pane { position: absolute; inset: 0; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } body[data-at=world] #world .pane { pointer-events: auto; } #world .pane:active { cursor: grabbing; } #world .pane:focus-visible { outline-offset: -8px; } #world .reach .cross { display: none; }
-#world .panel :is(.copy, .copy > *) { pointer-events: none; } #world .panel.on .copy :is(button, a) { pointer-events: auto; }
 #world .box { position: relative; } #world .box canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; } #world .box canvas:active { cursor: grabbing; } #world .box canvas:focus-visible { outline-offset: -3px; }
-#world .figure .box { width: min(100%, 600px); aspect-ratio: 1; margin: 0 auto; } #world .box.flat { width: 100%; aspect-ratio: 2; } #world .flat canvas { border-radius: 20px; } #world .box.flat canvas { cursor: pointer; touch-action: auto; }
-#world .turn { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .13); color: #fff; cursor: pointer; } #world .turn:hover { background: rgb(255 255 255 / .22); }
+#world .figure .box { width: min(100%, 600px, max(420px, 100svh - 380px)); aspect-ratio: 1; margin: 0 auto; } #world .box.flat { width: 100%; aspect-ratio: 2; } #world .flat canvas { border-radius: 20px; } #world .box.flat canvas { cursor: pointer; touch-action: auto; }
+#world .turn { pointer-events: auto; position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .13); color: #fff; cursor: pointer; } #world .turn:hover { background: rgb(255 255 255 / .22); }
 
 #world .spot, #world .cross { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; }
 #world .spot { transition: opacity .25s; } #world .spot.on { opacity: 1; }
@@ -14,16 +13,8 @@
 #world .cross { left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border: 2px dashed var(--ink); border-radius: 50%; outline: 2px solid #fff; }
 #world .box canvas:focus-visible ~ .cross { opacity: 1; }
 
-/* one switch: two answers over one track */
-#world .case { --size: clamp(38px, 3.6vw, 54px); position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 360px); margin-top: 10px; }
-#world .case::before { content: ''; position: absolute; inset: auto 0 0; height: 46px; border-radius: 99px; background: rgb(255 255 255 / .13); }
-#world .case button { position: relative; display: grid; justify-items: center; gap: 10px; padding: 0 3px 3px; border: 0; background: none; color: #a9b8dc; cursor: pointer; transition: color .25s; }
-#world .case button:not([aria-pressed=true]):hover { color: #c9d6f2; }
-#world .case .big { font-size: var(--size); }
-#world .case span { width: 100%; min-height: 40px; display: grid; place-items: center; border-radius: 99px; color: #fff; font-size: 17px; }
-#world .case [aria-pressed=true] { color: #fff; } #world .case [aria-pressed=true] span { background: #fff; color: var(--ink); font-weight: 600; }
-#world .what { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; text-wrap: balance; }
-#world .scale { display: flex; align-items: center; gap: 12px; margin-top: 14px; font-size: 14px; line-height: 1.3; }
+#world .panel .seg { background: rgb(255 255 255 / .16); } #world .panel .base { gap: 6px; } #world .panel .base .more { margin: 0; }
+#world .scale { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; }
 #world .scale i { flex: none; width: 96px; height: 8px; border-radius: 9px; }
 
 #world .scale span { white-space: nowrap; }

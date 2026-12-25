@@ -8,7 +8,7 @@ import { NS } from '../../core/types.ts';
 import { clamp, dome, dress, env, glide, lin, lit, mix, rng, seeded, track, v3, PAPER } from '../kit.ts';
 import { Ribbons, type Line } from '../ribbon.ts';
 import { barrel, crowd, egg, gable, TILE } from '../shapes.ts';
-import { shoot, type Act, type Stage } from '../stage.ts';
+import { fit as stand, shoot, type Act, type Stage } from '../stage.ts';
 import { skySlab } from './sky-slab.ts';
 
 const EGG_AT = [.625, .150, 1.86], EGG_TALL = .135;
@@ -69,7 +69,7 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
   const town = new Group(); scene.add(town); town.add(dress(crowd(new BoxGeometry(1, 1, 1), plaster.material, homes), plaster), dress(crowd(prism, roofs.material, tops), roofs), dress(crowd(egg(8, 9), leaf.material, trees), leaf)); town.children.forEach(c => { delete c.userData.cast; });
   const pot = new Mesh(slab(.72, 1.1, .56)); pot.position.set(-2.45, .28, -.55); const lip = new Mesh(slab(.84, .09, .68)); lip.position.set(-2.45, .86, -.55);
   // on a wide screen a slim chimney stands on the ridge and reaches just over the last word of the headline
-  const stack = new Group(), shaft = new Mesh(slab(.36, 1, .34)), brim = new Mesh(slab(.45, .055, .43)), mouth = new Mesh(slab(.30, .10, .28)); shaft.position.y = -.5; brim.position.y = -.10; mouth.position.y = .0; { const wash = lit(e, { surface: 'float g=fbm3(vP*26.); s.albedo=vec3(.90,.885,.85)*(.95+.08*g); s.n=bump(s.n,vP,g*.0016,1.); s.wrap=.25;' }); stack.add(dress(shaft, wash), dress(brim, wash), dress(mouth, clay)); } mouth.position.y = -.03; stack.visible = false; scene.add(stack); scene.add(dress(pot, plaster), dress(lip, plaster));
+  scene.add(dress(pot, plaster), dress(lip, plaster));
 
   // ---------- one egg, resting between two tiles
   const shell = lit(e, { surface: SHELL('vO', 'vec3(.93,.80,.66)').replace('*.55; s.n','*.22; s.n').replace('.00022', '.00006') }); const eg = new Mesh(seeded(egg(full ? 48 : 24, full ? 64 : 32), .37)); eg.scale.setScalar(EGG_TALL); dress(eg, shell);
@@ -90,21 +90,20 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
   // ---------- light and heat
   const { lam } = st.engine.info; let sky: SkyTable | null = null; const slabSky = skySlab(e, SW * 1.16, SD * 1.12, Array.from(lam).slice(NS)); layers.sky.add(slabSky.mesh);
   const GOLD = lin('#ffc21a'), ROSE = lin('#ff2f6e');
-  const QUIET = 'uniform vec4 uQuiet; uniform vec2 uFull; float calmed(){ vec2 k=gl_FragCoord.xy/uFull; vec2 o=max(max(uQuiet.xy-k,k-uQuiet.zw),0.); return smoothstep(0.,.05,length(o*vec2(1.6,1.))); }', uQuiet = { value: new Vector4(-2, -2, -1, -1) }, uFull = { value: { x: 1, y: 1 } }, uScreen = { value: { x: 1, y: 1 } };
+  const QUIET = 'uniform vec4 uQuiet; uniform vec2 uFull; float calmed(){ vec2 k=gl_FragCoord.xy/uFull; vec2 o=max(max(uQuiet.xy-k,k-uQuiet.zw),0.); return smoothstep(0.,.05,length(o*vec2(1.6,1.))); }', uQuiet = { value: new Vector4(-2, -2, -1, -1) }, uFull = { value: { x: 1, y: 1 } };
   const streak = `float t=uTime*uSpeed+id*17.31; float a=fract((s-t)/6.8); float head=smoothstep(1.,.985,a)*pow(a,16.); return calmed()*2.4*head*uShow*smoothstep(0.,1.6,s)*(tag>.5?smoothstep(len,len-1.2,s):1.);`;
-  const rays = new Ribbons({ light: streak, decl: `uniform float uSpeed, uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull, uSpeed: { value: 1.5 }, uShow: { value: 1 } } }), front = new Scene();
-  const raysFront = new Ribbons({ light: streak, decl: `uniform float uSpeed, uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull: uScreen }, over: { ...stage.shared, uRes: { value: { x: 1, y: 1 } }, uNear: { value: 10 } } }); raysFront.uniforms.uSpeed = rays.uniforms.uSpeed; raysFront.uniforms.uShow = rays.uniforms.uShow; raysFront.mesh.material.uniforms = raysFront.uniforms;
-  rays.uniforms.uWidth.value = .0035; raysFront.uniforms.uWidth.value = .0035; rays.uniforms.uGain.value = 1.5; raysFront.uniforms.uGain.value = .8; scene.add(rays.mesh); front.add(raysFront.mesh);
-  const beams = new Ribbons({ light: `float t=uTime*.8+id*5.; float a=fract((s-t)/1.7); float gone=smoothstep(len-2.6,len-2.59,s)*step(.5,tag); return uShow*(.22+1.6*pow(a,6.)*smoothstep(1.,.96,a))*mix(1.,.62,gone)*smoothstep(0.,1.5,s)*(tag>.5?smoothstep(len,len-1.9,s):1.);`, decl: 'uniform float uShow;', shared: { uTime: u.uTime }, uniforms: { uShow: { value: 0 } } }); beams.uniforms.uWidth.value = .011; beams.uniforms.uGain.value = 1.5; beams.uniforms.uCap.value = 1; lift.add(beams.mesh);
-  const warm = new Ribbons({ light: `float t=uTime*.34+id*9.; float a=fract((s-t)/1.1); return uShow*(.34+.9*smoothstep(0.,.3,a)*smoothstep(1.,.5,a))*smoothstep(0.,.12,s)*smoothstep(len,len-(tag>.5?.5:.28),s);`, decl: 'uniform float uShow;', shared: { uTime: u.uTime }, uniforms: { uShow: { value: 0 } } }); warm.uniforms.uWidth.value = .013; lift.add(warm.mesh);
+  const rays = new Ribbons({ light: streak, decl: `uniform float uSpeed, uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull, uSpeed: { value: 1.5 }, uShow: { value: 1 } } });
+  rays.uniforms.uWidth.value = .0035; rays.uniforms.uGain.value = 1.5; scene.add(rays.mesh);
+  const beams = new Ribbons({ light: `float t=uTime*.8+id*5.; float a=fract((s-t)/1.7); float gone=smoothstep(len-2.6,len-2.59,s)*step(.5,tag); return calmed()*uShow*(.22+1.6*pow(a,6.)*smoothstep(1.,.96,a))*mix(1.,.62,gone)*smoothstep(0.,1.5,s)*(tag>.5?smoothstep(len,len-1.9,s):1.);`, decl: `uniform float uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull, uShow: { value: 0 } } }); beams.uniforms.uWidth.value = .011; beams.uniforms.uGain.value = 1.5; beams.uniforms.uCap.value = 1; lift.add(beams.mesh);
+  const warm = new Ribbons({ light: `float t=uTime*.34+id*9.; float a=fract((s-t)/1.1); return calmed()*uShow*(.34+.9*smoothstep(0.,.3,a)*smoothstep(1.,.5,a))*smoothstep(0.,.12,s)*smoothstep(len,len-(tag>.5?.5:.28),s);`, decl: `uniform float uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull, uShow: { value: 0 } } }); warm.uniforms.uWidth.value = .013; lift.add(warm.mesh);
 
   /** Sunlight on the tiles of the roof: every ray lands on a real tile and leaves by the paint's own rule, spread over all directions. */
   const aimRays = () => {
-    const n = hundred(st.film), r = rng(31), out: Line[] = [], day = st.scene.w.sun > 0; if (!day) { rays.set([]); raysFront.set([]); return; }
+    const n = hundred(st.film), r = rng(31), out: Line[] = [], day = st.scene.w.sun > 0; if (!day) { rays.set([]); return; }
     const M = new Matrix4(), P = new Vector3(), N = new Vector3(), D = new Vector3(), near = cover.filter(t => { const e = t.m.elements; return e[14] < 2.6 && Math.abs(e[12]) < 2.4; });
     for (let i = 0; i < 100; i++) { const t = near[Math.floor(r() * near.length)], a = r() * 1.2 - .1, z = (r() - .1) * .3; M.multiplyMatrices(slope.matrixWorld, t.m); P.set(Math.sin(a) * TILE.r0, Math.cos(a) * TILE.r0 * .92, z).applyMatrix4(M); N.set(Math.sin(a), Math.cos(a), 0).transformDirection(M);
       const start = P.clone().addScaledVector(noon, 5); if (i < n.leave) { do { D.set(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1); } while (D.lengthSq() > 1 || D.lengthSq() < .01); D.normalize().add(N).normalize(); const L = .7 + r() * 1.5, end = P.clone().addScaledVector(D, L); out.push({ pts: [...start.toArray(), ...P.toArray(), ...end.toArray()], color: GOLD, id: r(), tag: 1 }); } else out.push({ pts: [...start.toArray(), ...P.toArray()], color: GOLD, id: r(), tag: 0 }); }
-    rays.set(out); raysFront.set(out);
+    rays.set(out);
   };
   const TOP = 3.5;
   /** The same light and heat on the piece that floats: heat leaves in proportion to the paint's own spectrum, and gets through where the real sky is open. */
@@ -132,9 +131,9 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
   let was = -1, dark = st.scene.w.sun > 0 ? 0 : 1; const DAY = ['uZenith', 'uMid', 'uHorizon', 'uGroundCol'].map((k, i) => ({ c: u[k].value as Color, day: (u[k].value as Color).clone(), night: lin(['#030a22', '#0a1c48', '#23417c', '#0c1836'][i]) }));
   await Promise.resolve(); tint(); aimRays();
   return {
-    scene, camera, env: e, front, labels,
+    scene, camera, env: e, labels,
     alive: () => true,
-    resize(m) { eg.position.x = EGG_AT[0] - (m.tall ? 2 * TILE.step : 0); eg.position.z = EGG_AT[2] - (m.tall ? .10 : 0); e.sun.dirty = true; for (const r of [rays, raysFront, beams, warm]) (r.uniforms.uView.value as { set(x: number, y: number): void }).set(m.w, m.h); const k = stage.renderer.getPixelRatio(); raysFront.uniforms.uRes.value = uScreen.value = { x: m.w * k, y: m.h * k }; },
+    resize(m) { eg.position.x = EGG_AT[0] - (m.tall ? 2 * TILE.step : 0); eg.position.z = EGG_AT[2] - (m.tall ? .10 : 0); e.sun.dirty = true; for (const r of [rays, beams, warm]) (r.uniforms.uView.value as { set(x: number, y: number): void }).set(m.w, m.h); },
     update(m, L) {
       const t = m.T, open = glide(.52, 1.05, t), apart = glide(.8, 1.2, t), space = glide(.80, 1.02, t), tall = m.tall;
       // the piece rises out of the roof, levels off and opens
@@ -143,29 +142,25 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
       if (Math.abs(t - was) > 1e-5 && (t > .5 || was > .5)) e.sun.dirty = true; was = t;
       e.sun.aimIfNeeded(t < .55 ? [0, -.6, 1.4, 3.2] : [lift.position.x, lift.position.y - .6, lift.position.z, 4.4], sun);
       eye(t, tmp); A.set(tmp[0], tmp[1], tmp[2]); look(t, tmp); B.set(tmp[0], tmp[1], tmp[2]);
-      if (tall) { const c = glide(.5, 1.1, t); A.sub(B).multiplyScalar(mix(1, 1.78, c)).add(B); }
-      const sway = 1 - glide(1.8, 2, t); A.x += (m.mx * .10 + Math.sin(m.clock * .11) * .03) * sway; A.y += (m.my * -.05) * sway;
-      const foot = stage.zone(0)[0], brow = stage.zones[0]?.last?.[1] ?? foot, low = 2 * clamp(mix(foot, brow, m.under) + .035 - (tall ? .565 : .605), -.45 * m.under, .4) * (1 - glide(.2, .6, t)); // the ridge stays below the words of the first screen
-      const side = glide(.9, 1.2, t) * (1 - glide(1.82, 2, t)); shoot(camera, m, A, B, tall ? mix(52, 40, glide(.4, 1, t)) : 34, tall ? 0 : side * .30, tall ? side * (.16 + 2 * Math.max(0, .71 - stage.zone(1)[1])) - low : -low);
+            const sway = 1 - glide(1.8, 2, t); A.x += (m.mx * .10 + Math.sin(m.clock * .11) * .03) * sway; A.y += (m.my * -.05) * sway;
+      // the first picture stands under the words by its ridge; the floating pieces fill the free band
+      const room = stage.room(t), sky_ = 1 - 2 * room[0], pieces = glide(.62, 1.1, t), gone = glide(1.82, 2, t), lens = tall ? mix(52, 40, glide(.4, 1, t)) : 34, f = stand(m, room, SW * 1.7, 3.5, lens), k = mix(1, f.dist / A.distanceTo(B), pieces * (1 - gone)), sy = mix(sky_ - (tall ? .13 : .21), f.sy, pieces) * (1 - gone); A.sub(B).multiplyScalar(k).add(B); shoot(camera, m, A, B, lens, 0, sy);
       const goal = st.scene.w.sun > 0 ? 0 : 1; if (dark !== goal) { dark = stage.manual || m.still || Math.abs(goal - dark) < .01 ? goal : dark + (goal - dark) * (1 - Math.exp(-m.dt * 3)); stage.wake(); } const nf = dark * (1 - glide(.85, .95, t)); for (const q of DAY) q.c.copy(q.day).lerp(q.night, nf);
       sun.copy(noon).lerp(front_, glide(.86, .98, t)).normalize(); u.uSpace.value = space * .985; uStars.value = Math.max(nf, glide(.8, 1.4, t)); uDisc.value = 1 - dark; u.uFog.value = mix(.02, .05, glide(.7, .9, t)) * (1 - glide(.95, 1.0, t)); (u.uMist.value as Vector3).set(lift.position.y - .55, .45 + 1.05 * (1 - glide(.88, .97, t)) + 3 * (1 - glide(.72, .9, t)), t < .985 ? glide(.70, .90, t) : 0); (u.uGroundCol.value as Color).lerp(HAZY, glide(.66, .86, t)); u.uAmb.value = mix(.85, 1.9, space); (u.uSunCol.value as Color).setRGB(mix(1.62, .34, dark), mix(1.50, .46, dark), mix(1.30, .78, dark)).multiplyScalar(mix(1, 1.25, space));
       const old = t < .985 ? 1 : 0; slope.visible = back.visible = walls.visible = town.visible = field.visible = pot.visible = lip.visible = old > .01; scene.children.forEach(c => { if ((c as InstancedMesh).isInstancedMesh) c.visible = old > .01; });
-      rays.uniforms.uShow.value = (1 - glide(.55, .85, t)) * (st.scene.w.sun > 0 ? 1 : 0); front.visible = rays.uniforms.uShow.value > .01 && stage.words.children.some(c => c.visible); raysFront.uniforms.uNear.value = 3;
+      rays.uniforms.uShow.value = (1 - glide(.55, .85, t)) * (st.scene.w.sun > 0 ? 1 : 0);
       const fade = 1 - glide(1.84, 1.95, t); beams.uniforms.uShow.value = glide(1.1, 1.3, t) * fade * mix(1, .16, glide(1.40, 1.54, t)); warm.uniforms.uShow.value = glide(1.42, 1.6, t) * fade * 1.3 + glide(1.1, 1.3, t) * fade * .12; slabSky.uShow.value = glide(1.12, 1.36, t) * fade;
       const at = (i: number, x: number, y: number, z: number) => lift.localToWorld(labels[i].at.set(x, y, z)); at(0, SW / 2, Y.deck, SD / 2); at(1, SW / 2, Y.clay + .1, SD / 2); at(2, SW / 2, Y.paint + .1, SD / 2); at(3, SW * .56, Y.sky, SD / 2); at(4, slabSky.gap(), Y.sky + .05, SD * .56);
-      L.exposure = mix(1.0, 1.0, space); L.glow = mix(.35, .75, space); L.focus = mix(1.3, A.distanceTo(B), open); L.blur = mix(.55, .0, glide(.1, .7, t)); L.wordAt = t < .6 ? 5.4 : 30; { const c = stage.renderer.domElement; uScreen.value.x = c.width; uScreen.value.y = c.height; uFull.value = stage.pixels; }
-      { const z = stage.zones[0], q = z?.quiet, away = 1 - glide(.45, .62, t); if (q && t < .54) uQuiet.value.set(-1, 1 - q[2] - .01, q[0] + .01, 1 - q[1] + .01); else uQuiet.value.set(-2, -2, -1, -1);
-        P0.set(tall ? .95 : .98, tall ? 1.02 : 1.10, .5).unproject(camera).sub(camera.position).normalize(); if (t < .02 || !glare) { glareAt.copy(P0); glare = true; } uGlare.value.set(glareAt.x, glareAt.y, glareAt.z, (1 - dark) * (1 - glide(.7, .9, t)) * (tall ? .7 : 1));
-        const last = z?.last, show = !tall && !!last && !!q && t < .7 && last[0] > q[0] + .14; if (show && t < .02) { // where the chimney has to stand to overlap the end of the last line
-          const x = clamp(last![0] - .030, q![0] + .12, .93) * 2 - 1, y = 1 - 2 * (last![1] - last![2] * .05); P0.set(x, y, .5).unproject(camera).sub(camera.position); const k = (-.42 - camera.position.z) / P0.z; P0.multiplyScalar(k).add(camera.position); const tallness = P0.y - .05; stack.visible = tallness > .15 && tallness < 2.2; if (Math.abs(P0.y - stack.position.y) + Math.abs(P0.x - stack.position.x) > .002) { stack.position.set(P0.x, P0.y, -.42); shaft.scale.y = tallness + .4; shaft.position.y = -(tallness + .4) / 2; e.sun.dirty = true; } }
-        else if (!show && t < .02) stack.visible = false; else if (t >= .985) stack.visible = false; void away; } L.metres = 10 ** scaleAt(t, tmp)[0]; L.vignette = .22;
+      L.exposure = mix(1.0, 1.0, space); L.glow = mix(.35, .75, space); L.focus = mix(1.3, A.distanceTo(B), open); L.blur = mix(.55, .0, glide(.1, .7, t)); uFull.value = stage.pixels;
+      uQuiet.value.set(-1, 1 - room[0] - .02, 2, 2); // no ray crosses the words
+      P0.set(tall ? .95 : .98, tall ? 1.02 : 1.10, .5).unproject(camera).sub(camera.position).normalize(); if (t < .02 || !glare) { glareAt.copy(P0); glare = true; } uGlare.value.set(glareAt.x, glareAt.y, glareAt.z, (1 - dark) * (1 - glide(.7, .9, t)) * (tall ? .7 : 1));
+      L.vignette = .22;
       { const w = warmTo * (1 - glide(1.8, 1.95, t)); uWarm.value += stage.manual || m.still ? w - uWarm.value : (w - uWarm.value) * (1 - Math.exp(-(m.dt || .016) * 4)); if (Math.abs(w - uWarm.value) > .004) stage.wake(); }
       L.veil.copy(PAPER); L.veilBy = .35 * glide(1.94, 1.992, t);
     },
   };
 }
 /** Picture height in metres, as a power of ten. */
-const scaleAt = track([[0, .75], [.4, .78], [1, .85], [1.8, .8], [2, -.5]]);
 /** Eggshell: matt, faintly pitted, speckled, a little translucent. */
 export function SHELL(o: string, base: string) {
   return /* glsl */`vec3 q=${o}; float pit=vn3(q*150.), mot=fbm3(q*7.+vSeed.x*20.), sp=smoothstep(.80,.86,vn3(q*26.+vSeed.x*11.))*.55+smoothstep(.84,.88,vn3(q*61.+vSeed.x*5.))*.5;

@@ -33,9 +33,10 @@ export function mountRecipe(el: HTMLElement, st: Store) {
 
   // the drawer is not modal: the page behind it stays live, so each change can be watched
   let opener: HTMLElement | null = null;
-  const open = (o: boolean) => { el.classList.toggle('open', o); document.body.classList.toggle('sheet-open', o); el.inert = !o; if (!o) { opener?.focus({ preventScroll: true }); opener = null; } };
+  const open = (o: boolean) => { el.classList.toggle('open', o); document.body.classList.toggle('sheet-open', o); el.inert = !o; openers(); if (!o) { opener?.focus({ preventScroll: true }); opener = null; } };
   const now = h('b', { class: 'now num' }), done = h('button', { type: 'button', class: 'btn solid small', onclick: () => open(false) }, 'Done');
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('open') && !document.querySelector('dialog[open]')) open(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && el.classList.contains('open') && !document.querySelector('dialog[open]')) open(false); });
+  const openers = () => document.querySelectorAll<HTMLElement>('[data-design]').forEach(b => { b.setAttribute('aria-controls', el.id); b.setAttribute('aria-expanded', String(el.classList.contains('open'))); });
 
   const preset = h('select', { id: 'preset', 'aria-label': 'Start from a recipe', onchange: () => { const p = PRESETS.find(q => q.id === preset.value); if (p) st.setRecipe(fromPreset(p.r)); } }, h('option', { value: '' }, 'Your own recipe'), ...PRESETS.map(p => h('option', { value: p.id }, p.name)));
   sync.push(() => { const k = encode(st.recipe); preset.value = PRESETS.find(p => encode(fromPreset(p.r)) === k)?.id ?? ''; });
@@ -77,7 +78,7 @@ export function mountRecipe(el: HTMLElement, st: Store) {
     const d = st.result.surfaceC - st.scene.w.airC, z = +(Math.abs(d) * (st.unit === 'F' ? 1.8 : 1)).toFixed(1) === 0, t = `${z ? '' : d > 0 ? '+' : '\u2212'}${st.delta(Math.abs(d))}`;
     val.d.textContent = t; const w = Math.round(st.result.power); val.p.textContent = `${Math.abs(w)}\u00a0W/m²`; powerName.textContent = w < 0 ? 'heating power' : 'cooling power';
     if (st.film) { val.r.textContent = `${(st.film.rSolar * 100).toFixed(1)}%`; val.e.textContent = st.film.window.toFixed(2); }
-now.textContent = t;
+    now.textContent = t; openers();
     // once the recipe has been changed, the button in the top bar carries its result
     const top = document.querySelector<HTMLElement>('.top [data-design]'); if (top) top.textContent = encode(st.recipe) === encode(DEFAULT) ? 'Design your paint' : `Your paint, ${t}`;
   };

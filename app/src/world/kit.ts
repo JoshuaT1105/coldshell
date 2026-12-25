@@ -150,5 +150,5 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
 }
 export const v2 = (x: number, y: number) => new Vector2(x, y), v3 = (x: number, y: number, z: number) => new Vector3(x, y, z);
 
-/** The page's own paper colour (#f1ece2), as light: slightly over 1, because the film curve in stage.ts brings it down to that. */
-export const PAPER = new Color(1.128, 1.078, .985);
+/** The page's own white with a breath of blue (near #f1f5fb), as light: slightly over 1, because the film curve in stage.ts brings it down to that. */
+export const PAPER = new Color(1.02, 1.08, 1.16);

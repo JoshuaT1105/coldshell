@@ -5,7 +5,7 @@ import type { Store } from '../../store.ts';
 import { FLUX_BINS, trace, type LightData } from '../../sections/light-photons.ts';
 import { clamp, dome, dress, env, glide, lin, lit, mix, NOISE, seeded, smooth, track, v3, PAPER } from '../kit.ts';
 import { Ribbons, type Line } from '../ribbon.ts';
-import { shoot, type Act, type Stage } from '../stage.ts';
+import { fit, shoot, type Act, type Stage } from '../stage.ts';
 
 /** Sunlight by wavelength, short to long, all in yellows. */
 const SUN = ['#fff6cf', '#fff0a6', '#ffe67c', '#ffda50', '#ffcb2c', '#ffb914', '#ffa70c', '#ff960a'].map(lin);
@@ -60,10 +60,10 @@ export async function coat(stage: Stage, st: Store): Promise<Act & { labels: { n
     update(m, L) {
       const k = m.still ? 1 : 1 - Math.exp(-m.dt * 5); grow = Math.min(1, grow + m.dt / 2.2); if (m.still || stage.manual) grow = 1; uGrow.value = grow * (2 - grow); clearNow += (clamp((st.film.toRoof - .06) / .5) - clearNow) * (stage.manual ? 1 : k); tNow += (st.recipe.thickness / 100 - tNow) * (stage.manual ? 1 : k); uClear.value = smooth(0, 1, clearNow); uWarm.value = clamp(st.film.toRoof * 3) * uDay.value; uT.value = tNow;
       for (const f of [inner, outer]) { f.scale.y = tNow; f.position.y = -tNow / 2; } base.position.y = -tNow - CLAY / 2; e.sun.aimIfNeeded([0, -tNow, 0, 10], u.uSun.value);
-      eye(m.T, tmp); A.set(tmp[0], tmp[1], tmp[2]); aim(m.T, tmp); B.set(tmp[0], tmp[1], tmp[2]); const side = glide(2.05, 2.3, m.T) * (1 - glide(2.74, 2.95, m.T)); if (m.tall) A.sub(B).multiplyScalar(mix(1, 2.05, side)).add(B); A.x += m.mx * .8 * side; A.y -= m.my * .4 * side;
-      if (m.side > 0) A.sub(B).multiplyScalar(1 + m.side * 1.4 * side).add(B);
-      shoot(camera, m, A, B, 30, m.tall ? 0 : side * .30, m.tall ? (.02 + 2 * Math.max(0, .75 - stage.zone(2)[1])) * side : -.10 * side); uShow.value = uDay.value * (1 - glide(2.93, 3, m.T) * .5);
+      eye(m.T, tmp); A.set(tmp[0], tmp[1], tmp[2]); aim(m.T, tmp); B.set(tmp[0], tmp[1], tmp[2]); const side = glide(2.05, 2.3, m.T) * (1 - glide(2.74, 2.95, m.T)); A.x += m.mx * .8 * side; A.y -= m.my * .4 * side;
+      const q = fit(m, stage.room(m.T), 2 * HX * 1.25, 9.4, 30, .95); A.sub(B).multiplyScalar(mix(1, q.dist / A.distanceTo(B), side)).add(B);
+      shoot(camera, m, A, B, 30, 0, q.sy * side); uShow.value = uDay.value * (1 - glide(2.93, 3, m.T) * .5);
       labels[0].at.set(-HX, -tNow / 2, HZ); labels[1].at.set(-HX, -tNow - 1.2, HZ); labels[2].at.set(1, 5, 0);
-      L.exposure = 1; L.glow = .55; L.metres = 10 ** mix(-.5, mix(-2.6, -2.95, side), glide(1.99, 2.08, m.T)); if (m.T > 2.74) L.metres = 10 ** mix(-2.95, -4.6, glide(2.74, 3, m.T)); L.wordAt = 60; L.vignette = .2; L.veil.copy(PAPER); L.veilBy = .35 * (1 - glide(2, 2.08, m.T));
+      L.exposure = 1; L.glow = .55; L.vignette = .2; L.veil.copy(PAPER); L.veilBy = .35 * (1 - glide(2, 2.08, m.T));
     } };
 }

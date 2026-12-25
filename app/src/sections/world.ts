@@ -24,7 +24,6 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 const sign = (v: number) => v < 0 ? 'colder' : 'hotter';
 
-const WHAT = 'Share of land where the roof is colder than the air';
 /** Longitude in the middle of the opening view. */
 const HOME = 38;
 /** The page is laid out at once, so nothing moves later. Data, globe and solver start when the section comes near the screen. */
@@ -43,12 +42,11 @@ function layout(el: HTMLElement, st: Store) {
   let otherName = 'ordinary white paint';
   function fresh(recipe: Recipe, step: number): Run { return { recipe, step, day: [], power: [] }; }
   // ---------- page ----------
-  const live = feeds.live, title = slot('world', 'title'), lede = slot('world', 'lede'); title.textContent = 'Simulated across the whole world.'; lede.append('With NASA weather, the model tries this roof everywhere on land, on an average afternoon in each place\u2019s hottest month.');
-  // one switch with its two answers on it: pressing a number puts that case on the globe
-  const answer = (id: boolean, name: string) => { const b = h('b', { class: 'big' }, '\u2026'); return { b, el: h('button', { type: 'button', 'aria-pressed': String(id === low), onclick: () => setLow(id) }, b, h('span', {}, name)) }; };
+  const live = feeds.live, title = slot('world', 'title'), lede = slot('world', 'lede'); title.textContent = 'Where in the world would the paint work?'; lede.textContent = 'With NASA weather, the model is trying this roof everywhere on land.';
+  // one switch, and pressing a side puts that case on the globe
+  const answer = (id: boolean, name: string) => h('button', { type: 'button', 'aria-pressed': String(id === low), onclick: () => setLow(id) }, name);
   const aModel = answer(false, 'As modelled'), aLow = answer(true, 'Cautious');
-  const cases = h('div', { class: 'case', role: 'group', 'aria-label': 'Case shown on the globe' }, aModel.el, aLow.el);
-  const what = h('p', { class: 'what' }, WHAT), fine = slot('world', 'fine');
+  const cases = h('div', { class: 'seg', role: 'group', 'aria-label': 'Case shown on the globe' }, aModel, aLow), busyText = h('p', { class: 'vh', role: 'status' }), what = { set textContent(t: string) { busyText.textContent = t; if (t) lede.textContent = t; } };
   const keyCold = h('span'), keyHot = h('span');
   const key = h('p', { class: 'scale' }, keyCold, h('i', { 'aria-hidden': 'true', style: `background:linear-gradient(90deg,${[...COLD].reverse().join(',')},${HOT.slice(1).join(',')})` }), keyHot);
   const spinIcon = s('path', { fill: 'currentColor' }), spinBtn = h('button', { type: 'button', class: 'turn', onclick: () => { spinning = !spinning; lastTouch = 0; spinText(); wake(); } }, s('svg', { viewBox: '0 0 20 20', width: 20, height: 20, 'aria-hidden': 'true' }, spinIcon));
@@ -70,7 +68,7 @@ function layout(el: HTMLElement, st: Store) {
   const placeName = h('h3'), placeSub = h('p', { class: 'note' }), placeVerdict = h('p'), placeRead = h('dl'), placeChart = h('div', { class: 'chart' }), placeCap = h('p', { class: 'note' });
   const against = h('h3'), rows = h('tbody'), gapText = h('p');
   const wetTitle = h('h3'), wetText = h('p'), wetChart = h('div', { class: 'chart' });
-  const { button, sheet } = closer('The whole world, up close', [
+  const { button, sheet } = closer('How the paint would do in any place', [
     h('p', {}, 'Choose a paint, a time and a place. This globe shows the numbers as modelled.'),
     h('div', { class: 'picks' }, paintSeg.el, viewSeg.el, citySel), time, host, colours,
     placeName, h('div', { 'aria-live': 'polite' }, placeSub, placeVerdict), placeRead, placeChart, placeCap,
@@ -79,7 +77,7 @@ function layout(el: HTMLElement, st: Store) {
     wetTitle, wetText, wetChart,
     h('h3', {}, 'Where the weather comes from'),
     h('p', {}, h('a', { href: 'https://power.larc.nasa.gov/' }, 'NASA POWER'), ' averages for 2001 to 2020: MERRA-2 weather, with CERES sunlight and sky heat. Each square is 2.5 degrees wide. Cloud is read from the measured heat coming down from the sky. Times follow the sun. Antarctica is left out. Coastline: ', h('a', { href: 'https://www.naturalearthdata.com/' }, 'Natural Earth'), '.'),
-    h('p', {}, 'These are average days. A single humid or windless day can be worse, and cities run warmer than their surroundings. The roof is insulated and the paint is fresh. Dirt outdoors makes any white roof warmer, and the City section shows by how much.'),
+    h('p', {}, 'These are average days. A single humid or windless day can be worse, and cities run warmer than their surroundings. The roof is insulated and the paint is fresh. Dirt outdoors makes any white roof warmer, and the Cities section shows by how much.'),
   ], 'Explore the globe');
   const home = live ? slot('world', 'reach') : h('div', { class: 'figure globe' }, box); let sheetMap: MapView | null = null, sheetCanvas: HTMLElement | null = null;
   const swap = async (inSheet: boolean) => {
@@ -89,7 +87,7 @@ function layout(el: HTMLElement, st: Store) {
   };
   button.addEventListener('click', () => { opened = used = true; host.append(box); void swap(true).then(() => { refresh(); size(); }); refresh(); size(); resume(); });
   sheet.addEventListener('close', () => { opened = false; home.prepend(box); void swap(false); play(false); view = 'hottest'; viewSeg.set(view); which = 'mine'; paintSeg.set(which); refresh(); size(); });
-  slot('world', 'case').append(what, cases, key); slot('world', 'acts').append(button); home.append(box); if (!live) el.append(home); else spinBtn.hidden = true; el.append(sheet, say);
+  slot('world', 'case').append(cases, busyText); slot('world', 'base').append(key, button); home.append(box); if (!live) slot('world', 'base').before(home); else spinBtn.hidden = true; el.append(sheet, say);
 
   // ---------- map ----------
   /** the globe in the page's own scene, once that scene is there */
@@ -214,8 +212,8 @@ function layout(el: HTMLElement, st: Store) {
     paint(); if (!run.mine.hot) return;
     show.inert = false; show.removeAttribute('aria-busy');
     const [sa, la] = hotShares(run.mine), gap = st.delta(NOON_GAP);
-    title.textContent = sa < .01 ? 'Too warm to beat the air at noon.' : pct(la) === pct(sa) ? `Colder than the air on ${pct(sa)} of land.` : `Colder than the air on ${pct(la)} to ${pct(sa)} of land.`; aModel.b.textContent = pct(sa); aLow.b.textContent = pct(la); what.textContent = WHAT;
-    fine.textContent = nb(`Cautious adds ${gap}, because a real cooling film ran that much warmer than the model at peak sun. Press any place to see its number.`);
+    title.textContent = sa < .01 ? 'This roof would run hotter than the air almost everywhere.' : 'Where in the world would the paint work?'; aModel.setAttribute('aria-pressed', String(!low)); aLow.setAttribute('aria-pressed', String(low));
+    lede.textContent = nb(`The model puts the roof below air temperature on ${pct(sa)} of land, on an average afternoon in each place\u2019s hottest month. ${pct(la) === pct(sa) ? `It stays at ${pct(la)}` : `That falls to ${pct(la)}`} if real paint runs ${gap} warmer than the model, as a real cooling film did.`); busyText.textContent = '';
     ticks(); showPlace(); if (opened) { showTable(); showWet(); showTime(); }
   }
   function ticks() { keyCold.textContent = `${st.delta(RANGE, 0)} colder`; keyHot.textContent = `${st.delta(RANGE, 0)} hotter${low ? ', striped' : ''}`; }
@@ -225,7 +223,7 @@ function layout(el: HTMLElement, st: Store) {
       return h('tr', {}, h('td', {}, h('b', {}, name), h('br'), `${n} ${n === 1 ? 'coat' : 'coats'}`), h('td', { class: 'n' }, pct(a)), h('td', { class: 'n' }, pct(b)), h('td', { class: 'n' }, `${st.delta(Math.abs(m))} ${sign(m)}`));
     }));
     gapText.textContent = `Cautious adds ${st.delta(NOON_GAP)} to the roof. That is how much warmer a real cooling film ran than this model at peak sun. Hour by hour, it is added from 9 am to 3 pm.`;
-    against.textContent = `Against ${otherName}`; paintSeg.el.lastElementChild!.textContent = cap(otherName);
+    against.textContent = `How it compares with ${otherName}`; paintSeg.el.lastElementChild!.textContent = cap(otherName);
   }
   function showTime() {
     const hours = view === 'hours'; time.hidden = !hours;
@@ -242,7 +240,7 @@ function layout(el: HTMLElement, st: Store) {
     const cloud = (c: number) => atHour(clim.cloud, (c * 12 + clim.hotMonth[c]) * 8, utcOf(TEST_HOUR, clim.lon[c]));
     const bands = names.map((name, i) => ({ name, sub: `${Math.round(mean(clim, cloud, inBand(i)))}% cloud`, mine: k * mean(clim, c => a[c], inBand(i)), other: k * mean(clim, c => b[c], inBand(i)) }));
     const dry = bands[0].mine / k, wet = bands[3].mine / k, sWet = share(clim, c => inBand(3)(c) && b[c] < 0) / share(clim, inBand(3));
-    wetTitle.textContent = wet > dry + .2 ? 'Humid, cloudy places are the hard case' : 'Humidity makes little difference to this recipe';
+    wetTitle.textContent = wet > dry + .2 ? 'Humid, cloudy places are the hardest' : 'Humidity makes little difference to this recipe';
     wetText.textContent = nb(`Water vapour and cloud send heat back down, so a roof sheds less. In the model\u2019s hottest hours, this recipe runs ${st.delta(Math.abs(wet))} ${sign(wet)} than the air over the most humid land, and ${st.delta(Math.abs(dry))} ${sign(dry)} where air is dry. Over the most humid land, ${otherName} beats the air in ${pct(sWet)} of the area.`);
     if (width(wetChart)) wetChart.replaceChildren(bandChart({ width: width(wetChart), bands, mine: 'This recipe', other: cap(otherName), label: `Average difference from air temperature in the hottest hours, by water vapour. ${bands.map(q => `${q.name}: this recipe ${q.mine.toFixed(1)}, ${otherName} ${q.other.toFixed(1)} degrees`).join('. ')}.` }));
   }
@@ -285,7 +283,7 @@ function layout(el: HTMLElement, st: Store) {
   const spinText = () => { const t = spinning ? 'Stop the globe turning' : 'Let the globe turn'; spinBtn.setAttribute('aria-label', t); spinBtn.title = t; spinIcon.setAttribute('d', spinning ? 'M5.5 4h3v12h-3zM11.5 4h3v12h-3z' : 'M6 3.5v13L16.5 10z'); };
   function setView(v: View) { if (v === view) return; view = v; viewSeg.set(v); if (v === 'hottest') play(false); frame.sun = subsolar(month, utc); if (v === 'hours') void needMonth(); else refresh(); wake(); }
   function setPaint(w: Which) { which = w; paintSeg.set(w); refresh(); }
-  function setLow(v: boolean) { low = v; aModel.el.setAttribute('aria-pressed', String(!v)); aLow.el.setAttribute('aria-pressed', String(v)); refresh(); }
+  function setLow(v: boolean) { low = v; aModel.setAttribute('aria-pressed', String(!v)); aLow.setAttribute('aria-pressed', String(v)); refresh(); }
   let timer = 0;
   function setTime(m: number, u: number) {
     const changed = m !== month; month = m; utc = ((u % 24) + 24) % 24; mSlider.set(m); uSlider.set(u); frame.sun = subsolar(m, utc);

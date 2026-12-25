@@ -5,16 +5,16 @@ import { BufferAttribute, BufferGeometry, Color, DataTexture, FloatType, Mesh, N
 import { STOPS } from '../../sections/city-map.ts';
 import { DAYS, MONTH_START } from '../../sections/city-model.ts';
 import { feeds, type CityPicture, type Year } from '../feeds.ts';
-import { clamp, dome, dress, env, glide, lin, lit, mix, PAPER, seeded } from '../kit.ts';
+import { clamp, dome, dress, env, glide, lin, lit, mix, seeded } from '../kit.ts';
 import { Ribbons, type Line } from '../ribbon.ts';
-import { shoot, type Act, type Stage } from '../stage.ts';
+import { fit, shoot, type Act, type Stage } from '../stage.ts';
 import { HAZE } from './world.ts';
 
 const ROWS = 47, DX = .1, DZ = 9 / (ROWS - 1), UP = .14, BASE = -2.1, X0 = -DX * (DAYS - 1) / 2, FRONT = [1.0, -10.4];
 const at = (y: Float32Array, d: number, r: number) => { const q = r / (ROWS - 1) * 23, i = Math.min(22, Math.floor(q)), f = q - i, v = (k: number) => y[24 * d + clamp(k, 0, 23)]; return v(i) + .5 * f * (v(i + 1) - v(i - 1) + f * (2 * v(i - 1) - 5 * v(i) + 4 * v(i + 1) - v(i + 2) + f * (3 * (v(i) - v(i + 1)) + v(i + 2) - v(i - 1)))); };
 
 export async function city(stage: Stage): Promise<Act> {
-  const e = env(), u = e.uniforms, scene = new Scene(), camera = new PerspectiveCamera(28, 1, .5, 200);
+  const e = env(), u = e.uniforms, scene = new Scene(), camera = new PerspectiveCamera(28, 1, 1, 700);
   for (const [k, v] of [['uZenith', '#6fa6e6'], ['uMid', '#a9cbee'], ['uHorizon', '#dbe8f4'], ['uGroundCol', '#cfe0f2']]) (u[k].value as Color).set(v);
   (u.uSun.value as Vector3).set(-.62, .52, .42).normalize(); (u.uSunCol.value as Color).setRGB(2.0, 1.85, 1.6); u.uAmb.value = .62; u.uFog.value = .0012; (u.uFlat.value as Vector4).set(HAZE.r, HAZE.g, HAZE.b, .85); scene.add(dome(e, { uDisc: { value: 0 } }));
   // ---------- both roofs, for the city shown and the one it turns into
@@ -40,25 +40,26 @@ export async function city(stage: Stage): Promise<Act> {
   { const z0 = FRONT[0] - .45, z1 = FRONT[0] + 9.45, L: Line[] = [{ id: 0, tag: 1, color: WHITE, pts: [-GX, 0, z0, GX, 0, z0, GX, 0, z1, -GX, 0, z1, -GX, 0, z0] }]; for (const d of MONTH_START) { const x = X0 + d * DX; L.push({ id: 0, tag: 0, color: INK, pts: [x, BASE + .01, z1 + .15, x, BASE + .01, z1 + 1.0] }); } lines.set(L); }
 
   // ---------- data
-  let pic: CityPicture | null = null, easing = 0; const flat = new Float32Array(DAYS * 24), top = [new Vector3(), new Vector3()];
+  let pic: CityPicture | null = null, easing = 0; const flat = new Float32Array(DAYS * 24);
   const peak = (y: Year | null) => { let b = 0, v = -1e9; if (y) for (let i = 0; i < y.dark.length; i++) { const d = Math.floor(i / 24); if (d > 60 && d < 250 && y.dark[i] > v) { v = y.dark[i]; b = i; } } return { d: Math.floor(b / 24), h: b % 24, v }; };
   let tops = [peak(null), peak(null)];
   feeds.city.on(p => { pic = p; const src = [p.a?.mine, p.a?.dark, p.b?.mine ?? p.a?.mine, p.b?.dark ?? p.a?.dark].map(y => y ?? flat); for (let r = 0; r < ROWS; r++) for (let d = 0; d < DAYS; d++) for (let k = 0; k < 4; k++) to[4 * (r * DAYS + d) + k] = at(src[k], d, r); if (!easing || stage.manual || stage.moment.still) px.set(to); easing = 1; tex.needsUpdate = true; tops = [peak(p.a), peak(p.b ?? p.a)]; e.sun.dirty = true; stage.wake(); }); let dip = 0;
 
-  const names = ['dark', 'mine', 'air', 'm0', 'm3', 'm6', 'm9'], labels = names.map(name => ({ name, at: new Vector3(), on: false })), tag = (n: string) => labels.find(l => l.name === n)!, A = new Vector3(), B = new Vector3(), P = new Vector3(), Q = new Vector3(); let was = -1;
+  const labels = ['dark', 'mine'].map(name => ({ name, at: new Vector3(), on: false })), tag = (n: string) => labels.find(l => l.name === n)!, A = new Vector3(), B = new Vector3(), P = new Vector3(), Q = new Vector3(); let was = -1;
   const height = (kind: number, x: number, z: number) => { const d = Math.round((x - X0) / DX), r = Math.round((z - FRONT[kind]) / DZ); if (d < 0 || d >= DAYS || r < 0 || r >= ROWS) return null; const i = 4 * (r * DAYS + d) + kind; return { d, r, y: mix(px[i], px[i + 2], uMix.value) * UP * uGrow.value }; };
   return { scene, camera, env: e, labels, alive: () => true, resize: m => lines.uniforms.uView.value.set(m.w, m.h),
     update(m, L) {
-      const t = m.T, tall = m.tall, band = stage.zone(7);
+      const t = m.T, tall = m.tall;
       if (easing && easing < 9) { let big = 0; const k = 1 - Math.exp(-(m.dt || .016) * 5); for (let i = 0; i < px.length; i++) { const d = to[i] - px[i]; if (d) { px[i] += d * k; if (Math.abs(d) > big) big = Math.abs(d); } } if (big > .02) { tex.needsUpdate = true; e.sun.dirty = true; stage.wake(); } else if (big) { px.set(to); tex.needsUpdate = true; } }
-      const land_ = glide(7.0, 7.2, t), end = glide(7.88, 7.99, t), rise = glide(7.12, 7.28, t) * (1 - glide(7.88, 7.97, t)); { const w = feeds.cityBusy && t < 7.5 ? 1 : 0; dip += stage.manual || m.still ? w - dip : (w - dip) * (1 - Math.exp(-(m.dt || .016) * 4)); if (Math.abs(w - dip) > .002) stage.wake(); L.saturate = 1 - .55 * dip; } uGrow.value = Math.max(.012, rise * (1 - .82 * dip)); uMix.value = glide(7.50, 7.62, t); uFade.value = glide(7.16, 7.28, t) * (1 - glide(7.88, 7.94, t)); const key = uGrow.value * 10 + uMix.value; if (Math.abs(key - was) > 1e-5) { was = key; e.sun.dirty = true; }
-      const drift = clamp((t - 7.2) / .70), yaw = mix(tall ? 1.02 : .86, tall ? .90 : .72, drift) + m.mx * .035 + Math.sin(m.clock * .1) * .012, pitch = mix(1.45, mix(tall ? .56 : .33, tall ? .50 : .28, drift), land_) - m.my * .02, fov = 28;
-      const need = tall ? 96 : 53 * Math.max(1, 1.5 / m.aspect), far = mix(mix(90, need, land_), 60, end) * (1 + m.side * 1.5);
-      B.set(mix(0, tall ? 1.5 : 1.5, land_), mix(0, .8, land_), tall ? -.2 : -1.2); A.set(Math.sin(yaw * land_) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw * land_) * Math.cos(pitch)).multiplyScalar(far).add(B);
-      shoot(camera, m, A, B, fov, tall ? 0 : .42 * land_, tall ? (.94 - band[0] - band[1]) * land_ : -.30 * land_); e.sun.aimIfNeeded([0, 1, -.5, 21], u.uSun.value);
-      const b = t > 7.565 ? 1 : 0, tp = tops[b], show = rise > .7 && dip < .3; top[0].set(X0 + (tall ? 230 : tp.d + 20) * DX, tp.v * UP * rise * .42, FRONT[1] + tp.h / 23 * 9 + 1); const set = (n: string, x: number, y: number, z: number, on = show) => { const q = tag(n); q.at.set(x, y, z); q.on = on; };
-      set('dark', top[0].x, top[0].y, top[0].z, show && !!pic?.a); set('mine', X0 + 214 * DX, .3, FRONT[0] + 4.6, show && !!pic?.a); set('air', -GX, 0, FRONT[0] + 9.45, show && !tall); for (const [n, d] of [['m0', 0], ['m3', 90], ['m6', 181], ['m9', 273]] as const) set(n, X0 + (d + 15) * DX, BASE, FRONT[0] + 10.4, show && !tall);
-      L.glow = .14; L.vignette = .05; L.wordAt = tall ? 1 : far; L.metres = 2e4; L.veil.copy(HAZE); L.veilBy = .3 * (1 - glide(7.0, 7.09, t)); if (t > 7.5) { L.veil.copy(PAPER); L.veilBy = .6 * glide(7.90, 7.99, t); }
+      // first the year lies flat and straight on, like a printed picture; then it tilts back and the hours rise; past the middle the second city takes over
+      const tilt = glide(7.10, 7.32, t), rise = glide(7.14, 7.36, t); { const w = feeds.cityBusy && t < 7.4 ? 1 : 0; dip += stage.manual || m.still ? w - dip : (w - dip) * (1 - Math.exp(-(m.dt || .016) * 4)); if (Math.abs(w - dip) > .002) stage.wake(); L.saturate = 1 - .55 * dip; }
+      uGrow.value = Math.max(.012, rise * (1 - .82 * dip)); uMix.value = glide(7.40, 7.50, t); uFade.value = glide(7.22, 7.36, t); const key = uGrow.value * 10 + uMix.value; if (Math.abs(key - was) > 1e-5) { was = key; e.sun.dirty = true; }
+      const drift = clamp((t - 7.3) / .5), yaw = mix(0, mix(tall ? .62 : .50, tall ? .50 : .38, drift), tilt) + (m.mx * .035 + Math.sin(m.clock * .1) * .012) * tilt, pitch = mix(1.5, mix(.52, .46, drift), tilt) - m.my * .02 * tilt, fov = 28;
+      const cy = Math.cos(yaw), sy = Math.abs(Math.sin(yaw)), sp = Math.sin(pitch), wide = 38 * cy + 20.6 * sy, high = (20.6 * cy + 38 * sy) * sp + 7 * Math.cos(pitch) * tilt, q = fit(m, stage.room(t), wide * mix(1, 1.10, tilt), high, fov, .92);
+      B.set(0, mix(0, 1.2, tilt), -.2); A.set(Math.sin(yaw) * Math.cos(pitch), sp, Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(q.dist).add(B); shoot(camera, m, A, B, fov, 0, q.sy); e.sun.aimIfNeeded([0, 1, -.5, 21], u.uSun.value);
+      const show = dip < .3 && !!pic?.a && t < 7.10, set = (n: string, x: number, y: number, z: number, on = show) => { const k = tag(n); k.at.set(x, y, z); k.on = on; }, tp = tops[t > 7.44 ? 1 : 0], up = rise > .7 && dip < .3 && !!pic?.a;
+      set('dark', show ? 0 : X0 + (tp.d + 20) * DX, show ? .1 : tp.v * UP * rise * .5, show ? FRONT[1] - .1 : FRONT[1] + tp.h / 23 * 9 + 1, show || up); set('mine', show ? 0 : X0 + 214 * DX, .3, show ? FRONT[0] - .1 : FRONT[0] + 4.6, show || up);
+      L.glow = .14; L.vignette = .03; L.veil.copy(HAZE); L.veilBy = .3 * (1 - glide(7.0, 7.07, t));
     },
     hover(x, y) {
       if (!pic || uGrow.value < .9) return null; const m = stage.moment; P.set(x / m.w * 2 - 1, 1 - y / m.h * 2, .5).unproject(camera).sub(camera.position).normalize(); Q.copy(camera.position); const s0 = (8 - Q.y) / P.y; if (s0 > 0) Q.addScaledVector(P, s0);

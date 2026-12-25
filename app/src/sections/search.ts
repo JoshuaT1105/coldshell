@@ -9,8 +9,6 @@ import { BASIS, DENSITY, FACTOR, VARS, breakEven, footprint, lessBinder, mass, p
 import { Nsga2, sortFronts } from './search-nsga2.ts';
 import { specSheet } from './search-spec.ts';
 import { tins, type Column } from './search-tin.ts';
-import { slot } from '../page/words.ts';
-import { feeds, type SearchPicture } from '../world/feeds.ts';
 
 /** The search needs sunlight: at night nearly every coat cools the same. */
 const DAY = SCENES.filter(q => q.w.sun > 0);
@@ -57,7 +55,7 @@ export function mount(el: HTMLElement, st: Store) {
   let white!: Cand, lab!: Cand, mine!: Cand;
 
   // ---- page ----------------------------------------------------------------------------------------------------
-  const at = (n: string) => slot('search', n), head = at('title'), intro = at('lede'), title = at('found'), lede = at('found-text'), fine = at('fine');
+  const title = h('h2'), lede = h('p', { class: 'lede' }), fine = h('p', { class: 'fine' });
   const goal = segmented<Axis>('What to keep low', [{ id: 'foot', name: 'Low carbon' }, { id: 'mass', name: 'Low weight' }], axis, a => { axis = a; void run(LONG); });
   let quiet = false;
   const weather = segmented('Weather for the search', DAY.map(q => ({ id: q.id, name: q.name })), DAY[scene].id, id => { const q = DAY.findIndex(d => d.id === id); if (st.scene.id !== id) { quiet = true; st.setScene(DAY[q]); quiet = false; } scene = q; void run(LONG); });
@@ -76,39 +74,38 @@ export function mount(el: HTMLElement, st: Store) {
   const live = h('p', { class: 'vh', 'aria-live': 'polite' });
   const describe = (c: Cand) => `${mix(c.r)}. ${Math.round(c.r.thickness)} µm thick, ${signed(c.p[scene])} W/m², ${c.foot === null ? 'no footprint figure' : `${c.foot.toFixed(2)} kg CO₂e`}, ${Math.round(c.mass * 1000)} g per m²${c.round >= 0 ? `. Born in round ${c.round}` : ''}`;
   const tipFor = () => h('div', { class: 'tip', role: 'presentation' });
-  const show = h('div', { class: 'show plot' }), box = h('div', { class: 'plot' }); let fronts: SearchPicture['fronts'] = [];
+  const show = h('div', { class: 'show plot' }), box = h('div', { class: 'plot' });
   const chart = new Chart(show, tipFor(), { detail: false, describe }), map = new Chart(box, tipFor(), { detail: true, describe, pick: c => pick(c, false) }), charts = [chart, map];
   const walk = h('input', { type: 'range', id: 'search-walk', min: 0, max: 0, step: 1, value: 0, style: '--c:var(--ink)', oninput: () => pick(front[+walk.value], true), onchange: () => pick(front[+walk.value], false) });
   const walkEnd = h('span'), walkBox = h('div', { class: 'walk', hidden: true }, h('label', { for: 'search-walk' }, 'Walk along the best paints'), walk, h('div', { class: 'ends' }, walkEnd, h('span', {}, 'Most cooling')));
-  const pickTitle = h('h3'), pickText = h('p'), tinBox = h('div', { class: 'compare' });
-  const undo = h('button', { type: 'button', class: 'btn', onclick: () => { const r = before; fromHere = ''; st.setRecipe(r); shown = match; void refresh(); } }, 'Put my recipe back');
-  const load = h('button', { type: 'button', class: 'btn solid', onclick: () => { if (shown) pick(shown, false); } }, 'Use this recipe in the lab');
-  const spec = h('button', { type: 'button', class: 'btn', onclick: () => void download() }, 'Download spec sheet'), specNote = h('p', { class: 'note' }, 'The spec sheet describes the recipe now in the lab.');
+  const pickTitle = h('h3', { tabindex: -1 }), pickText = h('p'), tinBox = h('div', { class: 'compare' });
+  const undo = h('button', { type: 'button', class: 'btn', onclick: () => { const r = before; fromHere = ''; st.setRecipe(r); shown = match; void refresh(); pickTitle.focus({ preventScroll: true }); } }, 'Put my recipe back');
+  const load = h('button', { type: 'button', class: 'btn solid', onclick: () => { if (shown) pick(shown, false); pickTitle.focus({ preventScroll: true }); } }, 'Use this recipe on the page');
+  const spec = h('button', { type: 'button', class: 'btn', onclick: () => void download() }, 'Download spec sheet'), specNote = h('p', { class: 'note' }, 'The spec sheet describes the recipe you are using now.');
   const picked = h('div', { class: 'picked', hidden: true }, pickTitle, pickText, tinBox, h('div', { class: 'acts' }, load, undo, spec), specNote);
   const list = h('div', { class: 'scroll' }), listBox = h('details', { hidden: true }, h('summary', {}, 'The best paints as a table'), list);
   const src = (id: 'calcite' | 'glass' | 'rutile' | 'acrylic', name: string) => h('li', {}, `${name}: ${BASIS[id]}. `, h('a', { href: FACTOR[id]!.url, target: '_blank', rel: 'noopener' }, FACTOR[id]!.source));
   const sure = h('div', { class: 'sure' }), gapNote = h('p'), sayGap = () => { gapNote.textContent = `All cooling figures are predictions. Outdoors at peak sun, a real cooling film ran about ${st.delta(NOON_GAP)} warmer than this model.`; }; sayGap();
   const link = (t: string, u: string) => h('a', { href: u, target: '_blank', rel: 'noopener' }, t), rule = (name: string, control: Node) => h('div', {}, h('span', { class: 'cap' }, name), control);
 
-  const more = closer('Try the search', [
+  const more = closer('Run the search with your own rules', [
     h('div', { class: 'rules' }, rule('Find strong cooling with', goal.el), rule('Weather', weather.el), fill.el,
       h('div', { class: 'seed' }, h('label', { for: 'search-seed' }, 'Seed'), seedIn, h('span', { class: 'note' }, 'The same seed repeats the same search.'))),
     h('div', { class: 'runbar' }, inner.go, again, h('div', { class: 'prog' }, inner.bar, inner.status)),
-    box, h('p', { class: 'note' }, 'Each egg is one paint. White eggs are unbeaten: nothing else tested cools more for less. The dark line joins them, and pale lines show earlier rounds. Press an egg to load it in the lab.'),
+    box, h('p', { class: 'note' }, 'Each egg is one paint. White eggs are unbeaten: nothing else tested cools more for less. The dark line joins them, and pale lines show earlier rounds. Press an egg to use that paint on the whole page.'),
     walkBox, listBox, picked,
-    h('h3', {}, 'How sure is this?'), sure, gapNote,
+    h('h3', {}, 'How sure are we about the match?'), sure, gapNote,
     h('h3', {}, 'How the search works'),
     h('p', {}, 'The method is NSGA-II, a standard evolutionary search. It scores every paint on two goals at once, keeps the ones no other paint beats on both, and mixes and mutates those to make the next round. Each paint gets a full light and heat calculation at every fourth wavelength; the final line is solved again at every wavelength.'),
-    h('p', {}, 'It can change the shares and grain sizes of eggshell, waste glass and titanium dioxide, and the thickness from 50 to 600 µm. The roof, the shell residue and the grain packing come from the recipe in the lab. Barium sulfate is left out because we found no footprint figure for it. Paints more than 50 W/m² worse than ordinary white paint are dropped.'),
+    h('p', {}, 'It can change the shares and grain sizes of eggshell, waste glass and titanium dioxide, and the thickness from 50 to 600 µm. The roof, the shell residue and the grain packing come from the recipe you are using. Barium sulfate is left out because we found no footprint figure for it. Paints more than 50 W/m² worse than ordinary white paint are dropped.'),
     h('p', {}, 'Paint scrubs off more easily once filler passes about 46 to 53%, because the binder no longer fills the gaps. We start at 50%, inside that range, so a scrub test would still matter. Titanium dioxide gets there sooner, at about 35 to 40% in a 1995 paper in the Journal of Coatings Technology (all seen second-hand: ', link('coatings study', 'https://www.sciencedirect.com/science/article/abs/pii/S0300944017304174'), ', ', link('patent', 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7041727'), ').'),
     h('h3', {}, 'Where the carbon figures come from'),
     h('p', {}, 'Raw materials only, in kg CO₂e per kg:'),
     h('ul', {}, src('calcite', 'Eggshell'), src('glass', 'Waste glass'), src('rutile', 'Titanium dioxide'), src('acrylic', 'Acrylic')),
     h('p', {}, 'The saving comes from leaving out titanium dioxide and using less binder. Mined limestone powder has a figure as low as eggshell or lower, so carbon is no reason to pick shell over limestone; using up waste is. Milling shell to under a micron takes more energy than the figure above covers.'),
     h('p', {}, `Weights use handbook densities in g/cm³: calcite ${DENSITY.calcite}, glass ${DENSITY.glass}, titanium dioxide ${DENSITY.rutile}, barium sulfate ${DENSITY.barite}, acrylic ${DENSITY.acrylic}. Air in the film follows a trend measured on `, link('barium sulfate paint', 'https://arxiv.org/abs/2609.34870'), '. The same study found more air, 62.5%, in paint with 60% titanium dioxide, so thin titanium-rich results here are less certain. The thin bar on the chosen egg shows how its cooling moves between fully clustered and perfectly dispersed grains.'),
-  ], 'Try the search yourself');
-  at('prog').append(page.bar, page.status); at('acts').append(page.go); at('found-acts').append(more.button); el.append(live, more.sheet);
-  const figure = feeds.live ? null : h('div', { class: 'figure', hidden: true }, show); if (figure) el.append(figure);
+  ], 'Change the rules of the search');
+  el.append(title, lede, show, h('div', { class: 'prog' }, page.bar, page.status), live, fine, h('div', { class: 'acts' }, page.go, more.button), more.sheet);
 
   // ---- words ---------------------------------------------------------------------------------------------------
   const short: Record<string, string> = { calcite: 'eggshell', glass: 'waste glass', rutile: 'titanium dioxide', barite: 'barium sulfate', iron: 'iron oxide' };
@@ -120,25 +117,22 @@ export function mount(el: HTMLElement, st: Store) {
   const soFar = () => white ? front.find(c => c.p[scene] >= white.p[scene] && xOf(c, axis) < xOf(white, axis)) : undefined;
   const named = (r: Recipe) => upper(r.fillers.some(f => f.id === 'rutile' && f.share > pvcOf(r) * 0.2) ? 'a new mix' : makers(r));
   function headline() {
-    if (figure) figure.hidden = state !== 'done';
-    head.textContent = state === 'done' ? match ? 'A computer bred a better paint.' : 'A computer looked for a better paint.' : state === 'idle' ? 'Let a computer breed a better paint.' : 'A computer is breeding a better paint.';
-    intro.textContent = `Each egg is one recipe, tested in the model. Every layer is a new round, bred from the best of the last. The goal is strong cooling for less ${axis === 'foot' ? 'carbon' : 'weight'}.`;
     sure.replaceChildren(); const limit = pvcOf(st.recipe) > cap + .005 ? ` The search stops at ${Math.round(cap * 100)}% filler, because paint with more scrubs off more easily. This paint has ${Math.round(pvcOf(st.recipe) * 100)}%.` : '';
     if (state !== 'done') {
-      const lead = state === 'idle' ? undefined : soFar(), kind = axis === 'foot' ? 'carbon' : 'weight', many = cands.length;
-      title.textContent = state === 'idle' ? 'The finding appears here.' : lead ? `So far, ${less(1 - xOf(lead, axis) / xOf(white, axis))} less ${kind} than white paint.` : many ? `${many} paints tested so far.` : 'The search is starting.';
-      lede.textContent = state === 'idle' ? 'Start the search to see what a computer can find.' : `${lead ? `${named(lead.r)} could match its cooling, in the best of ${many} recipes so far.` : many ? 'None matches white paint for less yet.' : 'The first paints are being tested.'} ${state === 'pause' ? 'The search is paused, so this number may still change.' : 'The search is still running, so this number may change.'}`;
+      const lead = state === 'idle' ? undefined : soFar();
+      title.textContent = state === 'idle' ? 'A computer can search for a better recipe.' : state === 'pause' ? 'The search for a better recipe is paused.' : 'A computer is searching for a better recipe.';
+      lede.textContent = `Each egg in the picture is one recipe, tested in the model. The computer mixes the best ones to make the next round.${lead ? ` So far, its best match for white paint has ${less(1 - xOf(lead, axis) / xOf(white, axis))} less ${axis === 'foot' ? 'carbon' : 'weight'}.` : ''}`;
       fine.textContent = 'Every result is a prediction from the model, not a measurement.' + limit; return;
     }
-    const what = axis === 'foot' ? 'carbon' : 'weight';
-    if (!match) { title.textContent = 'This search found nothing better than white paint.'; lede.textContent = `No recipe matched its cooling ${place()} with less ${what}. Search again, or change the rules.`; fine.textContent = 'Every result is a prediction from the model, not a measurement.'; return; }
-    const r = match.r, lead = match.p[scene] - white.p[scene], miss = DAY[scene].w.sun * WORST, close = lead < miss, n = coats(r.thickness), mineNow = encode(st.recipe) === encode(r), dt = r.thickness - st.recipe.thickness, warm = roof?.[scene] ?? 0;
-    title.textContent = `${named(r)} could match white paint with ${less(1 - xOf(match, axis) / xOf(white, axis))} less ${what}.`;
+    const what = axis === 'foot' ? 'carbon' : 'weight', many = cands.length >= 200 ? 'hundreds of' : cands.length;
+    if (!match) { title.textContent = 'The search found nothing better than white paint.'; lede.textContent = `No recipe cooled as well as ordinary white paint ${place()} with less ${what}. Search again, or change the rules.`; fine.textContent = `Every result is a prediction from the model, not a measurement.${limit}`; return; }
+    const r = match.r, lead = match.p[scene] - white.p[scene], miss = DAY[scene].w.sun * WORST, close = lead < miss, n = coats(r.thickness), mineNow = encode(st.recipe) === encode(r), dt = r.thickness - st.recipe.thickness, warm = roof?.[scene] ?? 0, saved = less(1 - xOf(match, axis) / xOf(white, axis));
+    title.textContent = mineNow ? `Your paint now has ${saved} less ${what} than white paint.` : `The computer found a ${Math.abs(dt) < 5 ? '' : dt < 0 ? 'thinner ' : 'thicker '}paint with ${saved} less ${what}.`;
+    lede.textContent = `${mineNow ? 'It is the recipe that the computer found.' : 'That is compared with ordinary white paint.'} In the model, ${mineNow ? 'it' : named(r) === 'A new mix' ? 'this new mix' : `this ${makers(r)} paint`} would keep a roof just as cool ${place()}, in ${COATS[n] ?? n} ${n === 1 ? 'coat' : 'coats'}${mineNow ? '' : Math.abs(dt) < 5 ? '' : `. It is ${dt < 0 ? 'thinner' : 'thicker'} than the paint on this page`}.`;
     // a real film ran up to NOON_GAP warmer than the model, so only a clear margin counts as colder than the air
-    lede.textContent = `A computer bred ${cands.length >= 200 ? 'hundreds of' : cands.length} recipes to find this ${COATS[n] ?? n}-\u2060coat paint. ${mineNow ? 'It is now the paint in your lab' : `It is ${Math.abs(dt) < 5 ? 'a different mix from' : dt < 0 ? 'a thinner coat than' : 'a thicker coat than'} the paint on this page`}, and in the model its roof ${warm > 2 ? 'runs warmer than the air' : warm < -NOON_GAP - 1 ? 'stays colder than the air' : 'stays near air temperature'}.`;
     const [a, b] = savingRange(r, white.r).map(v => Math.floor(v * 100));
-    fine.textContent = `${axis === 'foot' ? `Raw materials only${a === b ? '' : `: ${a}% to ${b}% less, depending on the figures used`}.` : 'A prediction for dry paint, not a measurement.'}${close ? ' Cooling this close needs a real test.' : ''}${cut ? ` This device stopped the search early, after ${cut} rounds. A full search may find a better match.` : ''}${limit}`;
-    sure.replaceChildren(...[`${upper(place())} the match leads ordinary white paint by ${lead < 1 ? 'under 1' : Math.round(lead)}\u00a0W/m², and it stays ahead at all three grain-packing settings when both paints use the same one. Our model\u2019s worst miss on a published paint${r.thickness <= 150 ? ', also a thin coat,' : ''} was about ${Math.round(miss)}\u00a0W/m²${close ? ', so treat this as a recipe to test' : ''}.${match.p[scene] < 0 && white.p[scene] < 0 ? ' In this weather both would run warmer than the air.' : ''}`, ...meaning()].map(q => h('p', {}, q)));
+    fine.textContent = `${axis === 'foot' ? `The carbon counts raw materials only${a === b ? '' : `: ${a}% to ${b}% less than white paint, depending on the figures used`}.` : 'The weight is for dry paint.'} The computer tried ${many} recipes in the model, and nobody has measured any of them. The roof would ${warm > 2 ? 'run warmer than the air' : warm < -NOON_GAP - 1 ? 'stay colder than the air' : 'stay near the temperature of the air'}.${close ? ' Cooling this close to white paint needs a real test.' : ''}${cut ? ` This device stopped the search early, after ${cut} rounds. A full search may find a better match.` : ''}`;
+    sure.replaceChildren(...[`${upper(place())} the match leads ordinary white paint by ${lead < 1 ? 'under 1' : Math.round(lead)}\u00a0W/m², and it stays ahead at all three grain-packing settings when both paints use the same one. Our model\u2019s worst miss on a published paint${r.thickness <= 150 ? ', also a thin coat,' : ''} was about ${Math.round(miss)}\u00a0W/m²${close ? ', so treat this as a recipe to test' : ''}.${match.p[scene] < 0 && white.p[scene] < 0 ? ' In this weather both would run warmer than the air.' : ''}${limit}`, ...meaning()].map(q => h('p', {}, q)));
   }
   /** The fillers that make up most of a paint. */
   const makers = (r: Recipe) => { const all = pvcOf(r); return r.fillers.filter(f => f.share > all * 0.2).sort((a, b) => b.share - a.share).map(f => short[f.id]).join(' and '); };
@@ -177,7 +171,6 @@ export function mount(el: HTMLElement, st: Store) {
     map.view = { ...base, xMax: axis === 'foot' ? at(white) * 1.12 : Math.max(at(lab) * 1.06, 0.8), yMin: floor, marks: all, shown, band };
     const about = `Scatter chart of ${cands.length} tested paints: ${axis === 'foot' ? 'carbon footprint' : 'dry weight'} across, cooling power at air temperature up. Weather: ${DAY[scene].name.toLowerCase()}. ${title.textContent}`;
     chart.el.setAttribute('aria-label', about); map.el.setAttribute('aria-label', `${about} The table below lists the best paints.`);
-    feeds.search.set({ ...chart.view, fronts, describe, round: cands.length ? cands[cands.length - 1].round : 0 });
     if (state === 'done' || !reduced) for (const c of charts) c.draw();
   };
   let band: [number, number] | null = null, turn = 0;
@@ -189,12 +182,12 @@ export function mount(el: HTMLElement, st: Store) {
     const i = front.indexOf(s); if (i >= 0) { walk.value = String(i); } walk.style.setProperty('--p', `${100 * +walk.value / Math.max(1, front.length - 1)}%`);
     walk.setAttribute('aria-valuetext', `${mix(s.r)}, ${s.r.thickness} micrometres, ${Math.round(s.p[scene])} watts per square metre`);
     const loaded = encode(st.recipe) === encode(s.r), yours = loaded ? before : st.recipe;
-    pickTitle.textContent = s === match ? (loaded ? 'The match, now in the lab' : 'What the match is made of') : loaded ? 'Your pick, now in the lab' : 'Your pick';
-    const d = changes(s.r, yours); pickText.textContent = `${s.r.thickness} µm thick when dry, about ${coats(s.r.thickness)} brushed ${coats(s.r.thickness) === 1 ? 'coat' : 'coats'}, with ${mix(s.r)}. ${d.length ? `Against ${loaded ? 'the recipe you had' : 'the recipe in the lab'}: ${d.join(', ')}.` : 'It is the same as the recipe in the lab.'}`;
+    pickTitle.textContent = s === match ? (loaded ? 'You are now using the best match' : 'What the best match is made of') : loaded ? 'You are now using the paint you picked' : 'The paint you picked';
+    const d = changes(s.r, yours); pickText.textContent = `${s.r.thickness} µm thick when dry, about ${coats(s.r.thickness)} brushed ${coats(s.r.thickness) === 1 ? 'coat' : 'coats'}, with ${mix(s.r)}. ${d.length ? `Against ${loaded ? 'the recipe you had' : 'your recipe'}: ${d.join(', ')}.` : 'It is the same as your recipe.'}`;
     load.hidden = loaded; undo.hidden = !loaded || encode(before) === encode(s.r);
     const [a, b, c] = await Promise.all([reach(s.r), reach(yours), reach(white.r)]); if (id !== turn) return;
     const col = (t: string, r: Recipe, v: number[][], main = false): Column => ({ title: t, r, main, power: `${minus(v[scene][0])} W/m²`, range: `${minus(Math.min(...v[scene]))} to ${minus(Math.max(...v[scene]))}` });
-    tinBox.replaceChildren(tins([col(s === match ? 'The match' : 'Your pick', s.r, a, true), col(loaded ? 'You had' : 'In the lab', yours, b), col('White paint', white.r, c)]));
+    tinBox.replaceChildren(tins([col(s === match ? 'The match' : 'Your pick', s.r, a, true), col(loaded ? 'You had' : 'Your recipe', yours, b), col('White paint', white.r, c)]));
     band = [Math.min(...a[scene]), Math.max(...a[scene])]; view();
   }
   function pick(c: Cand | undefined, live: boolean) {
@@ -238,7 +231,7 @@ export function mount(el: HTMLElement, st: Store) {
   async function run(size: typeof LONG) {
     const t = ++token; wake?.(); wake = null; auto = rerun = sorting = false;
     seed = Math.min(9999, Math.max(1, Math.round(+seedIn.value) || 1)); seedIn.value = String(seed);
-    like = st.recipe; cut = 0; cands = []; front = []; fronts = []; match = null; shown = null; band = null; for (const c of charts) c.clear(); state = 'run'; buttons(); progress(0); tell('Mixing the first random paints.');
+    like = st.recipe; cut = 0; cands = []; front = []; match = null; shown = null; band = null; for (const c of charts) c.clear(); state = 'run'; buttons(); progress(0); tell('Mixing the first random paints.');
     const top = cap, sc = scene, ax = axis;
     const set = await refs(); if (t !== token) return; set();
     void refresh();
@@ -247,11 +240,11 @@ export function mount(el: HTMLElement, st: Store) {
     const say = () => { progress(Math.min(1, cands.length / total)); tell(`${(state as string) === 'pause' ? 'Paused. ' : ''}Round ${round} of ${size.rounds}. ${cands.length} paints tested in ${Math.round((spent + performance.now() - clock) / 1000)} s.`); };
     for (; round <= size.rounds; round++) {
       if ((state as string) === 'pause') { spent += performance.now() - clock; await new Promise<void>(ok => { wake = ok; }); clock = performance.now(); if (t !== token) return; }
-      const batch = await Promise.all(ga.ask().map(async x => { const r = toRecipe(x, top, like), c = cand(r, await power(r, 4), round); if (t === token) { c.t = performance.now(); cands.push(c); if (!reduced) { for (const q of charts) q.draw(); feeds.search.touch(); } } return c; }));
+      const batch = await Promise.all(ga.ask().map(async x => { const r = toRecipe(x, top, like), c = cand(r, await power(r, 4), round); if (t === token) { c.t = performance.now(); cands.push(c); if (!reduced) { for (const q of charts) q.draw(); } } return c; }));
       if (t !== token) return;
       ga.tell(batch.map(c => [xOf(c, ax), -c.p[sc]]), batch.map(c => Math.max(0, floor - c.p[sc])));
       const live = new Set(ga.f.map(f => f.join())); for (const c of cands) c.alive = live.has([xOf(c, ax), -c.p[sc]].join());
-      front = unbeaten(cands); fronts.push({ round, pts: front.map(q => [xOf(q, ax), q.p[sc]]) }); say(); headline(); view(); if (!reduced) advance(round);
+      front = unbeaten(cands); say(); headline(); view(); if (!reduced) advance(round);
       if (round < size.rounds && spent + performance.now() - clock > 90000) break; // slow devices: stop with what we have
     }
     tell('Solving the best ones again at every wavelength.');
@@ -272,13 +265,13 @@ export function mount(el: HTMLElement, st: Store) {
   async function resort() {
     if (state === 'idle') { void refresh(); return; }
     if (state === 'pause' && !auto) { // show what is known, and let the reader decide when to go on
-      rerun = true; front = unbeaten(cands); fronts = []; for (const c of charts) c.clear(); void refresh(); advance(99); tell(`Paused. The weather changed, so carrying on starts again for ${DAY[scene].name.toLowerCase()}.`); return;
+      rerun = true; front = unbeaten(cands); for (const c of charts) c.clear(); void refresh(); advance(99); tell(`Paused. The weather changed, so carrying on starts again for ${DAY[scene].name.toLowerCase()}.`); return;
     }
     if (state === 'done') sorting = true; // the finding on the page belongs to the old weather until this is through
     if (!looking()) { rerun = true; return; }
     if (state !== 'done') { void run(LONG); return; }
     rerun = false; const t = ++token, was = said.replace(/^Sorting .*?\. /, ''); tell(`Sorting the same paints for ${DAY[scene].name.toLowerCase()}. ${was}`); const f = unbeaten([...cands]); await Promise.all(f.map(async c => { c.p = await power(c.r, 1); })); if (t !== token) return;
-    front = unbeaten(f); fronts = []; for (const c of charts) c.clear(); match = await findMatch(t); if (t !== token) return; if (shown && !cands.includes(shown)) shown = null; tell(was); await finish(); live.textContent = title.textContent;
+    front = unbeaten(f); for (const c of charts) c.clear(); match = await findMatch(t); if (t !== token) return; if (shown && !cands.includes(shown)) shown = null; tell(was); await finish(); live.textContent = title.textContent;
   }
 
   // ---- spec sheet ----------------------------------------------------------------------------------------------
@@ -298,7 +291,7 @@ export function mount(el: HTMLElement, st: Store) {
   async function mineNow() {
     if (!white) return; const r = st.recipe, c = await solved(r); if (r !== st.recipe) return; mine = c;
     const set = r.substrate !== like.substrate || r.impurityK !== like.impurityK || r.order !== like.order;
-    if (state === 'done' && set) tell('The roof or shell setting in the lab has changed. Search again to use it.');
+    if (state === 'done' && set) tell('The roof or shell setting in your recipe has changed. Search again to use it.');
     void refresh();
   }
   st.on('recipe', () => {

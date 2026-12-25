@@ -28,21 +28,21 @@ export function mount(el: HTMLElement, st: Store) {
   });
   const whiteness = h('div', { class: 'part real' }, h('h3', {}, 'Is real shell white enough?'), realIntro, h('ul', { class: 'cases' }, ...real.map(r => r.el)));
   const coats = h('div', { class: 'part coats' }, chart.title, chart.read, chart.svg, tail);
-  const more = closer('Can waste shell make good paint?', [whiteness, coats,
-    h('div', { class: 'part' }, h('h3', {}, 'Why shell, if limestone would do?'),
+  const more = closer('Can waste eggshell make a good paint?', [whiteness, coats,
+    h('div', { class: 'part' }, h('h3', {}, 'Why use shell when limestone works too?'),
       h('p', {}, 'Both are mostly calcium carbonate, so mined limestone would work about as well. Shell uses up a waste, and grinding it makes about as much carbon. The big saving is leaving out titanium dioxide, the white pigment in ordinary paint.'),
       h('table', {}, h('caption', {}, 'White powder for one 100 m² roof'), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Powder'), h('th', { scope: 'col' }, 'Cost'), h('th', { scope: 'col' }, 'Carbon (CO₂e)'))), rows), carbon,
       h('p', { class: 'note' }, 'Rough guides only. ', a('Limestone prices', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/'), ' are from 2005. The ', a('titanium dioxide price', 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium-minerals.pdf'), ' is a 2025 US import estimate, and that and the ', a('limestone carbon figure', 'https://calcium-carbonate.org.uk/media/v2ppjdv5/epd-ultra-fine-gcc-dry.pdf'), ' were seen second-hand. Carbon for shell counts grinding, but no washing, drying or extra-fine milling.')),
-    h('div', { class: 'part' }, h('h3', {}, 'How we counted the eggs'), sums)], 'Whiteness, coats and cost');
+    h('div', { class: 'part' }, h('h3', {}, 'How we counted the eggs'), sums)], 'See whiteness, coats and cost');
   slot('shell', 'acts').append(more.button); el.append(more.sheet);
 
   /** Everything that is plain arithmetic, so it follows a drag without waiting for the solver. */
   const count = () => {
     const r = st.recipe, n = eggs(r), b = bill(r, WHITE), shell = shellKg(r);
-    title.textContent = n ? `One roof. ${about(n)} ${n === 1 ? 'egg' : 'eggs'}.` : 'This recipe has no eggshell in it.';
-    sum.textContent = n ? `The paint would use the shells, which are waste. Egg\u2011processing plants threw out about 2.3 million tonnes in 2018. All of it could cover about ${million(roofsPerYear(r))} roofs of 100\u00a0m².` : 'Add some in the recipe and the trays fill up again. One egg gives about 6\u00a0g of shell.';
-    risk.hidden = !n; risk.textContent = `The biggest risk is dull shell. Egg and oyster shell coatings reflected ${Math.round(LOW * 100)} to ${pct(HIGH)} of sunlight. At ${pct(LOW)}, the model’s roof is hotter than noon air.`;
-    sums.replaceChildren(n ? `A 100 m² roof would take about ${about(shell, 3)}\u00a0kg of ground shell. ` : '', 'An egg weighs about 60 g and a tenth of that is shell, so each one gives 6\u00a0g. The picture shows every egg, 30 to a tray, at the same scale as the person. Egg-processing plants threw out about ', a('2.3 million tonnes of shell', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/'), ' in 2018.', n ? ` Collected and cleaned, all of it would cover about ${million(roofsPerYear(r))} roofs like this one.` : '');
+    title.textContent = n ? `Painting one roof would use the ${n === 1 ? 'shell of 1 egg' : `shells of ${about(n)} eggs`}.` : 'This recipe has no eggshell in it.';
+    sum.textContent = n ? `Eggshells are waste. Egg\u2011processing plants threw out about 2.3 million tonnes of them in 2018. This count is for a roof of 100\u00a0m².` : 'Add some in the recipe and the eggs come back. One egg gives about 6\u00a0g of shell.';
+    risk.hidden = !n; risk.textContent = `The biggest risk is dull shell. Egg and oyster shell coatings that others made sent back ${Math.round(LOW * 100)} to ${pct(HIGH)} of sunlight. At ${pct(LOW)}, the roof in our model gets hotter than the noon air.`;
+    sums.replaceChildren(n ? `A 100 m² roof would take about ${about(shell, 3)}\u00a0kg of ground shell. ` : '', 'An egg weighs about 60 g and a tenth of that is shell, so each one gives 6\u00a0g. The picture shows them all, 30 to a tray, at the same scale as the person. Egg-processing plants threw out about ', a('2.3 million tonnes of shell', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/'), ' in 2018.', n ? ` Collected and cleaned, all of it would cover about ${million(roofsPerYear(r))} roofs like this one.` : '');
     const known = Number.isFinite(b.coat.ours);
     carbon.textContent = known ? `With the acrylic binder counted too, this whole dry coat comes to about ${kg(b.coat.ours)} of CO₂e, against ${kg(b.coat.white)} for ordinary white paint 200\u00a0µm thick.` : 'We found no trustworthy carbon figure for one of the powders in this recipe, so we give no total for the coat.';
     const row = (name: string, cost: string, co2: number) => h('tr', {}, h('th', { scope: 'row' }, name), h('td', {}, cost), h('td', { class: 'num' }, kg(co2), h('i', { style: `width:${(100 * co2 / Math.max(b.tio2.co2, b.lime.co2, b.shell.co2)).toFixed(1)}%` })));

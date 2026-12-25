@@ -22,12 +22,12 @@ const SUN_UP = 20;
 
 /** The page holds one answer and one picture, a year above the same year on a dark roof. Everything else is in the sheet. */
 export function mount(el: HTMLElement, st: Store) {
-  const at = (n: string) => slot('city', n), title = at('title'), lede = at('lede'); title.id = 'city-title'; title.setAttribute('aria-live', 'polite'); title.textContent = 'A full year in Phoenix.'; lede.textContent = 'Working through all 8,760 hours of 2025.'; at('other').textContent = 'Not every city gains.'; at('other-text').textContent = 'Where days are often cool, losing the sun’s warmth can cost energy.';
-  const tip = h('p', { class: 'tip', 'aria-live': 'polite' }), maps = new YearMaps(c => hover(c), true), where = at('acts'), fine = at('fine');
-  const show = h('div', { class: 'show figure' }, maps.el, tip, h('div', { class: 'blend', 'aria-hidden': 'true' }, 'Colder than the air', h('i', { style: `background:linear-gradient(90deg,${[-10, -5, 0, 5, 10, 30].map(css).join(',')})` }), 'Hotter'));
+  const at = (n: string) => slot('city', n), title = at('title'), lede = at('lede'); title.id = 'city-title'; title.setAttribute('aria-live', 'polite'); title.textContent = 'How much energy could the paint save in Phoenix?'; lede.textContent = 'The model is working through all 8,760 hours of 2025.'; at('other').textContent = 'In some cities, the paint could cost energy.'; at('other-text').textContent = 'A dark roof soaks up free warmth from the sun, and that helps on cool days.';
+  const tip = h('p', { class: 'tip', 'aria-live': 'polite' }), maps = new YearMaps(c => hover(c), true), where = at('acts'), fine = h('p');
+  const blend = () => h('div', { class: 'blend', 'aria-hidden': 'true' }, 'Colder than the air', h('i', { style: `background:linear-gradient(90deg,${[-10, -5, 0, 5, 10, 30].map(css).join(',')})` }), 'Hotter'), show = h('div', { class: 'show figure' }, maps.el, tip); at('base').append(blend());
   let hover: (cell: number) => void = () => {}, near = false, wake = () => {};
   const page: Page = { title, lede, where, show, maps, tip, fine, onHover: f => { hover = f; } };
-  el.setAttribute('aria-labelledby', 'city-title'); if (!feeds.live) el.append(show);
+  el.setAttribute('aria-labelledby', 'city-title'); if (feeds.live) at('other-base').append(blend()); else at('base').before(show);
   whenVisible(el, () => { void setup(el, st, page, () => near).then(f => { wake = f; f(); }).catch(e => { console.error('city', e); where.remove(); show.remove(); title.textContent = 'The city data could not load.'; lede.textContent = 'Check your connection and reload the page.'; }); }, on => { near = on; if (on) wake(); }, '1800px', 'coldshell-next');
 }
 interface Page { title: HTMLElement; lede: HTMLElement; where: HTMLElement; show: HTMLElement; maps: YearMaps; tip: HTMLElement; fine: HTMLElement; onHover: (f: (cell: number) => void) => void }
@@ -61,7 +61,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
   const refName = () => S.ref === 'dark' ? 'Dark roof' : 'Ordinary white paint', refThe = () => S.ref === 'dark' ? 'a dark roof' : 'ordinary white paint';
 
   /* controls */
-  const go = (id: string) => { S.city = id; leave(); page.title.textContent = `Working out a year in ${cities.find(c => c.id === id)!.name}.`; page.lede.textContent = 'Working through all 8,760 hours of 2025.'; feeds.cityBusy = true; feeds.city.touch(); pick.set(id); markRank(); void refresh(); };
+  const go = (id: string) => { S.city = id; leave(); page.title.textContent = `How much energy could the paint save in ${cities.find(c => c.id === id)!.name}?`; page.lede.textContent = 'The model is working through all 8,760 hours of 2025.'; feeds.cityBusy = true; feeds.city.touch(); pick.set(id); markRank(); void refresh(); };
   /** The city the second half turns to: one that loses where the first gains, and the other way round. */
   const across = () => last && last.q.c.id === S.city && last.paint[0] < 5 ? 'phoenix' : S.city === 'london' ? 'phoenix' : 'london';
   const pick = picker(cities, c => grid.cities[c.id].country, S.city, go);
@@ -119,20 +119,20 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
   const careTable = h('table', { class: 'care' }, h('caption', {}, 'After ten years, per 100 m² of roof. Minus means it uses or emits more.'), h('thead', {}, h('tr', {}, h('td'), h('th', { scope: 'col', class: 'n' }, 'Against a dark roof'), h('th', { scope: 'col', class: 'n' }, 'Against white paint'))), careT);
 
   /* all cities */
-  const rankH = h('p', { class: 'say', role: 'status' }), rankL = h('ol', { class: 'rank' }), markRank = () => rankL.querySelectorAll<HTMLElement>('button').forEach(b => { if (b.dataset.id === S.city) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }), rankN = h('p', { class: 'note' }, 'Cool, sunny, high cities such as Bogotá and Mexico City lose most against a dark roof, because there the sun on the roof is free heating. This assumes that every home is heated on cold days. Without heating, the loss is a cooler room.');
+  const rankH = h('p', { class: 'say', role: 'status', tabindex: -1 }), rankL = h('ol', { class: 'rank' }), markRank = () => rankL.querySelectorAll<HTMLElement>('button').forEach(b => { if (b.dataset.id === S.city) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }), rankN = h('p', { class: 'note' }, 'Cool, sunny, high cities such as Bogotá and Mexico City lose most against a dark roof, because there the sun on the roof is free heating. This assumes that every home is heated on cold days. Without heating, the loss is a cooler room.');
   let ranked = false, tally: { key: string; win: number; loss: number } | null = null;
-  const rankGo = h('button', { type: 'button', class: 'btn', onclick: () => { ranked = true; rankGo.hidden = true; rankBox.hidden = false; void rank(); } }, 'Rank all 45 cities'), rankBox = h('div', { hidden: true }, rankH, rankL, rankN);
+  const rankGo = h('button', { type: 'button', class: 'btn', onclick: () => { ranked = true; rankGo.hidden = true; rankBox.hidden = false; rankH.focus({ preventScroll: true }); void rank(); } }, 'Rank all 45 cities'), rankBox = h('div', { hidden: true }, rankH, rankL, rankN);
 
   let how = notes(st);
-  const { button, sheet } = closer('The year in detail', [about, choose('city-ac', 'Roof build', S.ac, b => { S.ac = b; if (ranked) void rank(); }),
-    h('h3', {}, 'Fresh, and a few years later'), facts, lowNote,
-    h('h3', {}, 'Every hour'), h('p', {}, 'These two switches also change the air conditioning, the carbon and the city list below.'), h('div', { class: 'controls' }, lab('Compare with', ref.el), lab('This paint', age.el)), h('div', { class: 'year' }, readout, maps.el, legend), mapP,
-    h('h3', {}, 'With air conditioning'), acH, key, acChart.el, acP,
-    h('h3', {}, 'Without air conditioning'), opH, choose('city-open', 'Roof with no air conditioning', S.open, b => { S.open = b; }), opChart.el, opFig, opP, opN,
-    h('h3', {}, 'The carbon'), start, ledger, gas,
-    h('h3', {}, 'Ten years of upkeep'), careH, h('div', { class: 'controls' }, lab('Looking after the roof', mode.el), every.el), careKey, careChart.el, careTable, careP, careN,
-    h('h3', {}, 'All 45 cities'), rankGo, rankBox,
-    h('h3', {}, 'How this is worked out'), how], 'See the year in detail');
+  const { button, sheet } = closer('What the paint does over a whole year', [about, choose('city-ac', 'Roof build', S.ac, b => { S.ac = b; if (ranked) void rank(); }),
+    h('h3', {}, 'What the paint saves when fresh and when dirty'), facts, lowNote,
+    h('h3', {}, 'How warm the roof is in every hour'), h('p', {}, 'These two switches also change the air conditioning, the carbon and the city list below.'), h('div', { class: 'controls' }, lab('Compare with', ref.el), lab('This paint', age.el)), h('div', { class: 'year' }, readout, maps.el, legend), mapP,
+    h('h3', {}, 'Homes with air conditioning'), acH, key, acChart.el, acP,
+    h('h3', {}, 'Homes without air conditioning'), opH, choose('city-open', 'Roof with no air conditioning', S.open, b => { S.open = b; }), opChart.el, opFig, opP, opN,
+    h('details', {}, h('summary', {}, 'The carbon it saves and costs'), start, ledger, gas),
+    h('details', { ontoggle: () => drawCare() }, h('summary', {}, 'Ten years of looking after the roof'), careH, h('div', { class: 'controls' }, lab('Looking after the roof', mode.el), every.el), careKey, careChart.el, careTable, careP, careN),
+    h('h3', {}, 'All 45 cities compared'), page.fine, rankGo, rankBox,
+    h('h3', {}, 'How we worked this out'), how], 'See the year in detail');
   const again_ = h('button', { type: 'button', class: 'more' }, ...Array.from(button.childNodes, n => n.cloneNode(true)) as Node[]); again_.addEventListener('click', () => button.click()); again_.setAttribute('aria-haspopup', 'dialog');
   page.where.append(pick.el, button); page.lede.before(warn); slot('city', 'other-acts').append(again_); el.append(sheet);
   button.addEventListener('click', () => { if (stale) void refresh(); rankAgain(); });
@@ -192,16 +192,17 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
   function phrase(q: Place, dk: Float64Array, dq: Float64Array[]) {
     const net = (x: Float64Array, y: Float64Array) => season(q.p, x, y).net, [p0, p1, w0, w1] = dq, D = [net(p0, dk), net(p1, dk)], W = [net(p0, w0), net(p1, w1)], low = net(lowDays(p0, q.s, q.p, S.ac, q.offset, NOON_GAP), w0);
     const kwh = (v: number) => `${n0(v)}\u00a0kWh`, less = (v: number[]) => near0(v[0]) || Math.abs(v[1]) < Math.abs(v[0]);
-    const title = near0(D[0]) ? `In ${q.c.name}, almost no change over a year.` : D[0] > 0 ? `In ${q.c.name}, up\u00a0to ${kwh(D[0])} saved a year.` : `In ${q.c.name}, the paint could cost ${kwh(-D[0])} a year.`;
-    const w = W[0], cut = !near0(D[0]) && less(D) && less(W);
-    const lede = D[0] < -5
-      ? `That is against a 100\u00a0m² dark roof, which soaks up sun on cool days. White paint would cost ${near0(w) ? 'about the same' : `${kwh(Math.abs(w))} ${w < 0 ? 'less' : 'more'}`}.${cut ? ' Dirt shrinks the loss.' : ''}`
-      : `That is fresh paint against a dark roof of 100\u00a0m², in the model. Against white paint, it ${near0(w) ? 'changes almost nothing' : w < 0 ? `could use ${kwh(-w)} more` : low < .5 ? `could save ${kwh(w)} at best` : n0(low) === n0(w) ? `is ${kwh(w)}` : `is ${n0(low)} to ${kwh(w)}`}.${cut ? D[1] < 0 ? ` A few years of dirt could turn that into a cost of ${kwh(-D[1])}.` : ` Dirt could cut the ${n0(D[0])} to ${n0(D[1])} in a few years.` : ''}`;
+    const roof = S.ac === 'thin' ? '' : `, ${build(S.ac).name.toLowerCase()}`, w = W[0], cut = !near0(D[0]) && less(D) && less(W);
+    const title = near0(D[0]) ? `In ${q.c.name}, the paint would change almost nothing.` : D[0] > 0 ? `In ${q.c.name}, the paint could save up\u00a0to ${kwh(D[0])} a year.` : `In ${q.c.name}, the paint could cost ${kwh(-D[0])} a year.`;
+    const white = near0(w) ? 'about the same' : w < 0 ? `${kwh(-w)} less` : low < .5 ? `${kwh(w)} more at best` : n0(low) === n0(w) ? `${kwh(w)} more` : `${n0(low)} to ${kwh(w)} more`;
+    const lede = D[0] < -5 ? `A dark roof${roof ? ` of 100\u00a0m²${roof},` : ' of 100\u00a0m²'} soaks up free warmth from the sun on cool days. This paint sends that warmth away.`
+      : near0(D[0]) ? `That is over a year, against a dark roof of 100\u00a0m²${roof}. What it saves on hot days it loses on cool ones.`
+      : `That is against a dark roof of 100\u00a0m²${roof}.${cut ? D[1] < 0 ? ` After a few years of dirt, it could cost ${kwh(-D[1])} instead.` : ` A few years of dirt could cut it to ${kwh(D[1])}.` : ''} Compared with ordinary white paint, it saves ${white}.`;
     return { title, lede, paint: [D[0], D[1]] as [number, number], white: [net(w0, dk), net(w1, dk)] as [number, number] };
   }
   function caution(loses = !!last && last.paint[0] < 5) {
     const t = tally?.key === [paint(false).key, S.ac].join() ? tally : null;
-    page.fine.replaceChildren(S.ac === 'thin' ? '' : `Roof: ${build(S.ac).name.toLowerCase()}. `, loses ? 'Hot, sunny cities gain more. ' : t ? `Not every city gains. In the model, ${t.win} of ${cities.length} save energy and ${t.loss} use more. ` : 'Not every city gains. Where days are often cool, losing the sun’s warmth can cost energy. ', 'All 45 cities are in the sheet.');
+    page.fine.replaceChildren(S.ac === 'thin' ? '' : `Roof: ${build(S.ac).name.toLowerCase()}. `, t ? `In the model, ${t.win} of ${cities.length} cities save energy and ${t.loss} use more.` : loses ? 'Hot, sunny cities gain more.' : 'Some cities lose. Where days are often cool, losing the sun’s warmth can cost energy.');
   }
   /** Fresh and aged, against both roofs, each with its low case. */
   function table(q: Place, ys: Float32Array[], dk: Float64Array, dq: Float64Array[], count: (v: Float32Array) => { n: number; sunny: number }, up: number) {
@@ -304,7 +305,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
       const lo = Math.min(0, ...done.map(d => d.z.net)), hi = Math.max(0, ...done.map(d => d.z.net)), span = hi - lo || 1, zero = -100 * lo / span;
       rankL.replaceChildren(...done.map(d => {
         const v = d.z.net, w = 100 * Math.abs(v) / span;
-        return h('li', {}, h('button', { type: 'button', 'aria-current': d.c.id === S.city ? 'true' : undefined, 'data-id': d.c.id, onclick: () => { sheet.close(); go(d.c.id); el.scrollIntoView(); } },
+        return h('li', {}, h('button', { type: 'button', 'aria-current': d.c.id === S.city ? 'true' : undefined, 'data-id': d.c.id, onclick: () => { sheet.close(); go(d.c.id); document.querySelector<HTMLElement>('.top nav a[href="#city"]')?.click(); } },
           h('span', { class: 'who' }, d.c.name), h('span', { class: 'track' }, h('i', { class: v >= 0 ? 'save' : 'cost', style: `left:${v >= 0 ? zero : zero - w}%;width:${w}%` }), h('i', { class: 'nil', style: `left:${zero}%` })), h('span', { class: 'val' }, `${v > 0 ? '+' : ''}${n0(v)}`)));
       }));
       const win = done.filter(d => d.z.net > 5).length, loss = done.filter(d => d.z.net < -5).length;
