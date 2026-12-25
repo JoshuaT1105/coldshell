@@ -24,6 +24,9 @@
 #city .calm:not(.ready) { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) { #city .calm.ready canvas { animation: city-year 1.5s cubic-bezier(.4, 0, .2, 1) both; } @keyframes city-year { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } } #city .calm.tall.ready canvas { animation-name: city-year-tall; } @keyframes city-year-tall { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } } }
 #city .blend { display: flex; align-items: center; justify-content: center; white-space: nowrap; gap: 14px; margin: 0; font-size: 15px; color: var(--ink-2); } #city .blend i { flex: none; width: clamp(56px, 15vw, 220px); height: 10px; border-radius: 9px; }
+#city .read-it { display: grid; justify-items: center; gap: 8px; } #city .how-to { font-size: 16px; line-height: 1.35; color: var(--ink); max-width: none; text-align: center; text-wrap: balance; } #city[data-sun] [data-slot=base] .blend { visibility: hidden; }
+body[data-at=city] #backdrop { background: var(--paint); } #city .panel .lede { text-wrap: balance; }
+@media (max-width: 620px) { #city .tag.count { font-size: 15px; } #city .panel > .base { left: 16px; right: 16px; } #city .blend .wide { display: none; } #city .how-to { font-size: 15px; } }
 #city .tip { max-width: none; text-align: left; white-space: nowrap; margin: 0; font-variant-numeric: tabular-nums; } #city .tip b { display: block; font-weight: 600; }
 
 /* the sheet */

@@ -44,9 +44,9 @@ function layout(el: HTMLElement, st: Store) {
   // ---------- page ----------
   const live = feeds.live, title = slot('world', 'title'), lede = slot('world', 'lede'); title.textContent = 'Where in the world would the paint work?'; lede.textContent = 'With NASA weather, the model is trying this roof everywhere on land.';
   // one switch, and pressing a side puts that case on the globe
-  const answer = (id: boolean, name: string) => h('button', { type: 'button', 'aria-pressed': String(id === low), onclick: () => setLow(id) }, name);
+  const answer = (id: boolean, name: string) => { const n = h('strong', {}, '\u2013'), say = h('span'), b = h('button', { type: 'button', 'aria-pressed': String(id === low), onclick: () => setLow(id) }, h('b', {}, name), n, say); return Object.assign(b, { n, say }); };
   const aModel = answer(false, 'As modelled'), aLow = answer(true, 'Cautious');
-  const cases = h('div', { class: 'seg', role: 'group', 'aria-label': 'Case shown on the globe' }, aModel, aLow), busyText = h('p', { class: 'vh', role: 'status' }), what = { set textContent(t: string) { busyText.textContent = t; if (t) lede.textContent = t; } };
+  const cases = h('div', { class: 'cases', role: 'group', 'aria-label': 'Which case the globe shows' }, aModel, aLow), means = h('p', { class: 'means' }), busyText = h('p', { class: 'vh', role: 'status' }), what = { set textContent(t: string) { busyText.textContent = t; if (t) lede.textContent = t; } };
   const keyCold = h('span'), keyHot = h('span');
   const key = h('p', { class: 'scale' }, keyCold, h('i', { 'aria-hidden': 'true', style: `background:linear-gradient(90deg,${[...COLD].reverse().join(',')},${HOT.slice(1).join(',')})` }), keyHot);
   const spinIcon = s('path', { fill: 'currentColor' }), spinBtn = h('button', { type: 'button', class: 'turn', onclick: () => { spinning = !spinning; lastTouch = 0; spinText(); wake(); } }, s('svg', { viewBox: '0 0 20 20', width: 20, height: 20, 'aria-hidden': 'true' }, spinIcon));
@@ -87,7 +87,7 @@ function layout(el: HTMLElement, st: Store) {
   };
   button.addEventListener('click', () => { opened = used = true; host.append(box); void swap(true).then(() => { refresh(); size(); }); refresh(); size(); resume(); });
   sheet.addEventListener('close', () => { opened = false; home.prepend(box); void swap(false); play(false); view = 'hottest'; viewSeg.set(view); which = 'mine'; paintSeg.set(which); refresh(); size(); });
-  slot('world', 'case').append(cases, busyText); slot('world', 'base').append(key, button); home.append(box); if (!live) slot('world', 'base').before(home); else spinBtn.hidden = true; el.append(sheet, say);
+  slot('world', 'case').append(cases, means, busyText); slot('world', 'base').append(h('p', { class: 'hint' }, 'Turn the globe, or press a place to see its number.'), h('div', { class: 'row' }, key, button)); home.append(box); if (!live) slot('world', 'base').before(home); else spinBtn.hidden = true; el.append(sheet, say);
 
   // ---------- map ----------
   /** the globe in the page's own scene, once that scene is there */
@@ -145,15 +145,16 @@ function layout(el: HTMLElement, st: Store) {
   function overlay() {
     if (!map) return;
     const put = (e: HTMLElement, p: { x: number; y: number; front: boolean }, wide: number, below: boolean) => {
-      e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; e.classList.toggle('on', p.front); e.classList.toggle('below', below);
+      e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; e.classList.toggle('on', p.front); e.classList.toggle('below', below || live && !opened && p.y - 60 < roof);
       (e.lastElementChild as HTMLElement).style.left = `${(Math.max(wide / 2 + 6, Math.min(boxW - wide / 2 - 6, p.x)) - p.x).toFixed(1)}px`; // labels stay inside the picture
     };
     const a = place && map.project(place.lat, place.lon, frame), b = map.project(frame.sun.lat, frame.sun.lon, frame);
     const sun = frame.night > .5, over = sun && !!a && b.y < a.y; // of the two marks, the higher one has its label on top
     if (a && pinText.textContent) put(pin, a, pinW, over); put(sunMark, b, sunW, !over); sunMark.style.opacity = sun ? '' : '0';
   }
+  /** where the words above the globe end */ let roof = 0;
   let boxW = 1, pinW = 0, sunW = 0;
-  function size() { const w = box.clientWidth, hh = box.clientHeight; boxW = w; pinW = pinText.offsetWidth; sunW = sunText.offsetWidth; if (map && w && hh) { map.resize(w, hh, scale); moving = Math.max(moving, 1); wake(); } }
+  function size() { if (live && !opened) roof = parseFloat(slot('world', 'title').parentElement!.style.getPropertyValue('--foot')) || 0; const w = box.clientWidth, hh = box.clientHeight; boxW = w; pinW = pinText.offsetWidth; sunW = sunText.offsetWidth; if (map && w && hh) { map.resize(w, hh, scale); moving = Math.max(moving, 1); wake(); } }
 
   // ---------- solving ----------
   let seq = 0, busy = false, again = false, stale = false;
@@ -169,7 +170,7 @@ function layout(el: HTMLElement, st: Store) {
   }
   /** Solves what is on screen now. Once the sheet has been opened the other months follow in the background, two jobs at a time, and stops if the recipe changes or the reader leaves. */
   async function solve() {
-    if (!near || document.hidden) { stale = true; return; }
+    if (!near && ready || document.hidden) { stale = true; return; }
     if (busy) { again = true; return; } busy = true; stale = false;
     const wait = setTimeout(() => { if (ready) what.textContent = 'Working out the new recipe for all land.'; }, 700);
     do {
@@ -213,10 +214,12 @@ function layout(el: HTMLElement, st: Store) {
     show.inert = false; show.removeAttribute('aria-busy');
     const [sa, la] = hotShares(run.mine), gap = st.delta(NOON_GAP);
     title.textContent = sa < .01 ? 'This roof would run hotter than the air almost everywhere.' : 'Where in the world would the paint work?'; aModel.setAttribute('aria-pressed', String(!low)); aLow.setAttribute('aria-pressed', String(low));
-    lede.textContent = nb(`The model puts the roof below air temperature on ${pct(sa)} of land, on an average afternoon in each place\u2019s hottest month. ${pct(la) === pct(sa) ? `It stays at ${pct(la)}` : `That falls to ${pct(la)}`} if real paint runs ${gap} warmer than the model, as a real cooling film did.`); busyText.textContent = '';
+    lede.textContent = nb(`In the model, the roof is colder than the air on ${pct(sa)} of land. That is on an average afternoon in each place\u2019s hottest month.`);
+    aModel.n.textContent = pct(sa); aLow.n.textContent = pct(la); aModel.say.textContent = 'of land, if real paint works as well as the model says.'; aLow.say.textContent = nb(`of land, if real paint runs ${gap} warmer than the model says. A real cooling film did.`);
+    means.textContent = low ? nb(`This is if real paint runs ${gap} warmer than the model says. A real cooling film did.`) : 'This is if real paint works as well as the model says.'; busyText.textContent = '';
     ticks(); showPlace(); if (opened) { showTable(); showWet(); showTime(); }
   }
-  function ticks() { keyCold.textContent = `${st.delta(RANGE, 0)} colder`; keyHot.textContent = `${st.delta(RANGE, 0)} hotter${low ? ', striped' : ''}`; }
+  function ticks() { keyCold.textContent = `${st.delta(RANGE, 0)} colder than the air`; keyHot.textContent = `${st.delta(RANGE, 0)} hotter${low ? ', striped' : ''}`; }
   function showTable() {
     rows.replaceChildren(...([[run.mine, 'This recipe'], [run.other, cap(otherName)]] as const).filter(([r]) => r.hot).map(([r, name]) => {
       const n = coats(r.recipe.thickness), [a, b] = hotShares(r), m = mean(clim, c => r.hot![c]);

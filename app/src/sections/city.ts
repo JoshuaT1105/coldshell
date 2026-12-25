@@ -18,17 +18,25 @@ const n0 = (v: number) => (Math.round(v) || 0).toLocaleString('en-US').replace('
 const data = async (u: string) => { const r = await fetch(new URL(`data/${u}`, document.baseURI)); if (!r.ok) throw new Error(`Could not load ${u}`); return r; };
 const link = (t: string, u: string) => h('a', { href: u, target: '_blank', rel: 'noopener' }, t);
 const DARK = { absorptance: .9, emissivity: .9 }, WHITE = fromPreset(PRESETS.find(p => p.id === 'white')!.r);
-const SUN_UP = 20;
+const SUN_UP = 20, WORKING = 'The model is working through all 8,760 hours of 2025.';
+/** One line on how to read the picture, for each thing it can show. */
+const HOW = { sun: 'This is the year\u2019s sunshine. Yellow is strong sun. Next, the model works out how warm each roof gets.', flat: 'Each column is one day, from midnight at the top to midnight at the bottom.', high: 'Height shows the same as colour. Peaks are hotter than the air, and dips are colder.' };
 
 /** The page holds one answer and one picture, a year above the same year on a dark roof. Everything else is in the sheet. */
 export function mount(el: HTMLElement, st: Store) {
-  const at = (n: string) => slot('city', n), title = at('title'), lede = at('lede'); title.id = 'city-title'; title.setAttribute('aria-live', 'polite'); title.textContent = 'How much energy could the paint save in Phoenix?'; lede.textContent = 'The model is working through all 8,760 hours of 2025.'; at('other').textContent = 'In some cities, the paint could cost energy.'; at('other-text').textContent = 'A dark roof soaks up free warmth from the sun, and that helps on cool days.';
+  const at = (n: string) => slot('city', n), title = at('title'), lede = at('lede'); title.id = 'city-title'; title.setAttribute('aria-live', 'polite'); title.textContent = 'How much energy could the paint save in Phoenix?'; lede.textContent = WORKING; at('other').textContent = 'In some cities, the paint could cost energy.'; at('other-text').textContent = 'A dark roof soaks up free warmth from the sun, and that helps on cool days.';
   const tip = h('p', { class: 'tip', 'aria-live': 'polite' }), maps = new YearMaps(c => hover(c), true), where = at('acts'), fine = h('p');
-  const blend = () => h('div', { class: 'blend', 'aria-hidden': 'true' }, 'Colder than the air', h('i', { style: `background:linear-gradient(90deg,${[-10, -5, 0, 5, 10, 30].map(css).join(',')})` }), 'Hotter'), show = h('div', { class: 'show figure' }, maps.el, tip); at('base').append(blend());
+  const how = h('p', { class: 'how-to' }, HOW.flat), high = h('p', { class: 'how-to' }, HOW.high); feeds.yearView.on(v => { how.textContent = HOW[v]; el.toggleAttribute('data-sun', v === 'sun'); });
+  const blend = (line: HTMLElement) => h('div', { class: 'read-it' }, line, h('div', { class: 'blend', 'aria-hidden': 'true' }, 'Colder than the air', h('i', { style: `background:linear-gradient(90deg,${[-10, -5, 0, 5, 10, 30].map(css).join(',')})` }), h('span', {}, 'Hotter', h('span', { class: 'wide' }, ' than the air')))), show = h('div', { class: 'show figure' }, maps.el, tip); at('base').append(blend(how));
   let hover: (cell: number) => void = () => {}, near = false, wake = () => {};
   const page: Page = { title, lede, where, show, maps, tip, fine, onHover: f => { hover = f; } };
-  el.setAttribute('aria-labelledby', 'city-title'); if (feeds.live) at('other-base').append(blend()); else at('base').before(show);
-  whenVisible(el, () => { void setup(el, st, page, () => near).then(f => { wake = f; f(); }).catch(e => { console.error('city', e); where.remove(); show.remove(); title.textContent = 'The city data could not load.'; lede.textContent = 'Check your connection and reload the page.'; }); }, on => { near = on; if (on) wake(); }, '1800px', 'coldshell-next');
+  el.setAttribute('aria-labelledby', 'city-title'); if (feeds.live) at('other-base').append(blend(high)); else at('base').before(show);
+  startEarly(el); whenVisible(el, () => { void setup(el, st, page, () => near).then(f => { wake = f; f(); }).catch(e => { console.error('city', e); where.remove(); show.remove(); title.textContent = 'The city data could not load.'; lede.textContent = 'Check your connection and reload the page.'; }); }, on => { near = on; if (on) wake(); }, '1800px', 'coldshell-next');
+}
+/** The year is worked out while the reader is still in the first sections, before the search needs the solver, so that it is there when they arrive. */
+function startEarly(el: HTMLElement) {
+  const go = () => { if (document.body.dataset.at === 'light' && scrollY < innerHeight / 2) return; removeEventListener('coldshell-warm', go); if (!document.body.classList.contains('sheet-open')) dispatchEvent(new Event('coldshell-next')); };
+  addEventListener('coldshell-warm', go); void el;
 }
 interface Page { title: HTMLElement; lede: HTMLElement; where: HTMLElement; show: HTMLElement; maps: YearMaps; tip: HTMLElement; fine: HTMLElement; onHover: (f: (cell: number) => void) => void }
 
@@ -61,7 +69,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
   const refName = () => S.ref === 'dark' ? 'Dark roof' : 'Ordinary white paint', refThe = () => S.ref === 'dark' ? 'a dark roof' : 'ordinary white paint';
 
   /* controls */
-  const go = (id: string) => { S.city = id; leave(); page.title.textContent = `How much energy could the paint save in ${cities.find(c => c.id === id)!.name}?`; page.lede.textContent = 'The model is working through all 8,760 hours of 2025.'; feeds.cityBusy = true; feeds.city.touch(); pick.set(id); markRank(); void refresh(); };
+  const go = (id: string) => { S.city = id; leave(); page.title.textContent = `How much energy could the paint save in ${cities.find(c => c.id === id)!.name}?`; page.lede.textContent = WORKING; feeds.cityBusy = true; feeds.city.touch(); pick.set(id); markRank(); void refresh(); };
   /** The city the second half turns to: one that loses where the first gains, and the other way round. */
   const across = () => last && last.q.c.id === S.city && last.paint[0] < 5 ? 'phoenix' : S.city === 'london' ? 'phoenix' : 'london';
   const pick = picker(cities, c => grid.cities[c.id].country, S.city, go);
@@ -137,10 +145,11 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
   page.where.append(pick.el, button); page.lede.before(warn); slot('city', 'other-acts').append(again_); el.append(sheet);
   button.addEventListener('click', () => { if (stale) void refresh(); rankAgain(); });
 
-  let sunOf = '';
+  let sunOf = '', raysOf = '';
   const byCell = (v: Float32Array, q: Place) => { const o = new Float32Array(HOURS); for (let i = 0; i < HOURS; i++) o[cellOf(i, q.offset)] = v[i]; return o; };
   async function draw() {
-    const q = await place(S.city), k = paint(), r = other(), k0 = paint(false), k1 = paint(true), wish = () => [S.city, paint().key, other().key, S.ac, S.open].join(), me = wish();
+    const q = await place(S.city); if (raysOf !== q.c.id) { raysOf = q.c.id; const v = new Uint8Array(HOURS), by = byCell(Float32Array.from(q.s.sun), q); for (let c = 0; c < HOURS; c++) v[(c % 24) * 365 + Math.floor(c / 24)] = Math.min(255, by[c] * .255); feeds.rays.set(v); }
+    const k = paint(), r = other(), k0 = paint(false), k1 = paint(true), wish = () => [S.city, paint().key, other().key, S.ac, S.open].join(), me = wish();
     const count = (v: Float32Array) => { let n = 0, sunny = 0; for (let i = 0; i < HOURS; i++) if (isColder(v[i])) { n++; if (q.s.sun[i] >= SUN_UP) sunny++; } return { n, sunny }; };
 
     /* the page */
@@ -194,10 +203,11 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     const kwh = (v: number) => `${n0(v)}\u00a0kWh`, less = (v: number[]) => near0(v[0]) || Math.abs(v[1]) < Math.abs(v[0]);
     const roof = S.ac === 'thin' ? '' : `, ${build(S.ac).name.toLowerCase()}`, w = W[0], cut = !near0(D[0]) && less(D) && less(W);
     const title = near0(D[0]) ? `In ${q.c.name}, the paint would change almost nothing.` : D[0] > 0 ? `In ${q.c.name}, the paint could save up\u00a0to ${kwh(D[0])} a year.` : `In ${q.c.name}, the paint could cost ${kwh(-D[0])} a year.`;
-    const white = near0(w) ? 'about the same' : w < 0 ? `${kwh(-w)} less` : low < .5 ? `${kwh(w)} more at best` : n0(low) === n0(w) ? `${kwh(w)} more` : `${n0(low)} to ${kwh(w)} more`;
+    const less_ = near0(w) ? '' : w < 0 ? kwh(-w) : low < .5 ? `up\u00a0to ${kwh(w)}` : n0(low) === n0(w) ? kwh(w) : `${n0(low)} to ${kwh(w)}`;
+    const white = near0(w) ? 'Ordinary white paint would save about the same.' : D[0] - w < 5 ? `Compared with ordinary white paint, it saves ${less_} ${w < 0 ? 'less' : 'more'}.` : `Ordinary white paint would save ${less_} ${w < 0 ? 'more' : 'less'}.`;
     const lede = D[0] < -5 ? `A dark roof${roof ? ` of 100\u00a0m²${roof},` : ' of 100\u00a0m²'} soaks up free warmth from the sun on cool days. This paint sends that warmth away.`
       : near0(D[0]) ? `That is over a year, against a dark roof of 100\u00a0m²${roof}. What it saves on hot days it loses on cool ones.`
-      : `That is against a dark roof of 100\u00a0m²${roof}.${cut ? D[1] < 0 ? ` After a few years of dirt, it could cost ${kwh(-D[1])} instead.` : ` A few years of dirt could cut it to ${kwh(D[1])}.` : ''} Compared with ordinary white paint, it saves ${white}.`;
+      : `That is compared with a dark roof of 100\u00a0m²${roof}.${cut ? D[1] < 0 ? ` After a few years of dirt, it could cost ${kwh(-D[1])} instead.` : ` Dirt could cut it to ${kwh(D[1])} in a few years.` : ''} ${white}`;
     return { title, lede, paint: [D[0], D[1]] as [number, number], white: [net(w0, dk), net(w1, dk)] as [number, number] };
   }
   function caution(loses = !!last && last.paint[0] < 5) {
@@ -276,7 +286,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
   /* one refresh at a time; the latest wish wins */
   let busy = false, again = false, stale = true;
   async function refresh() {
-    if (!isNear() || document.hidden || !st.film) { stale = true; return; }
+    if (!isNear() && shown || document.hidden || !st.film) { stale = true; return; }
     if (busy) { again = true; return; }
     busy = true; stale = false;
     let lost = false;
@@ -284,7 +294,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
       again = false; const id = S.city;
       try { await draw(); if (!lost) say(''); lost = false; void care().catch(e => console.error('city care', e)); } catch (e) {
         console.error('city', e); const seen = shown?.q.c, name = cities.find(c => c.id === id)!.name;
-        if (!seen) { say(`${name} could not load. Check your connection and pick it again.`); }
+        if (!seen) { page.lede.textContent = ''; say(`${name} could not load. Check your connection and pick it again.`); }
         else if (seen.id === id) say('These numbers could not be updated, so they may belong to an earlier recipe. Reload the page if this message stays.');
         else { say(`${name} could not load, so this is still ${seen.name}. Check your connection and pick it again.`); if (S.city === id) { S.city = seen.id; pick.set(seen.id); markRank(); lost = true; } again = true; }
       }

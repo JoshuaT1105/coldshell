@@ -69,8 +69,9 @@ const FOV = 26; export const GLOBE_FOV = FOV;
 /** Where the globe stands: in the middle, filling the band under the words. At the very end the camera dives to the ground. Page time 6 to 7. */
 export function globeShot(stage: Stage, m: Moment, t: number): GlobeShot {
   const room = stage.room(t), tan = Math.tan(FOV * RAD / 2), size = (r: number) => 1 / Math.sin(Math.atan(tan * r)); // distance at which the ball's radius is `r` half-heights
-  const dive = glide(6.88, 7, t), r = Math.min((room[1] - room[0]) * .94, m.aspect * (1 - m.side) * .90), k = 1 - dive;
-  return { far: Math.exp(mix(Math.log(size(r)), Math.log(1.15), dive)), sx: 0, sy: (1 - room[0] - room[1]) * k };
+  const wide = m.w * (1 - m.side), beside = wide - 2 * Math.min(72, Math.max(20, .05 * m.w)) >= 960 ? wide - 580 : wide * .90; // beside the globe stand the two answers, where there is room (see world.css)
+  const dive = glide(6.88, 7, t), r = Math.min((room[1] - room[0]) * .90, beside / m.h), k = 1 - dive;
+  return { far: Math.exp(mix(Math.log(size(r)), Math.log(1.15), dive)), sx: 0, sy: (.985 - room[0] - room[1]) * k };
 }
 const E = new Euler(), M = new Matrix4(), V = new Vector3(), W = new Vector3();
 /** Lets the page's own controls press and turn a globe drawn by the stage. */
@@ -80,6 +81,6 @@ export function handle(stage: Stage, g: Globe, camera: PerspectiveCamera): MapVi
     get turn() { V.set(1, 0, 0).project(camera); const a = V.x; V.set(-1, 0, 0).project(camera); return 1 / Math.max(40, Math.abs(a - V.x) * stage.moment.w / 4) / RAD; },
     resize() {}, draw(f) { put(f); stage.wake(); },
     pick(x, y) { V.set(x / stage.moment.w * 2 - 1, 1 - y / stage.moment.h * 2, .5).unproject(camera).sub(camera.position).normalize(); const o = camera.position, b = o.dot(V), d = b * b - o.lengthSq() + 1; if (d < 0) return null; W.copy(o).addScaledVector(V, -b - Math.sqrt(d)).applyMatrix4(back()); return { lat: Math.asin(clamp(W.y, -1, 1)) / RAD, lon: Math.atan2(W.x, W.z) / RAD }; },
-    project(lat, lon) { const e = vec(lat, lon); W.set(e[0], e[1], e[2]).applyEuler(E.set(g.lat * RAD, -g.lon * RAD, 0, 'XYZ')); const t = stage.moment.T, front = W.dot(camera.position) > 1 && t > 6.30 && t < 6.90; W.project(camera); return { x: (W.x * .5 + .5) * stage.moment.w, y: (.5 - W.y * .5) * stage.moment.h, front }; },
+    project(lat, lon) { const e = vec(lat, lon); W.set(e[0], e[1], e[2]).applyEuler(E.set(g.lat * RAD, -g.lon * RAD, 0, 'XYZ')); const t = stage.moment.T, front = W.dot(camera.position) > 1 && t > 6.46 && t < 6.88; W.project(camera); return { x: (W.x * .5 + .5) * stage.moment.w, y: (.5 - W.y * .5) * stage.moment.h, front }; },
   };
 }

@@ -1,14 +1,15 @@
 /** The Earth. The eggs of the roof gather into a ball, the ball becomes the globe, coloured by the solver, and at the end the camera
  *  dives to one city. Page time 6 to 7. Units: globe radii. */
-import { Matrix4, PerspectiveCamera, Quaternion, Scene, Vector3 } from 'three';
+import { Color, Matrix4, PerspectiveCamera, Quaternion, Scene, Vector3 } from 'three';
 import { feeds } from '../feeds.ts';
 import { fullMap, Globe, globeShot, GLOBE_FOV, handle, turned, way } from '../globe.ts';
-import { dome, dress, env, glide, lin, lit, mix, rng } from '../kit.ts';
+import { dome, dress, env, glide, lit, mix, rng } from '../kit.ts';
 import { crowd, egg, EGGSHELL } from '../shapes.ts';
 import { shoot, type Act, type Stage } from '../stage.ts';
 
-/** The haze the camera falls through on its way to the ground. The next act starts inside it. */
-export const HAZE = lin('#dfe9f6');
+/** The page's plain white, as light: far over 1, because the film curve in stage.ts brings it down to that. The camera falls into it at the end, and the year lies on it. */
+export const WHITE = new Color(4, 4, 4);
+
 export async function world(stage: Stage): Promise<Act> {
   const e = env(), u = e.uniforms, scene = new Scene(), camera = new PerspectiveCamera(GLOBE_FOV, 1, .02, 60), full = stage.tier === 'full', stars = { value: 1 }, globe = new Globe(u.uEye, u.uTime, full);
   scene.add(dome(e, { uDisc: { value: 0 }, uStars: stars }), globe.group); u.uSpace.value = .985; u.uVoid.value = 1; u.uShadowOn.value = 0; u.uAmb.value = 1.2; (u.uSun.value as Vector3).set(-.55, .55, .62).normalize(); feeds.globe = handle(stage, globe, camera);
@@ -22,10 +23,10 @@ export async function world(stage: Stage): Promise<Act> {
     const eggs = crowd(egg(full ? 14 : 9, full ? 18 : 12), shell.material, at); eggs.frustumCulled = false; eggs.name = 'eggs'; scene.add(dress(eggs, shell)); }
   const eggs = scene.getObjectByName('eggs')!, wake = () => stage.wake(); feeds.world.on(wake); feeds.city.on(wake); const A = new Vector3(), B = new Vector3();
   return { scene, camera, env: e, alive: () => true, update(m, L) {
-    if (m.still) fullMap(); const t = m.T, s = globeShot(stage, m, t), f = turned(m.still), city = feeds.city.value?.a ?? { lat: 33.45, lon: -112.07 }, k = glide(6.80, 6.94, t), born = glide(6.20, 6.28, t);
-    uGather.value = glide(6.02, 6.22, t); uAway.value = glide(6.22, 6.32, t); eggs.visible = uAway.value < 1; globe.group.visible = born > 0; globe.group.scale.setScalar(mix(.80, 1, born));
-    globe.face(mix(f.lat, city.lat, k), f.lon + way(f.lon, city.lon) * k); globe.spread.value = m.still ? 1 : glide(6.24, 6.42, t); globe.air.value = born;
+    if (m.still) fullMap(); const t = m.T, s = globeShot(stage, m, t), f = turned(m.still), city = feeds.city.value?.a ?? { lat: 33.45, lon: -112.07 }, k = glide(6.80, 6.94, t), born = glide(6.35, 6.43, t);
+    uGather.value = glide(6.08, 6.36, t); uAway.value = glide(6.37, 6.48, t); eggs.visible = uAway.value < 1; globe.group.visible = born > 0; globe.group.scale.setScalar(mix(.80, 1, born));
+    globe.face(mix(f.lat, city.lat, k), f.lon + way(f.lon, city.lon) * k); globe.spread.value = m.still ? 1 : glide(6.40, 6.56, t); globe.air.value = born;
     A.set(m.mx * .10 * (1 - k), -m.my * .06 * (1 - k), s.far); B.set(0, 0, 0); camera.near = Math.max(.004, (s.far - 1) * .3); camera.far = 40; shoot(camera, m, A, B, GLOBE_FOV, s.sx, s.sy);
-    stars.value = 1 - glide(6.92, 6.97, t); L.glow = .45; L.vignette = .15 * (1 - k); L.veil.copy(HAZE); L.veilBy = .30 * glide(6.95, 7, t);
+    stars.value = 1 - glide(6.92, 6.97, t); L.glow = .45; L.vignette = .15 * (1 - k); L.veil.copy(WHITE); L.veilBy = .30 * glide(6.95, 7, t);
   } };
 }

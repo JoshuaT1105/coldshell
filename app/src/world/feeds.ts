@@ -17,6 +17,8 @@ export const feeds = {
   /** the 3D page is running, so World and City leave their pictures to it */ live: false,
   world: new Feed<WorldPicture>(), city: new Feed<CityPicture>(),
   /** another city is being worked out, so the old landscape sinks */ cityBusy: false,
+  /** sunlight on the ground for every hour of that city's year, by map cell, 255 = 1000 W/m2: there long before the answer is */ rays: new Feed<Uint8Array>(),
+  /** what the year's picture shows at the moment, for the line under it */ yearView: new Feed<'sun' | 'flat' | 'high'>(),
   /** the reader pressed Pause */ paused: false,
   /** set by the globe in the page's own scene */ globe: null as MapView | null,
 };

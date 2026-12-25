@@ -10,22 +10,27 @@ interface Def { /** section it belongs to, by id and by number */ id: string; ac
 interface Tag extends Def { el: HTMLElement; on: boolean; w: number }
 type Box = [number, number, number, number];
 /** The half of the City section where the second city takes over. */
-export const TURN = 7.44;
+export const TURN = 7.535;
 /** Every name on the page. `time` says which half of a section is on screen. */
 function names(st: Store, time: () => number) {
   const defs: Def[] = [], mm = () => `${+(st.recipe.thickness / 1000).toFixed(2)} mm`, tag = (id: string, act: number, name: string, from: number, to: number, side: Def['side'], text: () => string, cls = '') => { defs.push({ id, act, name, from, to, side, text, cls }); };
-  tag('spectrum', 1, 'paint', 1.12, 1.88, 'right', () => 'Paint'); tag('spectrum', 1, 'clay', 1.12, 1.88, 'right', () => 'Roof tile'); tag('spectrum', 1, 'sky', 1.5, 1.88, 'right', () => 'Sky');
+  tag('spectrum', 1, 'paint', 1.08, 1.85, 'right', () => 'Paint'); tag('spectrum', 1, 'clay', 1.08, 1.85, 'right', () => 'Roof tile'); tag('spectrum', 1, 'sky', 1.54, 1.85, 'right', () => 'Sky');
   tag('coat', 2, 'paint', 2.24, 2.8, 'left', () => `Paint, ${mm()} thick`); tag('coat', 2, 'tile', 2.24, 2.8, 'left', () => 'Roof tile');
-  const cold = (k: 0 | 1) => { const c = feeds.city.value, y = time() > TURN ? c?.b ?? c?.a : c?.a; return y ? `${k ? 'Dark roof' : 'This paint'}` : ''; };
-  tag('city', 7, 'dark', 7.2, 7.99, 'mid', () => cold(1), 'pill'); tag('city', 7, 'mine', 7.2, 7.99, 'mid', () => cold(0), 'pill');
+  const shelly = () => { const f = [...st.recipe.fillers].sort((a, b) => b.share - a.share)[0]; return f?.id === 'calcite' && f.share > 0; };
+  tag('air', 3, 'grain', 3.15, 3.39, 'left', () => shelly() ? 'Grain of shell' : 'Grain'); tag('air', 3, 'air', 3.15, 3.39, 'right', () => 'Pocket of air');
+  // the year: names, counts, hours and months while it lies flat, then a name on each roof
+  const year = () => { const c = feeds.city.value; return feeds.cityBusy ? null : time() > TURN ? c?.b ?? c?.a : c?.a; }, phone = innerWidth < 700, n0 = (v: number) => v.toLocaleString('en-US'), roofs = ['This paint', 'Dark roof'], count = (k: 0 | 1) => { const y = year(); return y ? `${phone ? 'Colder than air' : 'Colder than the air'} for ${k ? '' : 'up to '}${n0(y.cold[k])}${phone ? '' : ' of 8,760'} hours` : ''; };
+  for (const k of [1, 0] as const) { tag('city', 7, `n${k}`, 7.03, 7.4, 'right', () => roofs[k], 'name'); tag('city', 7, `c${k}`, 7.03, 7.4, 'left', () => count(k), 'count'); tag('city', 7, k ? 'dark' : 'mine', 7.2, 7.99, 'mid', () => year() ? roofs[k] : '', 'pill'); }
+  for (const r of ['h', 'g']) for (const [v, t] of [[12, 'Noon'], [0, 'Midnight'], [24, 'Midnight']] as const) tag('city', 7, `${r}${v}`, 7.03, 7.99, 'left', () => t, 'axis');
+  'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').forEach((t, i) => tag('city', 7, `m${i}`, 7.03, 7.99, 'mid', () => t, 'axis'));
   return defs;
 }
 const P = new Vector3();
 /** Puts a name at its thing. Returns false when it would not fit in the picture. */
 function put(t: { el: HTMLElement; side: Def['side']; w: number; cls: string }, a: Anchor, w: number, hgt: number, camera: PerspectiveCamera, taken: Box[]) {
-  P.copy(a.at).project(camera); let x = (P.x * .5 + .5) * w; const y = (.5 - P.y * .5) * hgt; if (a.on === false || P.z >= 1 || x <= (t.side === 'left' ? t.w : 4) || x >= w - 30 || y <= 70 || y >= hgt - 24) return false;
+  P.copy(a.at).project(camera); let x = (P.x * .5 + .5) * w; const y = (.5 - P.y * .5) * hgt; if (a.on === false || P.z >= 1 || x <= (t.side === 'left' ? t.w : 4) || x >= w - (t.side === 'left' ? 4 : 30) || y <= 70 || y >= hgt - 24) return false;
   if (t.side === 'right') x = Math.min(x, w - t.w - 8); if (t.side === 'mid') x = clamp(x - t.w / 2, 8, w - t.w - 8);
-  const L = t.side === 'left' ? x - t.w : x, box: Box = [L, y - 17, L + t.w, y + 17]; if (taken.some(q => q[0] < box[2] + 3 && q[2] + 3 > box[0] && q[1] < box[3] && q[3] > box[1])) return false; // a name steps aside for the names before it, and for the words of the page
+  const L = t.side === 'left' ? x - t.w : x, half = t.cls === 'axis' ? 9 : 17, box: Box = [L, y - half, L + t.w, y + half]; if (taken.some(q => q[0] < box[2] + 3 && q[2] + 3 > box[0] && q[1] < box[3] && q[3] > box[1])) return false; // a name steps aside for the names before it, and for the words of the page
   taken.push(box); t.el.style.transform = `translate(${clamp(x, 0, w).toFixed(1)}px,${y.toFixed(1)}px)`; return true;
 }
 /** Where the words stand inside their panel. */

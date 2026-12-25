@@ -13,7 +13,18 @@
 #world .cross { left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border: 2px dashed var(--ink); border-radius: 50%; outline: 2px solid #fff; }
 #world .box canvas:focus-visible ~ .cross { opacity: 1; }
 
-#world .panel .seg { background: rgb(255 255 255 / .16); } #world .panel .base { gap: 6px; } #world .panel .base .more { margin: 0; }
+/* the two answers: buttons on either side of the globe where there is room, a pair above it where there is not. Pressing one puts it on the globe */
+#world .copy { container: words / inline-size; width: 100%; } #world .acts { width: 100%; }
+#world .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 460px); }
+#world .cases button { display: grid; justify-items: center; align-content: center; min-height: 66px; padding: 9px 12px; border: 0; border-radius: 18px; background: rgb(255 255 255 / .1); color: #fff; cursor: pointer; line-height: 1.3; } #world .cases button:hover { background: rgb(255 255 255 / .18); }
+#world .cases b { font-size: 15px; font-weight: 600; } #world .cases strong { font: 650 28px/1.1 var(--display); font-variant-numeric: tabular-nums; } #world .cases span { display: none; }
+#world .cases button[aria-pressed=true] { background: #fff; color: var(--ink); } #world .means { font-size: 15px; line-height: 1.35; max-width: 46ch; margin: 0; }
+@container words (min-width: 960px) {
+  #world .cases { position: static; width: auto; display: block; } #world .means { display: none; } #world .acts { margin: 0; }
+  #world .cases button { position: absolute; top: calc(100% + (100svh - var(--foot, 40svh) - 96px) / 2); width: 250px; translate: 0 -50%; justify-items: start; text-align: left; padding: 22px 24px 24px; border-radius: 26px; } #world .cases button:first-child { left: max(0px, 50% - 590px); } #world .cases button:last-child { right: max(0px, 50% - 590px); }
+  #world .cases b { font-size: 17px; } #world .cases strong { font-size: 52px; margin: 6px 0 8px; } #world .cases span { display: block; font-size: 16px; line-height: 1.4; text-wrap: balance; }
+}
+#world .cases [aria-busy] { opacity: .6; } #world .panel .base { gap: 2px; } #world .panel .base .more { margin: 0; } #world .hint { font-size: 15px; } #world .base .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 36px; }
 #world .scale { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; }
 #world .scale i { flex: none; width: 96px; height: 8px; border-radius: 9px; }
 
@@ -34,8 +45,11 @@
 #world .key i { width: 14px; height: 14px; flex: none; } #world .key .dot { border-radius: 50%; background: var(--zenith); } #world .key .sq { border: 2.5px solid var(--ink-2); }
 
 @media (max-width: 620px) {
+  #world .panel > .base { left: 16px; right: 16px; }
   #world .scale { gap: 9px; } #world .scale i { width: 56px; } #world .host .box { height: 340px; } #world .host .spot span { font-size: 14px; }
   #world .picks .seg, #world .picks select { width: 100%; } #world .picks .seg button { flex: 1 1 auto; }
   #world .time { grid-template-columns: 1fr; } #world .now { flex-direction: column; align-items: start; } #world .closer dl { grid-template-columns: 1fr 1fr; justify-content: stretch; }
   #world table { font-size: 14px; } #world :is(th, td) { padding-right: 8px; }
 }
+
+body[data-at=world] #backdrop { background: var(--night); }
