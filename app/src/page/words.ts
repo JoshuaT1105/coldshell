@@ -50,7 +50,7 @@ export function lightWords(st: Store) {
       : out ? `Clear binder fills every gap between the grains. Put the air back and light bounces again${known ? `, ${other.n} rays in 100` : ''}.` : `You are inside the paint. Light bounces wherever ${dry} meets a pocket of air.`);
     // the second beat: the same paint with its pockets filled, whoever filled them
     const bare = out ? { n, d } : known ? other : null, side = (v: number) => `${st.delta(Math.abs(v))} ${v > 0 ? 'hotter' : 'colder'} than the air`;
-    put(slot('air', 'without'), !day ? 'At night, air hardly matters.' : small ? 'Without air, little changes.' : !bare || bare.d > 0 ? 'Without air, it fails.' : 'Without air, less light bounces.');
+    put(slot('air', 'without'), !day ? bare && Math.abs(bare.d - (out && known ? other.d : d)) < 1 ? 'At night, air hardly matters.' : 'Trapped air helps by day.' : small ? 'Without air, little changes.' : !bare || bare.d > 0 ? 'Without air, it fails.' : 'Without air, less light bounces.');
     put(slot('air', 'without-text'), !bare ? 'Fill the pockets with clear binder and light slips straight through.' : !day ? `With the pockets filled, the model puts this roof ${side(bare.d)}.` : small ? `With the pockets filled, about ${bare.n} of 100 rays still bounce back.` : `Fill the pockets with clear binder and light slips straight through. Only ${bare.n} of 100 rays bounce back, and the model puts the roof ${side(bare.d)}.`);
   };
   // what the same recipe does with its air pockets, and without them

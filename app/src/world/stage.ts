@@ -61,6 +61,8 @@ export class Stage {
   }
   /** the scene on screen */ get act() { return this.current?.act ?? null; }
   /** One panel of a section, or what is free in all of them. */
+  /** Pixels of the picture before it is scaled to the screen. */
+  get pixels() { return { x: this.main.width, y: this.main.height }; }
   zone(section: number, panel?: number): Band { const z = this.zones[section]; return (panel === undefined ? z?.all : z?.each[panel]) ?? [.25, .7]; }
   add(...s: Slot[]) { this.slots.push(...s); }
   /** Rebuilds the pictures for a window size. Type is always drawn at the screen's own sharpness; only the scene behind it gives way on slow machines. */

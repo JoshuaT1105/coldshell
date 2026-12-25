@@ -60,7 +60,7 @@ export class Timeline {
       if (!on) { q.word?.set(0, 1, 0, q.ink, 1, 0); continue; }
       const s = this.still() ? 1 : .9 + .1 * inn + .34 * out * out, dy = this.still() ? 0 : (1 - inn) * 46 - out * 44;
       q.el.style.setProperty('--a', alpha.toFixed(3)); q.el.style.setProperty('--dy', `${(dy * .55).toFixed(1)}px`);
-      if (q.word && this.stage) q.word.set(Math.min(1, alpha * 1.25), s, dy, q.ink, 1.12 - .12 * inn - .5 * out, q.over);
+      if (q.word && this.stage) q.word.set(Math.min(1, alpha * 1.25) * (this.stage.moment.tall ? 1 - glide(.02, .12, this.stage.moment.over) : 1), s, dy - (this.stage.moment.tall ? this.stage.moment.over * innerHeight : 0), q.ink, 1.12 - .12 * inn - .5 * out, q.over);
       else if (q.head) q.head.style.transform = `translateY(${dy.toFixed(1)}px) scale(${s.toFixed(3)})`;
     }
   }
