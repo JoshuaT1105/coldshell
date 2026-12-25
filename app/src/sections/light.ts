@@ -43,7 +43,7 @@ export function mount(el: HTMLElement, st: Store) {
     const day = hq.sun > 0, n = leaves(st.film), d = st.result.surfaceC - st.scene.w.airC, out = noAir();
     el.classList.toggle('night', !day);
     put(raysHead, day ? `${n} of 100 rays bounce back out.` : 'At night, it only loses heat.');
-    put(raysText, day ? 'Every bright line is sunlight, traced through the paint by our solver.' : `The paint sends out ${Math.round(hq.up)} W/m² of heat, and the sky sends ${Math.round(hq.down)} back.`);
+    put(raysText, day ? 'Yellow lines are sunlight, traced through the paint by our solver. Pink lines are heat leaving the roof.' : `The paint sends out ${Math.round(hq.up)} W/m² of heat, and the sky sends ${Math.round(hq.down)} back.`);
     const known = other.key === encode(st.recipe) && !st.coarse, small = known && Math.abs(other.n - n) < 2;
     put(airHead, !day ? 'Trapped air works by day.' : small ? 'Air matters little here.' : out ? 'Without air, it fails.' : 'The secret is trapped air.');
     put(airText, !day ? 'Air pockets send sunlight back. Try the summer noon weather.' : small ? `About ${n} of 100 rays leave this recipe either way.`
@@ -91,7 +91,7 @@ export function mount(el: HTMLElement, st: Store) {
     scaleText.textContent = length(v); scaleBar.style.width = `${(v / f.umPerPx).toFixed(1)}px`;
     if (coat) {
       const x = 16, a = edgeAt(0, x, f.umPerPx), b = edgeAt(-T, x, f.umPerPx), m = (a + b) / 2 - 14; rule.style.transform = `translate(${x}px, ${a.toFixed(1)}px)`; rule.style.height = `${Math.max(4, b - a).toFixed(1)}px`;
-      tPaint.at(x + 18, m, m > leadBottom + 8); tClay.at(x, Math.min(vh - 40, b + 14), vh - b > 44); rule.classList.toggle('on', a > leadBottom);
+      tPaint.at(x + 18, m, m > leadBottom + 8); tClay.at(b + 14 > vh - 96 ? 172 : x, Math.min(vh - 40, b + 14), vh - b > 44); rule.classList.toggle('on', a > leadBottom);
       const y = Math.max(leadBottom + 8, a - vh * .30); tSun.at(vw - tSun.w - 14, leadRight > vw - tSun.w - 40 ? y : Math.max(150, y - 60), sun && vw >= 600);
       tUp.at(vw * (vw < 600 ? .04 : .30), y, vw >= 600); tDown.at(0, 0, false);
     } else { tPaint.at(0, 0, false); tClay.at(0, 0, false); tSun.at(0, 0, false); tUp.at(0, 0, false); tDown.at(0, 0, false); }
@@ -169,7 +169,7 @@ export function mount(el: HTMLElement, st: Store) {
 
   airSeg.set(noAir() ? 'out' : 'in'); texts(); words(); refresh(); scroll(); layout();
   new ResizeObserver(() => { stage?.resize(); layout(); pickGrains(); }).observe(view);
-  new ResizeObserver(layout).observe(lead);
+  const fit = new ResizeObserver(layout); steps.forEach(q => fit.observe(q));
   void document.fonts?.ready.then(() => { layout(); [tPaint, tClay, tSun, tUp, tDown, tSkin].forEach(t => { t.w = t.e.offsetWidth; }); });
 
   whenVisible(el, () => {

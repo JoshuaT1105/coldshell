@@ -171,13 +171,13 @@ export async function mount(el: HTMLElement, st: Store) {
   ], 'Limits and sources');
 
   el.append(
-    h('h2', {}, 'Checked against eight real paints.'),
-    h('p', { class: 'lede' }, `Our model is typically off by ${points(S.rms_model)} points. If a paint sends back 95% of sunlight, we might say 96%. The plain textbook model misses by ${points(S.rms_two_phase_independent, 0)}.`),
-    h('div', { class: 'show' }, pic.el, h('div', { class: 'legend' }, key(['ring', 'Measured'], ['dot', 'Our model'], ['cross', 'Textbook']))),
-    h('p', { class: 'fine' }, 'None of the eight used eggshell. Their papers did not report the air inside, so we used a value measured on a similar paint.'),
+    h('h2', {}, 'Checked against eight real coats.'),
+    h('p', { class: 'lede' }, `Our model is typically off by ${points(S.rms_model)} points of sunlight. The plain textbook model misses by ${points(S.rms_two_phase_independent, 0)}, because it leaves out trapped air and how closely the grains crowd.`),
+    h('div', { class: 'show' }, h('div', { class: 'legend' }, key(['ring', 'Measured'], ['dot', 'Our model'], ['cross', 'Textbook'])), pic.el),
+    h('p', { class: 'fine' }, `None of the eight used eggshell. In outdoor tests by other groups, ${num[ok(drops)]} of ${num[drops.length]} temperatures fit our predictions, but only ${num[ok(pw)]} of ${num[pw.length]} cooling powers did.`),
     test.button, test.sheet,
     h('div', { class: 'honest' }, h('h3', {}, 'We have not made this paint.'), ours,
-      h('ul', {}, wrong('Real shell may be darker', shellP), wrong('Air content is a guess', 'A real coat may dry denser, with less trapped air, and that is worse.'), wrong('Roofs get dirty', 'Dirt, algae and rain are left out of these checks.'))),
+      h('ul', {}, wrong('Real shell may be darker', shellP), wrong('Air content is a guess', 'A real coat may dry denser, with less trapped air, and that is worse.'), wrong('Roofs get dirty', 'Dirt, algae and rain are left out of these checks. In the model, a few years of dirt cost our five-coat paint about a third of its saving in Phoenix.'))),
     limits.button, limits.sheet);
   show();
 

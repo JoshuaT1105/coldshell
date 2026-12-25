@@ -37,6 +37,8 @@ img, svg, canvas { display: block; max-width: 100%; }
 /* the pattern every section follows: .lead-in (h2 and .lede), .show (the picture), .fine (one line of caution), .more (opens the working) */
 main > section { padding: clamp(76px, 9vw, 136px) var(--pad); display: flex; flex-direction: column; align-items: center; text-align: center; }
 main > section:empty { min-height: 1100px; }
+main > section:not(.hero) { scroll-margin-top: calc(-1 * var(--top)); }
+.top [data-design] { min-width: 168px; }
 .lede { font-size: clamp(19px, 1.75vw, 24px); line-height: 1.42; color: var(--ink-2); max-width: 40ch; margin-top: 20px; text-wrap: pretty; }
 .show { width: 100%; max-width: var(--wide); margin-top: clamp(40px, 5vw, 72px); }
 .fine { font-size: 15px; line-height: 1.45; color: var(--ink-2); max-width: 60ch; margin-top: 28px; text-wrap: pretty; }

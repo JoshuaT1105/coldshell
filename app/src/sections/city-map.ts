@@ -82,7 +82,7 @@ export class YearMaps {
         if (!months) continue;
         if (tall) kids.push(s('text', { x: -8, y: mid + 5, 'text-anchor': 'end' }, name)); else if (b.w > 520 || k % 2 === 0) kids.push(s('text', { x: mid, y: b.t + b.h + (calm ? 27 : 19), 'text-anchor': 'middle' }, name));
       }
-      for (const [x, t] of (calm ? [[12, 'Noon']] : [[0, tall ? '' : 'midnight'], [6, '6 am'], [12, 'noon'], [18, '6 pm']]) as [number, string][]) {
+      for (const [x, t] of (calm ? tall ? [[12, 'Noon']] : [[0, 'Midnight'], [12, 'Noon'], [24, 'Midnight']] : [[0, tall ? '' : 'midnight'], [6, '6 am'], [12, 'noon'], [18, '6 pm']]) as [number, string][]) {
         const p = hr(x);
         if (tall) { if (t) kids.push(s('text', { x: p, y: 16, 'text-anchor': 'middle' }, t)); } else kids.push(s('text', { x: b.l - (calm ? 14 : 8), y: Math.max(p + 5, b.t + 12), 'text-anchor': 'end' }, t));
       }

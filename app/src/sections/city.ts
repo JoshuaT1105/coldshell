@@ -124,7 +124,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     h('h3', {}, 'Fresh, and a few years later'), facts, lowNote,
     h('h3', {}, 'Every hour'), h('p', {}, 'These two switches also change the air conditioning, the carbon and the city list below.'), h('div', { class: 'controls' }, lab('Compare with', ref.el), lab('This paint', age.el)), h('div', { class: 'year' }, readout, maps.el, legend), mapP,
     h('h3', {}, 'With air conditioning'), acH, key, acChart.el, acP,
-    h('h3', {}, 'Without air conditioning'), opH, choose('city-open', 'Roof build', S.open, b => { S.open = b; }), opChart.el, opFig, opP, opN,
+    h('h3', {}, 'Without air conditioning'), opH, choose('city-open', 'Roof with no air conditioning', S.open, b => { S.open = b; }), opChart.el, opFig, opP, opN,
     h('h3', {}, 'The carbon'), start, ledger, gas,
     h('h3', {}, 'Ten years of upkeep'), careH, h('div', { class: 'controls' }, lab('Looking after the roof', mode.el), every.el), careKey, careChart.el, careTable, careP, careN,
     h('h3', {}, 'All 45 cities'), rankGo, rankBox,
@@ -143,7 +143,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     if (me !== wish()) return; // superseded while solving
     const c0 = count(y0), cd = count(yd);
     answer(q, dk, pq); shown = { q, a: byCell(y0, q), b: byCell(yd, q) };
-    page.maps.set(0, shown.a, [h('b', {}, 'This paint'), h('span', {}, `up to ${n0(c0.n)} hours colder than the air`)]);
+    page.maps.set(0, shown.a, [h('b', {}, 'This paint'), h('span', {}, `up to ${n0(c0.n)} of 8,760 hours colder than the air`)]);
     page.maps.set(1, shown.b, [h('b', {}, 'Dark roof'), h('span', {}, `${n0(cd.n)} hours`)]);
     page.maps.el.classList.add('ready');
     if (st.coarse) return; // the sheet cannot be open during a drag, and the full solve follows
@@ -184,7 +184,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     const w = W[0], cut = !near0(D[0]) && less(D) && less(W);
     page.lede.textContent = D[0] < -5
       ? `That is against a 100\u00a0m² dark roof, which soaks up sun on cool days. White paint would cost ${near0(w) ? 'about the same' : `${kwh(Math.abs(w))} ${w < 0 ? 'less' : 'more'}`}.${cut ? ' Dirt shrinks the loss.' : ''}`
-      : `That is fresh paint against a dark roof of 100\u00a0m², in the model. Against white paint, it ${near0(w) ? 'changes almost nothing' : w < 0 ? `could use ${kwh(-w)} more` : low < .5 ? `could save ${kwh(w)} at best` : n0(low) === n0(w) ? `is ${kwh(w)}` : `is ${n0(low)} to ${kwh(w)}`}.${cut ? ` Dirt ${near0(w) ? 'cuts the saving' : w > 0 ? 'cuts both' : 'shrinks both'}.` : ''}`;
+      : `That is fresh paint against a dark roof of 100\u00a0m², in the model. Against white paint, it ${near0(w) ? 'changes almost nothing' : w < 0 ? `could use ${kwh(-w)} more` : low < .5 ? `could save ${kwh(w)} at best` : n0(low) === n0(w) ? `is ${kwh(w)}` : `is ${n0(low)} to ${kwh(w)}`}.${cut ? ` Dirt could cut the ${n0(D[0])} to ${n0(D[1])} in a few years.` : ''}`;
     caution(D[0] < 5);
   }
   function caution(loses = !!last && last.paint[0] < 5) {

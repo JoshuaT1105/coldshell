@@ -57,7 +57,7 @@ export function picture(box: HTMLElement, lam: Float64Array, sun: Float64Array, 
     svg.append(s('defs', {}, fade), s('rect', { x: left, y: head, width: W - left, height: lid, rx: small ? 8 : 12, fill: 'url(#sky-lid)' }),
       s('path', { class: 'sun', d: shape(sunU, i => Y(hill[i] / hillTop * 0.74)) }), escape, s('path', { class: 'axis', d: `M0 ${bottom}H${W}` }), bounce, rise, you);
     const xs = Math.max(W * 0.2, small ? 60 : 0), y1 = bottom + (small ? 30 : 40), y2 = bottom + (small ? 52 : 68);
-    parts = { svg, you, escape, bounce, rise, name: text(0, 0, 'youT', 'This paint', 'start'), texts: [text(xs, y1, 'what', 'Sunlight'), text(xs, y2, 'does'), text(mid, y1, 'what', 'Heat'), text(mid, y2, 'does'), text(mid, small ? 16 : 20, 'gap')] };
+    parts = { svg, you, escape, bounce, rise, name: text(0, 0, 'youT', small ? 'Sent back' : 'Light sent back', 'start'), texts: [text(xs, y1, 'what', 'Sunlight'), text(xs, y2, 'does'), text(mid, y1, 'what', 'Heat'), text(mid, y2, 'does'), text(mid, small ? 16 : 20, 'gap')] };
     box.replaceChildren(svg as unknown as Node);
   }
   function draw(film: Film['rNormal'], sentBack: number) {

@@ -3,14 +3,14 @@
 #world > .lede, #world > h2 { position: relative; z-index: 1; } #world > h2 { max-width: none; } #world > .lede { max-width: 52ch; text-wrap: balance; } #world > .fine { text-wrap: balance; }
 
 /* The globe. Its picture is wider than the ball by the room for the glow, so it sits close to the words around it. */
-#world .show { margin-top: 8px; display: grid; grid-template-columns: 100%; justify-items: center; }
-#world .box { position: relative; width: min(100%, 720px, max(480px, 100svh - 200px)); aspect-ratio: 1; }
+#world .show { margin-top: 32px; display: grid; grid-template-columns: 100%; justify-items: center; }
+#world .box { position: relative; width: min(100%, 600px, max(420px, 100svh - 380px)); aspect-ratio: 1; margin-top: 12px; }
 #world .box canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 #world .box canvas:active { cursor: grabbing; }
 #world .box canvas:focus-visible { outline-offset: -3px; }
 #world .box.flat { width: 100%; aspect-ratio: 2; margin: 32px 0; } #world .flat canvas { border-radius: 20px; } #world .box.flat canvas { cursor: pointer; touch-action: auto; }
-#world .turn { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: #8fa3cf; cursor: pointer; }
-#world .turn:hover { color: #fff; background: rgb(255 255 255 / .1); }
+#world .turn { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .13); color: #fff; cursor: pointer; }
+#world .turn:hover { color: #fff; background: rgb(255 255 255 / .22); }
 
 #world .spot, #world .cross { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; }
 #world .spot { transition: opacity .25s; } #world .spot.on { opacity: 1; }
@@ -25,7 +25,7 @@
 #world .case { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 460px); margin-top: 14px; }
 #world .case::before { content: ''; position: absolute; inset: auto 0 0; height: 46px; border-radius: 99px; background: rgb(255 255 255 / .13); }
 #world .case button { position: relative; display: grid; justify-items: center; gap: 14px; padding: 0 3px 3px; border: 0; background: none; color: #7f8fb8; cursor: pointer; transition: color .25s; }
-#world .case button:hover { color: #c9d6f2; }
+#world .case button:not([aria-pressed=true]):hover { color: #c9d6f2; }
 #world .case span { width: 100%; min-height: 40px; display: grid; place-items: center; border-radius: 99px; color: #fff; font-size: 17px; }
 #world .case [aria-pressed=true] { color: #fff; } #world .case [aria-pressed=true] span { background: #fff; color: var(--ink); font-weight: 600; }
 #world .what { margin-top: 4px; font-size: 19px; line-height: 1.4; text-wrap: balance; }

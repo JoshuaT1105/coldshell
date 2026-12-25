@@ -40,7 +40,7 @@ export function mount(el: HTMLElement, st: Store) {
   const count = () => {
     const r = st.recipe, n = eggs(r), b = bill(r, WHITE), shell = shellKg(r);
     title.textContent = n ? `One roof. ${about(n)} ${n === 1 ? 'egg' : 'eggs'}.` : 'This recipe has no eggshell in it.';
-    sum.textContent = n ? `The paint would use the shells, which are waste. Egg-processing plants threw out about 2.3 million tonnes in 2018. All of it could cover about ${million(roofsPerYear(r))} roofs of 100\u00a0m².` : 'Add some in the recipe and the trays fill up. One egg gives about 6\u00a0g of shell.';
+    sum.textContent = n ? `The paint would use the shells, which are waste. Egg\u2011processing plants threw out about 2.3 million tonnes in 2018. All of it could cover about ${million(roofsPerYear(r))} roofs of 100\u00a0m².` : 'Add some in the recipe and the trays fill up. One egg gives about 6\u00a0g of shell.';
     risk.hidden = !n; risk.textContent = `The biggest risk is dull shell. Egg and oyster shell coatings reflected ${Math.round(LOW * 100)} to ${pct(HIGH)} of sunlight. At ${pct(LOW)}, the model’s roof is hotter than noon air.`;
     wall.canvas.setAttribute('aria-label', n ? `A wall of egg trays beside a person, drawn to scale: about ${about(n)} eggs.` : 'A person beside an empty space, holding one egg.');
     wall.set(n);

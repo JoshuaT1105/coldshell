@@ -112,11 +112,11 @@ export function mount(el: HTMLElement, st: Store) {
   const grains = (r: Recipe) => r.fillers.filter(f => f.share > 0).sort((a, b) => b.share - a.share).map(f => `${+(f.share * 100).toFixed(1)}% ${short[f.id]} in ${f.d50.toFixed(2)} µm grains`).join(', ');
   const place = () => DAY[scene].id === 'tropics' ? 'in the humid tropics' : `at ${DAY[scene].name.toLowerCase()}`;
   function headline() {
-    sure.replaceChildren();
+    sure.replaceChildren(); const limit = pvcOf(st.recipe) > cap + .005 ? ` The search stops at ${Math.round(cap * 100)}% filler, because paint with more scrubs off more easily. This paint has ${Math.round(pvcOf(st.recipe) * 100)}%.` : '';
     if (state !== 'done') {
       title.textContent = state === 'idle' ? 'Let a computer breed a better paint.' : 'A computer is breeding a better paint.';
       lede.textContent = `Each egg is one recipe, tested in the model. The best are mixed to make the next round. The goal is strong cooling for less ${axis === 'foot' ? 'carbon' : 'weight'}.`;
-      fine.textContent = 'Every result is a prediction from the model, not a measurement.'; return;
+      fine.textContent = 'Every result is a prediction from the model, not a measurement.' + limit; return;
     }
     const what = axis === 'foot' ? 'carbon' : 'weight';
     if (!match) { title.textContent = 'This search found nothing better than white paint.'; lede.textContent = `No recipe matched its cooling ${place()} with less ${what}. Search again, or change the rules.`; fine.textContent = 'Every result is a prediction from the model, not a measurement.'; return; }
@@ -125,7 +125,7 @@ export function mount(el: HTMLElement, st: Store) {
     // a real film ran up to NOON_GAP warmer than the model, so only a clear margin counts as colder than the air
     lede.textContent = `A computer bred ${cands.length >= 200 ? 'hundreds of' : cands.length} recipes to find this ${COATS[n] ?? n}-\u2060coat paint. ${mineNow ? 'It is now the paint in your lab' : `It is ${Math.abs(dt) < 5 ? 'a different' : dt < 0 ? 'a thinner' : 'a thicker'} paint ${Math.abs(dt) < 5 ? 'from' : 'than'} the one above`}, and in the model its roof ${warm > 2 ? 'runs warmer than the air' : warm < -NOON_GAP - 1 ? 'stays colder than the air' : 'stays near air temperature'}.`;
     const [a, b] = savingRange(r, white.r).map(v => Math.floor(v * 100));
-    fine.textContent = `${axis === 'foot' ? `Raw materials only${a === b ? '' : `: ${a}% to ${b}% less, depending on the figures used`}.` : 'A prediction for dry paint, not a measurement.'}${close ? ' Cooling this close needs a real test.' : ''}`;
+    fine.textContent = `${axis === 'foot' ? `Raw materials only${a === b ? '' : `: ${a}% to ${b}% less, depending on the figures used`}.` : 'A prediction for dry paint, not a measurement.'}${close ? ' Cooling this close needs a real test.' : ''}${limit}`;
     sure.replaceChildren(...[`${upper(place())} the match leads ordinary white paint by ${lead < 1 ? 'under 1' : Math.round(lead)}\u00a0W/m², and it stays ahead at all three grain-packing settings when both paints use the same one. Our model\u2019s worst miss on a published paint${r.thickness <= 150 ? ', also a thin coat,' : ''} was about ${Math.round(miss)}\u00a0W/m²${close ? ', so treat this as a recipe to test' : ''}.${match.p[scene] < 0 && white.p[scene] < 0 ? ' In this weather both would run warmer than the air.' : ''}`, ...meaning()].map(q => h('p', {}, q)));
   }
   /** The fillers that make up most of a paint. */
@@ -158,7 +158,7 @@ export function mount(el: HTMLElement, st: Store) {
     const own = axis === 'mass' || mine.foot !== null, tin: Mark = { c: white, label: 'Ordinary white paint', kind: 'white' }, all: Mark[] = [tin], few: Mark[] = [tin];
     if (axis === 'mass') all.push({ c: lab, label: 'Lab barium paint', kind: 'lab' });
     if (own && !(shown && encode(mine.r) === encode(shown.r))) all.push({ c: mine, label: 'Your recipe', kind: 'mine' });
-    if (own && !(match && encode(mine.r) === encode(match.r))) few.push({ c: mine, label: 'The paint above', kind: 'mine' });
+    if (own && !(match && encode(mine.r) === encode(match.r))) few.push({ c: mine, label: 'This paint', kind: 'mine' });
     const found = match && save > 0.03 ? { from: white, to: match, text: `${less(save)} less ${axis === 'foot' ? 'carbon' : 'weight'}`, name: makers(match.r) === 'eggshell' ? 'Eggshell paint' : 'The match' } : null;
     const base = { axis, scene, weather: place(), yMax: white.p[scene] + HEADROOM, cands, front, match: found, running: state !== 'done' };
     chart.view = { ...base, xMax: at(white) * 1.12, yMin: white.p[scene] - 42, marks: few, shown: null, band: null };

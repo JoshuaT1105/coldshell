@@ -18,7 +18,7 @@ function verdict(st: Store) {
     : d > (sun ? -2 : -.5) ? `${name} would sit close to the air temperature${where}.`
     : sun ? `${name} could stay ${low >= 1 ? `${low}\u00a0to\u00a0${high}` : `up to ${high}`}${u} colder than the air${where}.` : `${name} could get ${high}${u} colder than the air${where}.`;
   const flip = d + NOON_GAP;
-  $('verdict-note').textContent = `A prediction, not a measurement. The model says ${+exact.replace(/[^\d.]/g, '') === 0 ? 'the same as the air' : `${exact} ${d < 0 ? 'colder' : 'hotter'}`} on a clear ${sun ? 'noon' : 'night'} at ${st.temp(w.airC, 0)}.${!sun || d >= 0 ? '' : ` A real cooling film ran about ${n(NOON_GAP)}${u} warmer than that${n(flip) >= 1 ? `, which would put this roof about ${n(flip)}${u} hotter than the air` : ''}.`}`;
+  $('verdict-note').textContent = `A prediction. We have not made this paint yet. The model says ${+exact.replace(/[^\d.]/g, '') === 0 ? 'the same as the air' : `${exact} ${d < 0 ? 'colder' : 'hotter'}`} on a clear ${sun ? 'noon' : 'night'} at ${st.temp(w.airC, 0)}.${!sun || d >= 0 ? '' : ` A real cooling film ran about ${n(NOON_GAP)}${u} warmer than that${n(flip) >= 1 ? `, which would put this roof about ${n(flip)}${u} hotter than the air` : ''}.`}`;
   if (!st.film) return;
   const { toRoof, solarAbs } = st.film, p = (v: number) => `${Math.round(v * 100)}%`;
   $('verdict-sub').textContent = d <= (sun ? -2 : -.5) ? sun ? 'In full noon sun. Made from waste shell, and tested in a simulator that runs right here.' : 'Heat escapes through a clear, dry sky. Made from waste shell, and tested in a simulator that runs right here.'

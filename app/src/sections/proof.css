@@ -1,6 +1,6 @@
 #proof { background: var(--paint); }
 #proof .chart { width: 100%; } #proof .chart svg { overflow: visible; }
-#proof .legend { margin-top: 30px; } #proof .legend .key { justify-content: center; font-size: 16px; }
+#proof .legend { margin-bottom: 32px; } #proof .legend .key { justify-content: center; font-size: 16px; }
 #proof .key { display: flex; flex-wrap: wrap; gap: 6px 28px; list-style: none; padding: 0; margin-bottom: 0; font-size: 15px; } #proof .key li { display: flex; gap: 9px; align-items: center; } #proof .key svg { flex: none; }
 
 /* the honest part that ends the page */

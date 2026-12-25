@@ -54,7 +54,7 @@ function layout(el: HTMLElement, st: Store) {
   let canvas = h('canvas', { tabindex: 0, role: 'application', 'aria-roledescription': 'globe', 'aria-label': 'Globe coloured by roof temperature against air temperature. Arrow keys turn it, Enter picks the place in the middle.' });
   const pinText = h('span'), sunText = h('span', {}, 'Sun overhead'), pin = h('div', { class: 'spot', 'aria-hidden': 'true' }, h('i'), pinText), sunMark = h('div', { class: 'spot sun', 'aria-hidden': 'true' }, h('i'), sunText), cross = h('div', { class: 'cross', 'aria-hidden': 'true' });
   const box = h('div', { class: 'box' }, canvas, sunMark, cross, pin, spinBtn), say = h('p', { class: 'vh', 'aria-live': 'polite' });
-  const show = h('div', { class: 'show', inert: true, 'aria-busy': 'true' }, box, what, cases, key);
+  const show = h('div', { class: 'show', inert: true, 'aria-busy': 'true' }, what, cases, box, key);
 
   // the sheet: the same globe moves in while it is open, with every control beside it
   const viewSeg = segmented<View>('Time on the globe', [{ id: 'hottest', name: 'Hottest hours' }, { id: 'hours', name: 'Hour by hour' }], view, v => setView(v));
@@ -204,11 +204,11 @@ function layout(el: HTMLElement, st: Store) {
     paint(); if (!run.mine.hot) return;
     show.inert = false; show.removeAttribute('aria-busy');
     const [sa, la] = hotShares(run.mine), gap = st.delta(NOON_GAP);
-    aModel.b.textContent = pct(sa); aLow.b.textContent = pct(la); what.textContent = WHAT;
+    title.textContent = sa < .01 ? 'Too warm to beat the air at noon.' : pct(la) === pct(sa) ? `Could beat the air on ${pct(sa)} of land.` : `Could beat the air on ${pct(la)} to ${pct(sa)} of land.`; aModel.b.textContent = pct(sa); aLow.b.textContent = pct(la); what.textContent = WHAT;
     fine.textContent = nb(`Tap any place to see its number. Cautious adds ${gap}, because a real cooling film ran that much warmer than the model at peak sun.`);
     ticks(); showPlace(); if (opened) { showTable(); showWet(); showTime(); }
   }
-  function ticks() { keyCold.textContent = `${st.delta(RANGE, 0)} colder`; keyHot.textContent = `${st.delta(RANGE, 0)} hotter, striped`; }
+  function ticks() { keyCold.textContent = `${st.delta(RANGE, 0)} colder`; keyHot.textContent = `${st.delta(RANGE, 0)} hotter${low ? ', striped' : ''}`; }
   function showTable() {
     rows.replaceChildren(...([[run.mine, 'This recipe'], [run.other, cap(otherName)]] as const).filter(([r]) => r.hot).map(([r, name]) => {
       const n = coats(r.recipe.thickness), [a, b] = hotShares(r), m = mean(clim, c => r.hot![c]);
