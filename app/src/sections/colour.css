@@ -16,11 +16,13 @@
 #colour .bare { margin: 30px auto 0; }
 #colour .hot { color: var(--heat); } #colour .cold { color: var(--zenith); }
 #colour .hint { color: var(--ink-2); }
-@container (max-width: 760px) { #colour .pair { margin-top: 30px; } }
+@container (max-width: 760px) { /* narrow blades carry their name lengthways */
+  #colour .pair { margin-top: 30px; }
+  #colour .blade .name { top: 12px; left: calc(50% - .55em); width: auto; white-space: nowrap; writing-mode: vertical-rl; rotate: 180deg; text-align: right; }
+}
 @container (max-width: 560px) { /* a quarter fan, hinged in the corner, keeps every blade wide enough to tap */
   #colour .deck { --r: calc(100cqw - 26px); --from: 0deg; --step: 7.5deg; --gap: 2deg; --w: calc(var(--r) * .143); --lift: 16px; --x: 32px; --y: calc(var(--r) * .24); margin: 0 -14px; }
   #colour .blade { border-radius: 9px 9px calc(var(--w) / 2) calc(var(--w) / 2); }
-  #colour .blade .name { top: 12px; left: calc(50% - .55em); width: auto; white-space: nowrap; writing-mode: vertical-rl; rotate: 180deg; text-align: right; }
   #colour .pair { grid-template-columns: 1fr 1fr; gap: 26px 16px; align-items: start; margin-top: 14px; } #colour .hint { order: -1; grid-column: 1 / -1; }
 }
 @container (max-width: 320px) { #colour .pair { gap: 26px 8px; font-size: 16px; } }

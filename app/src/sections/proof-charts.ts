@@ -50,7 +50,7 @@ export function eight(rows: Sample[]) {
 
 export function reflectance(rows: Sample[], live: () => number[], close: () => boolean) {
   return (w: number) => {
-    const wide = w >= 620, left = wide ? 96 : 10, right = wide ? 170 : 12, rh = wide ? 31 : 50, [a, b] = close() ? [.86, 1] : [.4, 1];
+    const wide = w >= 620, left = wide ? 122 : 10, right = wide ? 170 : 12, rh = wide ? 31 : 50, [a, b] = close() ? [.86, 1] : [.4, 1];
     const X = (v: number) => left + (Math.max(a, Math.min(b, v)) - a) / (b - a) * (w - left - right), out: SVGElement[] = [], now = live(); let y = 24;
     const top = y;
     const marks: SVGElement[] = [], c1 = w - 92, c2 = w - 12;

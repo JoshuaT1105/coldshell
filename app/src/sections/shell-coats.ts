@@ -5,7 +5,6 @@ import { mm } from '../ui/recipe.ts';
 import { between, COAT_UM, coatsNeeded, COATS, plan } from './shell-model.ts';
 
 const TALL = 340, MAX = COATS.length, WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const many = (n: number) => `${WORDS[n]} brushed ${n === 1 ? 'coat' : 'coats'}`;
 
 export class CoatChart {
   readonly title = h('h3', {}, 'How many coats does the paint need?');
@@ -37,8 +36,8 @@ export class CoatChart {
   /** The one finding: how many coats it takes, by the model and with its known error added. */
   private words() {
     const need = coatsNeeded(this.ours!, NOON_GAP), t = this.st.recipe.thickness, um = mm(Math.round(t)).replace(' ', '\u00a0'), n = Math.max(1, Math.round(t / COAT_UM));
-    this.title.textContent = !need.model ? 'No number of coats gets this recipe colder than the air at noon.' : !need.safe ? `It takes ${many(need.model)} to get colder than the air, with nothing to spare for the model’s error.`
-      : need.safe === need.model ? `${many(need.safe)[0].toUpperCase()}${many(need.safe).slice(1)} could get colder than the air at noon.` : `The model needs ${many(need.model)} to get colder than the air at noon. Plan on ${WORDS[need.safe]}.`;
+    const takes = (k: number) => `In the model, a roof needs ${WORDS[k]} ${k === 1 ? 'coat' : 'coats'} of this paint to get colder than the air at noon`;
+    this.title.textContent = !need.model ? 'With this recipe, no number of coats would get a roof colder than the air at noon.' : !need.safe ? `${takes(need.model)}, with nothing to spare for its error.` : need.safe === need.model ? `${takes(need.safe)}.` : `${takes(need.model)}, and ${WORDS[need.safe]} to be safe.`;
     const inside = t >= COAT_UM && t <= MAX * COAT_UM, a = between(this.ours!, t), b = between(this.white!, t);
     const now = inside ? `At ${um} thick, about ${n === 1 ? 'one coat' : `${n} coats`}, the model puts this recipe ${this.side(a)} and ordinary white paint just as thick ${this.side(b)}.` : t < COAT_UM ? `Your coat is ${um} thick, thinner than one brushed coat, so it is off this chart.` : `Your coat is ${um} thick, more than ten brushed coats, so it is off this chart.`;
     this.read.textContent = now;

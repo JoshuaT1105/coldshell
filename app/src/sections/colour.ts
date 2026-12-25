@@ -121,7 +121,7 @@ export async function mount(el: HTMLElement, st: Store) {
     const w = st.scene.w, d0 = st.result.surfaceC - w.airC, sun = w.sun > 0, noun = name?.toLowerCase() ?? 'matching', gain = a.dPlain - a.dIdeal;
     const than = (d: number) => flat(d) ? 'level with the air' : d > 0 ? 'hotter than the air' : 'colder than the air', where = (d: number) => flat(d) ? than(d) : `${deg(d)} ${than(d)}`;
     const kind = name ? `${noun} paint` : 'paint in your colour', same = flat(a.dIdeal - d0), cooler = `could run up to ${deg(gain)} cooler`;
-    title.textContent = !sun ? 'At night, every colour keeps a roof just as cool.' : !a.exact ? `This paint is too dark to be made in ${name ? noun : 'that colour'}.` : same ? `Smart ${kind} could stay as cool as this paint.` : 'The paint could come in colours, but they would run hotter.';
+    title.textContent = !sun ? 'At night, every colour keeps a roof just as cool.' : !a.exact ? `This paint is too dark to be made in ${name ? noun : 'that colour'}.` : same ? `Smart ${kind} could stay as cool as paint with no colour.` : 'The paint could come in colours, but they would run hotter.';
     lede.textContent = !sun ? `Colour only matters while the sun is up. In the model, every one of these roofs is ${where(a.dIdeal)} tonight.`
       : !a.exact ? `It sends back too little light. The closest shade it can reach is ${Math.floor(a.scale * 100)}% as bright. ${flat(gain) ? 'In that shade, a smart paint would run no cooler than an ordinary one.' : `In that shade, a smart paint ${cooler} than an ordinary one.`}`
       : flat(gain) ? `Colour soaks up sunlight. With this recipe, even smart ${kind} would run no cooler than the ordinary kind.`
