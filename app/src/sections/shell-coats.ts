@@ -1,14 +1,15 @@
 /** Roof against air for 1 to 10 brushed coats, this recipe and ordinary white paint. Works as a slider for the thickness. */
 import { NOON_GAP, type Store } from '../store.ts';
 import { h, s } from '../ui/dom.ts';
+import { mm } from '../ui/recipe.ts';
 import { between, COAT_UM, coatsNeeded, COATS, plan } from './shell-model.ts';
 
 const TALL = 340, MAX = COATS.length, WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const many = (n: number) => `${WORDS[n]} brushed ${n === 1 ? 'coat' : 'coats'}`;
 
 export class CoatChart {
-  readonly title = h('h3');
-  readonly read = h('p', { class: 'read-coats num' });
+  readonly title = h('h3', {}, 'How many coats does the paint need?');
+  readonly read = h('p', { class: 'read-coats num' }, 'The solver is working through one to ten coats.');
   readonly svg = s('svg', { role: 'slider', tabindex: 0, 'aria-label': 'Paint thickness in brushed coats', 'aria-valuemin': 1, 'aria-valuemax': MAX, height: TALL });
   private ours: number[] | null = null; private white: number[] | null = null; private W = 0; private down = false;
   private readonly st: Store;
@@ -35,11 +36,11 @@ export class CoatChart {
   private side(d: number) { const v = this.st.delta(Math.abs(d)); return parseFloat(v) === 0 ? 'level with the air' : `${v} ${d < 0 ? 'colder' : 'hotter'}`; }
   /** The one finding: how many coats it takes, by the model and with its known error added. */
   private words() {
-    const need = coatsNeeded(this.ours!, NOON_GAP), t = this.st.recipe.thickness, um = Math.round(t), n = Math.max(1, Math.round(t / COAT_UM));
+    const need = coatsNeeded(this.ours!, NOON_GAP), t = this.st.recipe.thickness, um = mm(Math.round(t)).replace(' ', '\u00a0'), n = Math.max(1, Math.round(t / COAT_UM));
     this.title.textContent = !need.model ? 'No number of coats gets this recipe colder than the air at noon.' : !need.safe ? `It takes ${many(need.model)} to get colder than the air, with nothing to spare for the model’s error.`
       : need.safe === need.model ? `${many(need.safe)[0].toUpperCase()}${many(need.safe).slice(1)} could get colder than the air at noon.` : `The model needs ${many(need.model)} to get colder than the air at noon. Plan on ${WORDS[need.safe]}.`;
     const inside = t >= COAT_UM && t <= MAX * COAT_UM, a = between(this.ours!, t), b = between(this.white!, t);
-    const now = inside ? `At ${um}\u00a0µm, about ${n === 1 ? 'one coat' : `${n} coats`}, the model puts this recipe ${this.side(a)} and ordinary white paint just as thick ${this.side(b)}.` : t < COAT_UM ? `Your coat is ${um}\u00a0µm, thinner than one brushed coat, so it is off this chart.` : `Your coat is ${um}\u00a0µm, more than ten brushed coats, so it is off this chart.`;
+    const now = inside ? `At ${um} thick, about ${n === 1 ? 'one coat' : `${n} coats`}, the model puts this recipe ${this.side(a)} and ordinary white paint just as thick ${this.side(b)}.` : t < COAT_UM ? `Your coat is ${um} thick, thinner than one brushed coat, so it is off this chart.` : `Your coat is ${um} thick, more than ten brushed coats, so it is off this chart.`;
     this.read.textContent = now;
     this.svg.setAttribute('aria-valuenow', String(Math.min(MAX, n))); this.svg.setAttribute('aria-valuetext', now);
     return { inside, a, b };
@@ -58,7 +59,7 @@ export class CoatChart {
     }
     out.push(s('path', { d: area(this.white), class: 'white-gap' }), s('path', { d: area(this.ours), class: 'our-gap' }), s('path', { d: `M${l} ${p(Y(0))}H${p(l + w)}`, class: 'air' }));
     COATS.forEach(n => out.push(s('text', { x: X(n), y: t + H + 23, 'text-anchor': 'middle' }, String(n))));
-    out.push(s('text', { x: l + w / 2, y: t + H + 45, 'text-anchor': 'middle' }, `Brushed coats, ${COAT_UM} µm each`));
+    out.push(s('text', { x: l + w / 2, y: t + H + 45, 'text-anchor': 'middle' }, `Brushed coats, ${mm(COAT_UM)} each`));
     if (now.inside) { const x = p(X(st.recipe.thickness / COAT_UM)); out.push(s('path', { d: `M${x} ${t - 6}V${t + H}`, class: 'now' })); }
     out.push(s('polyline', { points: line(this.white).join(' '), class: 'white' }), s('polyline', { points: line(this.ours).join(' '), class: 'ours' }));
     COATS.forEach(n => out.push(s('circle', { cx: X(n), cy: Y(this.ours![n - 1]), r: 3.5, class: 'stop' })));

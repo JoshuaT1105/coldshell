@@ -48,8 +48,8 @@ export async function mount(el: HTMLElement, st: Store) {
     h('h3', {}, 'All the colours compared'), when,
     h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Colour'), h('th', { class: 'n', scope: 'col' }, 'Smart paint'), h('th', { class: 'n', scope: 'col' }, 'Ordinary paint'))),
       h('tbody', {}, ...DECK.map(([label, c]) => { const pair: [HTMLElement, HTMLElement] = [h('td', { class: 'n' }), h('td', { class: 'n' })]; cells.set(c, pair); return h('tr', {}, h('th', { scope: 'row' }, h('i', { style: `background:${c}` }), label), ...pair); }))),
-    h('h3', {}, 'No real pigment reaches this limit'), limits,
-    h('p', {}, 'Some real pigments already beat the ordinary version. Iron oxide is one: add it to the recipe and watch its curve climb past red in the spectrum chart.'),
+    h('h3', {}, 'No real pigment is as good as the smart paint'), limits,
+    h('p', {}, 'Some real pigments already beat the ordinary version. Iron oxide is one: add it to the recipe and watch its line climb past red in the full chart of light and heat.'),
     h('h3', {}, 'How we worked it out'),
     h('p', {}, 'Two paints look the same when three numbers match: the X, Y and Z of the CIE 1931 standard observer in average daylight (D65). We ask for the most reflected AM1.5 sunlight that keeps those three fixed, with reflectance between zero and your paint’s own at every 2\u00a0nm. This is a linear programme, so the answer is exact for that question, and its dual proves that nothing better exists.'),
     h('p', {}, 'The ordinary version is the smoothest visible spectrum with your colour, with its average carried on, flat, through the ultraviolet and near infrared.'),
@@ -128,15 +128,15 @@ export async function mount(el: HTMLElement, st: Store) {
       : `Almost half of sunlight is light that we cannot see. Smart ${kind} would look the same but send that part back, so it ${cooler} than ordinary ${kind}.`;
     fine.hidden = !sun; fine.textContent = `The smart paint shown here is the best that physics allows in our model. No pigment we know of gets that far, and a real roof could run ${st.delta(NOON_GAP)} warmer.`;
     bare.hidden = !sun; bare.textContent = `With no colour added, the roof would be ${where(d0)}.`;
-    limits.textContent = `The coolest version switches each wavelength fully on or off. No pigment we know of does that, so this is the limit on top of your paint. A better recipe moves that limit.${sun ? ` Real roofs could also run warmer than these figures: a cooling film tested outdoors at peak sun was ${st.delta(NOON_GAP)} warmer than this model.` : ''}`;
-    when.textContent = `Roof temperature against the air, built on your paint, in the weather you chose: ${st.scene.name.toLowerCase()}.`;
+    limits.textContent = `The smart paint here sends back each wavelength fully or not at all. No pigment we know of does that, so this is the limit on top of your paint. A better recipe moves that limit.${sun ? ` Real roofs could also run warmer than these figures: a cooling film tested outdoors at peak sun was ${st.delta(NOON_GAP)} warmer than this model.` : ''}`;
+    when.textContent = `How much hotter (+) or colder (\u2212) than the air each roof would be, with the weather set to ${st.scene.name.toLowerCase()}.`;
     const best1 = !a.exact ? `Smart ${noun}, closest shade` : `Smart ${noun} paint`, usual1 = !a.exact ? `Ordinary ${noun}, closest shade` : `Ordinary ${noun} paint`;
     const tell = (f: typeof smart, head: string, d: number, cls: string) => { f.big.textContent = deg(flat(d) ? 0 : d); f.name.textContent = `with ${head[0].toLowerCase()}${head.slice(1)}`; f.note.textContent = `${than(d)}${sun ? '' : ' tonight'}`; f.big.className = `big ${flat(d) ? '' : d < 0 ? 'cold' : cls}`; };
     tell(plain, usual1, a.dPlain, 'hot'); tell(smart, best1, a.dIdeal, '');
     status.hidden = a.exact;
     if (!a.exact) status.replaceChildren(h('i', { style: `background:${dimmed(hex, a.scale)}` }), h('span', {}, `Your paint does not reflect enough light to be this colour. Keeping the hue, it can send back ${Math.floor(a.scale * 100)}% as much light, which looks like this. The results are for that shade.`));
     const fill = (r: Row, head: string, share: number, d: number, v: ArrayLike<number>) => {
-      r.name.textContent = head; r.say.textContent = `sends back ${pct(1 - share, 1)} of sunlight`; r.deg.textContent = sign(d, 1); r.note.textContent = than(d);
+      r.name.textContent = head; r.say.textContent = `sends back ${pct(1 - share, 1)} of sunlight`; r.deg.textContent = deg(d, 1); r.note.textContent = than(d);
       strip(r, v, `${head} ${r.say.textContent}. Lit wavelengths: ${bands(v)}.`);
     };
     fill(best, best1, a.aIdeal, a.dIdeal, a.ideal); fill(usual, usual1, a.aPlain, a.dPlain, a.plain); fill(white, 'Your paint without colour', st.film.solarAbs, d0, cap);

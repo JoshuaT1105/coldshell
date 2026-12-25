@@ -31,21 +31,21 @@ export async function mount(el: HTMLElement, st: Store) {
   const key = (cls: string) => { const k = s('svg', { width: 34, height: 12, 'aria-hidden': 'true' }); k.append(s('path', { d: 'M1 6H33', class: cls })); return k; };
   const whiteRow = h('div', {}, key('white'), h('span', {}, 'Ordinary white paint'), vWhite);
   const readout = h('div', { class: 'readout' }, h('p', { class: 'wave' }, rWave, rKind), h('div', { class: 'vals' }, h('div', {}, key('you'), h('span', {}, 'Your paint'), vYou), whiteRow, skyRow));
-  const hint = h('p', { class: 'note' }, 'Slide along the chart, or use the arrow keys, to read any wavelength.');
+  const hint = h('p', { class: 'note' }, 'Slide along the chart, or use the arrow keys, to read any point. The sideways scale is the wavelength, which is the length of the light or heat wave.');
   const whitePreset = fromPreset(PRESETS.find(p => p.id === 'white')!.r), compareText = h('p'), compare = h('div', { hidden: true }, h('h3', {}, 'How ordinary white paint compares'), compareText);
   const weather = segmented('Weather', SCENES.map(q => ({ id: q.id, name: q.name })), st.scene.id, id => st.setScene(SCENES.find(q => q.id === id)!));
   const bTitle = h('h3'), bText = h('p'), bBox = h('div', { class: 'bars' });
   const { button, sheet } = closer('How a roof can be colder than the air', [
-    h('p', {}, 'Every roof soaks up some sunlight and gives off invisible heat of its own. The two sit at different wavelengths, so one paint can send sunlight back and still give off heat well.'),
-    h('p', {}, 'Water vapour and carbon dioxide catch most of that heat and send it back down. Between about 8 and 13 µm, dry air lets it through, all the way to space. Humid air narrows that gap.'),
-    h('h3', {}, 'What the paint does at every wavelength'),
+    h('p', {}, 'Every roof soaks up some sunlight and gives off invisible heat of its own. Sunlight comes in short waves and this heat leaves in long ones, so one paint can send sunlight back and still give off heat well.'),
+    h('p', {}, 'Water vapour and carbon dioxide in the air catch most of that heat and send it back down. Waves about 8 to 13 µm long slip through dry air, all the way to space. (1 µm is a thousandth of a millimetre.) Humid air narrows that gap.'),
+    h('h3', {}, 'What the paint does to each kind of light and heat'),
     weather.el, box, readout, hint,
     compare, bTitle, bBox, bText,
     h('h3', {}, 'How to read the charts'),
     h('p', {}, 'Sunlight and heat are drawn to separate scales, so compare where they sit and ignore their sizes. The heat is drawn for a roof at 30\u00a0°C (86\u00a0°F). The floating slab of sky on the page is the same sky data: the more heat it stops at a wavelength, the thicker the slab.'),
     h('p', {}, `Ordinary white paint here is ${pct(whitePreset.fillers.find(f => f.id === 'rutile')!.share)} titanium dioxide in a ${whitePreset.thickness / 1000}\u00a0mm coat. Both paint curves are predictions, and `, h('a', { href: '#proof' }, 'Proof'), ' shows how far off the model tends to be.'),
     h('p', {}, 'Sunlight is ', link('ASTM G173 AM1.5', 'https://doi.org/10.1520/G0173-03R20'), '. The sky is a cloudless ', link('LOWTRAN7', 'https://github.com/space-physics/lowtran'), ' atmosphere, looking straight up.'),
-  ], 'See the full chart');
+  ], 'See the full chart of light and heat');
   slot('spectrum', 'acts').append(button); el.append(sheet);
 
   let shown = Float64Array.from(st.film.rNormal), white: Film | null = null, open = openness(sky, st.scene.w.waterMm), at = lam.findIndex(l => l >= 0.4), raf = 0, visible = false;
@@ -77,14 +77,14 @@ export async function mount(el: HTMLElement, st: Store) {
     svg.append(area(heatNodes.map(i => [X(lam[NS + i]), cTop + cH * (1 - open[i])] as [number, number]), 'ceiling', cTop));
     let rays = ''; for (let x = X(4.4); x < W - R; x += small ? 6 : 9) { const u = LO * (HI / LO) ** ((x - L) / (W - L - R)), i = heatNodes.find(j => lam[NS + j] >= u); if (i !== undefined && open[i] > 0.35) rays += `M${x.toFixed(1)} ${(Y(glow(u, ROOF_K) * u / gp * 0.72 * open[i]) - 7).toFixed(1)}V${(cTop + cH * (1 - open[i]) + 5).toFixed(1)}`; }
     svg.append(s('path', { class: 'rays', d: rays }));
-    text(x4 - 10, cTop + (small ? 18 : 26), small ? 'The sky, as heat' : 'The sky above,', { 'text-anchor': 'end' }); text(x4 - 10, cTop + (small ? 36 : 46), small ? 'meets it' : 'as heat meets it', { 'text-anchor': 'end' });
+    text(x4 - 10, cTop + (small ? 18 : 26), 'White gaps in the sky', { 'text-anchor': 'end' }); text(x4 - 10, cTop + (small ? 36 : 46), 'let heat out', { 'text-anchor': 'end' });
 
     for (const v of [0, 0.25, 0.5, 0.75, 1]) { svg.append(s('path', { class: v ? 'grid' : 'axis', d: `M${L} ${Y(v)}H${W - R}` })); text(L - 7, Y(v) + 5, pct(v), { 'text-anchor': 'end' }); }
     for (let i = 0; i < NS - 1; i++) if (lam[i] >= 0.38 && lam[i] < 0.77) svg.append(s('rect', { x: X(lam[i]), y: bottom + 1, width: X(lam[i + 1]) - X(lam[i]) + 0.6, height: strip, fill: spectralColour(lam[i] * 1000, xyz[i], xyz[NS + i], xyz[2 * NS + i]) }));
     for (const u of small ? [0.3, 1, 2, 4, 10, 25] : [0.3, 0.5, 1, 2, 3, 5, 8, 13, 25]) { svg.append(s('path', { class: 'axis', d: `M${X(u)} ${bottom}v${strip + 5}` })); text(X(u), bottom + strip + 20, `${u}`, { 'text-anchor': u === LO ? 'start' : u === HI ? 'end' : 'middle' }); }
     text(W - R, bottom + strip + 38, small ? 'wavelength, µm' : 'wavelength in µm, thousandths of a millimetre', { 'text-anchor': 'end', class: 'soft' });
     text(X(0.38), bottom + strip + 38, small ? 'light we see' : 'the light we can see', { class: 'soft' });
-    text(L, top - (small ? 14 : 12), 'Share reflected', { class: 'soft' });
+    text(L, top - (small ? 14 : 12), 'Share sent back', { class: 'soft' });
 
     const midSun = X(0.66), sunY = Y(0.26), hx = X(tight ? 10.5 : 17.4), hy = tight ? Y(0.8) : Y(0.42);
     const sunT = [text(midSun, sunY, 'Sunlight', { class: 'big sunt', 'text-anchor': 'middle' }), text(midSun, sunY + 19, 'coming in', { class: 'sunt', 'text-anchor': 'middle' })];
@@ -98,7 +98,7 @@ export async function mount(el: HTMLElement, st: Store) {
     const ideal = s('path', { class: 'ideal', d: `M${X(LO)} ${Y(1)}H${X(4)}V${Y(0)}H${W - R}` });
     const cursor = s('path', { class: 'cursor' }), dw = s('circle', { r: 5, class: 'dw' }), dy = s('circle', { r: 6.5, class: 'dy' });
     svg.append(ideal, wl, halo, yl);
-    (tight ? ['Ideal'] : ['Ideal:', 'white,', 'then black']).forEach((t, i) => text(X(4) + 8, Y(0.92) + 18 * i, t, { class: 'soft idealt' }));
+    (tight ? ['Perfect'] : ['Perfect', 'paint']).forEach((t, i) => text(X(4) + 8, Y(0.92) + 18 * i, t, { class: 'soft idealt' }));
     const youT = text(0, 0, 'Your paint', { class: 'youT' }), whiteT = text(0, 0, 'Ordinary white paint', { class: 'whiteT' });
     svg.append(...sunT, cursor, dw, dy); // names stay readable where a line runs through them
     const line = (v: ArrayLike<number>) => { let d = ''; for (let i = 0; i < NW && lam[i] <= HI; i++) d += `${i ? 'L' : 'M'}${X(lam[i]).toFixed(1)} ${Y(v[i]).toFixed(1)}`; return d; };
@@ -121,9 +121,9 @@ export async function mount(el: HTMLElement, st: Store) {
       cursor.setAttribute('d', `M${x} ${top - 6}V${bottom + strip}`); dy.setAttribute('cx', String(x)); dy.setAttribute('cy', String(Y(shown[at])));
       const w = white && !isWhite() ? white.rNormal[at] : null; dw.style.display = w === null ? 'none' : ''; if (w !== null) { dw.setAttribute('cx', String(x)); dw.setAttribute('cy', String(Y(w))); }
       const wave = `${u < 10 ? u.toFixed(2) : u.toFixed(1)} µm`, what = kind(u, o);
-      rWave.textContent = wave; rKind.textContent = what; vYou.textContent = `reflects ${pct(v)}`; whiteRow.hidden = w === null; if (w !== null) vWhite.textContent = `reflects ${pct(w)}`;
+      rWave.textContent = wave; rKind.textContent = what; vYou.textContent = `sends back ${pct(v)}`; whiteRow.hidden = w === null; if (w !== null) vWhite.textContent = `sends back ${pct(w)}`;
       skyRow.hidden = o < 0; vSky.textContent = `lets ${pct(o)} out`;
-      svg.setAttribute('aria-valuenow', String(at)); svg.setAttribute('aria-valuetext', `${wave}. ${what}. Your paint reflects ${pct(v)}.${w === null ? '' : ` Ordinary white paint reflects ${pct(w)}.`}${o < 0 ? '' : ` The sky lets through ${pct(o)}.`}`);
+      svg.setAttribute('aria-valuenow', String(at)); svg.setAttribute('aria-valuetext', `${wave}. ${what}. Your paint sends back ${pct(v)}.${w === null ? '' : ` Ordinary white paint sends back ${pct(w)}.`}${o < 0 ? '' : ` The sky lets through ${pct(o)}.`}`);
     };
     const last = NS + heatNodes[heatNodes.length - 1];
     const move = (e: PointerEvent) => {
@@ -149,7 +149,7 @@ export async function mount(el: HTMLElement, st: Store) {
     compare.hidden = !white || isWhite(); if (!white || compare.hidden) return;
     const mine = soaked(lam, sun, f), other = soaked(lam, sun, white), sum = (b: Record<string, number>) => Object.values(b).reduce((a, v) => a + v, 0), w = (v: number) => `${Math.round(v)}\u00a0W`;
     const [band, theirs] = Object.entries(other).sort((a, b) => Math.abs(b[1] - mine[b[0]]) - Math.abs(a[1] - mine[a[0]]))[0];
-    compareText.textContent = `Out of every 1,000 W of sunlight, ordinary white paint would soak up ${w(sum(other))} and this one ${w(sum(mine))}. The biggest difference is in ${band}: ${w(theirs)} against ${w(mine[band])}. This counts light from every direction, so it is slightly more than the recipe panel suggests.`;
+    compareText.textContent = `Out of every 1,000 W of sunlight, ordinary white paint would soak up ${w(sum(other))} and your paint ${w(sum(mine))}. The biggest difference is in ${band}: ${w(theirs)} against ${w(mine[band])}. This counts light from every direction, so it is slightly more than the recipe panel suggests.`;
   }
   function bars() {
     if (!Number.isFinite(st.result.surfaceC)) return;
@@ -158,8 +158,8 @@ export async function mount(el: HTMLElement, st: Store) {
     bTitle.textContent = `The roof settles at ${st.temp(st.result.surfaceC)}, where heat in equals heat out`;
     bText.textContent = `${b.bounced > 0.5 ? `Another ${Math.round(b.bounced)} W/m² of sunlight bounces off, so it is left out of the bars. ` : ''}${d < -0.05 ? `The paint settles ${st.delta(-d)} below the air, so the air keeps warming it.` : d > 0.05 ? `The paint settles ${st.delta(d)} above the air, so the wind carries heat away.` : 'The paint settles at the temperature of the air.'} Other published formulas for the heat of a clear sky run up to about 20 W/m² higher, which would leave it a little warmer.${st.scene.w.sun > 0 ? ` In an outdoor test at peak sun, a real cooling film ran ${st.delta(NOON_GAP)} warmer than this model.` : ''}`;
     type Part = { name: string; w: number; cls: string };
-    const into: Part[] = [{ name: 'Heat from the sky', w: b.sky, cls: 'c-sky' }, { name: 'Warmth from the air', w: Math.max(0, b.air), cls: 'c-air' }, { name: 'Sunlight absorbed', w: b.sun, cls: 'c-sun' }].filter(p => p.w >= 0.5);
-    const out: Part[] = [{ name: 'Its own heat glow', w: b.own, cls: 'c-own' }, { name: 'Carried off by the air', w: hot ? -b.air : 0, cls: 'c-air' }].filter(p => p.w >= 0.5);
+    const into: Part[] = [{ name: 'Heat from the sky', w: b.sky, cls: 'c-sky' }, { name: 'Warmth from the air', w: Math.max(0, b.air), cls: 'c-air' }, { name: 'Sunlight soaked up', w: b.sun, cls: 'c-sun' }].filter(p => p.w >= 0.5);
+    const out: Part[] = [{ name: 'Heat the roof gives off', w: b.own, cls: 'c-own' }, { name: 'Heat carried off by the air', w: hot ? -b.air : 0, cls: 'c-air' }].filter(p => p.w >= 0.5);
     const total = (p: Part[]) => p.reduce((a, q) => a + q.w, 0), W = Math.floor(bBox.clientWidth), H = 330, base = H - 30, max = Math.max(total(into), total(out)), k = (base - 8) / max, bw = Math.min(88, W * (W < 320 ? 0.12 : 0.17)), mid = W / 2, gap = 5;
     const room = mid - gap - bw - 24, fit = (n: string) => { if (n.length * 7.9 <= room) return [n]; const w = n.split(' '), c = Math.ceil(w.length / 2); return [w.slice(0, c).join(' '), w.slice(c).join(' ')]; }, tall = [...into, ...out].some(p => fit(p.name).length > 1) ? 60 : 44;
     if (W < 200) return;

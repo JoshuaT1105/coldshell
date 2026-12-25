@@ -1,7 +1,7 @@
 /** Paint tins cut open: the dry contents for one square metre of roof, all tins to one scale, with the numbers underneath. */
 import { type Recipe } from '../core/types.ts';
 import { h, s } from '../ui/dom.ts';
-import { FILLERS } from '../ui/recipe.ts';
+import { FILLERS, mm } from '../ui/recipe.ts';
 import { footprint, mass, parts, solids, type PartId } from './search-model.ts';
 
 const COLOR: Record<PartId, string> = { calcite: FILLERS.calcite.color, glass: FILLERS.glass.color, rutile: FILLERS.rutile.color, barite: FILLERS.barite.color, iron: FILLERS.iron.color, acrylic: '#fff' };
@@ -37,8 +37,8 @@ export function tins(cols: Column[]): HTMLElement {
         const size = cols.map((_, i) => ps[i].find(p => p.id === id));
         return row(h('span', { class: 'mat' }, h('i', { style: `background:${COLOR[id]}` }), h('span', {}, LABEL[id], h('small', {}, size.some(p => p?.d50) ? 'share, grain size' : 'share'))), size.map(p => p && p.share > 0 ? h('span', {}, `${g(p.grams)} g`, h('small', {}, `${+(p.share * 100).toFixed(1)}%${p.d50 ? ', ' : ''}`, p.d50 ? h('span', { class: 'nb' }, `${p.d50.toFixed(2)}\u00a0µm`) : '')) : 'none'));
       }),
-      row('Dry thickness', cols.map(c => `${Math.round(c.r.thickness)} µm`)),
+      row('Thickness when dry', cols.map(c => mm(Math.round(c.r.thickness)))),
       row('Dry weight', cols.map(c => `${Math.round(mass(c.r) * 1000)} g`), 'sum'),
-      row('Raw-material carbon, kg CO₂e', cols.map(c => { const f = footprint(c.r); return f === null ? 'no figure' : f.toFixed(2); }), 'sum'),
-      row('Cooling at air temperature', cols.map(c => h('span', {}, c.power, h('small', {}, c.range))), 'sum')));
+      row('Carbon footprint, kg CO₂e', cols.map(c => { const f = footprint(c.r); return f === null ? 'no figure' : f.toFixed(2); }), 'sum'),
+      row('Cooling power, when as warm as the air', cols.map(c => h('span', {}, c.power, h('small', {}, c.range))), 'sum')));
 }

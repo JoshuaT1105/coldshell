@@ -2,7 +2,7 @@
 import { NOON_GAP, SCENES, type Store } from '../store.ts';
 import type { Recipe } from '../core/types.ts';
 import { closer, h, whenVisible } from '../ui/dom.ts';
-import { fromPreset, PRESETS } from '../ui/recipe.ts';
+import { fromPreset, mm, PRESETS } from '../ui/recipe.ts';
 import { CoatChart } from './shell-coats.ts';
 import { about, bill, COATS, COAT_UM, DARKNESS, eggs, matchShade, roofsPerYear, shellKg, type Shade } from './shell-model.ts';
 import { slot } from '../page/words.ts';
@@ -44,7 +44,7 @@ export function mount(el: HTMLElement, st: Store) {
     risk.hidden = !n; risk.textContent = `The biggest risk is dull shell. Egg and oyster shell coatings that others made sent back ${Math.round(LOW * 100)} to ${pct(HIGH)} of sunlight. At ${pct(LOW)}, the roof in our model gets hotter than the noon air.`;
     sums.replaceChildren(n ? `A 100 m² roof would take about ${about(shell, 3)}\u00a0kg of ground shell. ` : '', 'An egg weighs about 60 g and a tenth of that is shell, so each one gives 6\u00a0g. The picture shows them all, 30 to a tray, at the same scale as the person. Egg-processing plants threw out about ', a('2.3 million tonnes of shell', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/'), ' in 2018.', n ? ` Collected and cleaned, all of it would cover about ${million(roofsPerYear(r))} roofs like this one.` : '');
     const known = Number.isFinite(b.coat.ours);
-    carbon.textContent = known ? `With the acrylic binder counted too, this whole dry coat comes to about ${kg(b.coat.ours)} of CO₂e, against ${kg(b.coat.white)} for ordinary white paint 200\u00a0µm thick.` : 'We found no trustworthy carbon figure for one of the powders in this recipe, so we give no total for the coat.';
+    carbon.textContent = known ? `With the acrylic binder counted too, this whole dry coat comes to about ${kg(b.coat.ours)} of CO₂e, against ${kg(b.coat.white)} for ordinary white paint ${mm(WHITE.thickness)} thick.` : 'We found no trustworthy carbon figure for one of the powders in this recipe, so we give no total for the coat.';
     const row = (name: string, cost: string, co2: number) => h('tr', {}, h('th', { scope: 'row' }, name), h('td', {}, cost), h('td', { class: 'num' }, kg(co2), h('i', { style: `width:${(100 * co2 / Math.max(b.tio2.co2, b.lime.co2, b.shell.co2)).toFixed(1)}%` })));
     rows.replaceChildren(...(n ? [row(`${kg(shell)} of eggshell, this recipe`, 'No price found', b.shell.co2), row(`${kg(shell)} of limestone instead`, `${usd(b.lime.usd[0])} to ${usd(b.lime.usd[1])}`, b.lime.co2)] : []), row(`${kg(b.tio2.kg)} of titanium dioxide, in ordinary white paint`, usd(b.tio2.usd), b.tio2.co2));
   };
@@ -57,7 +57,7 @@ export function mount(el: HTMLElement, st: Store) {
     tail.textContent = `The shaded bands add ${st.delta(NOON_GAP)}, which is how much warmer a real barium sulfate film ran than this model at noon. The weather here is always a clear summer noon with ${st.temp(NOON.airC, 0)} air. Click, drag or use the arrow keys to set your thickness.`;
     real[0].more.textContent = `Outdoors in Texas it ran ${st.delta(4.1)} colder than the air around midday, under a clear plastic cover.`;
     const none = !shellKg(st.recipe);
-    real.forEach(({ q, out }) => { const m = shades && matchShade(shades, q.r); out.textContent = none ? 'No shell in this recipe to darken.' : !shades ? 'Working it out' : m ? `Our roof would be ${span(m.d)}.` : 'This recipe cannot reach that, however clean the shell.'; });
+    real.forEach(({ q, out }) => { const m = shades && matchShade(shades, q.r); out.textContent = none ? 'No shell in this recipe to darken.' : !shades ? 'Working out how warm our roof would be.' : m ? `Our roof would be ${span(m.d)}.` : 'This recipe cannot reach that, however clean the shell.'; });
     realIntro.textContent = `Others have measured how much sunlight real shell coatings reflect, and our idea builds on their work. Theirs are different materials from our paint. So we darkened the shell in our model until this recipe reflected the same share, then worked out the roof at summer noon. The warmer figure in each range adds the ${st.delta(NOON_GAP)} that a real film ran warmer than this model at noon.`;
   };
 

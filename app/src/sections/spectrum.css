@@ -30,7 +30,7 @@
 #spectrum .dw { fill: #fff; stroke: var(--ink); stroke-width: 2; }
 #spectrum .readout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 40px; align-items: center; min-height: 84px; }
 #spectrum .wave b { display: block; font: 650 32px/1.1 var(--display); }
-#spectrum .vals > div { display: grid; grid-template-columns: 34px auto 7em; gap: 12px; align-items: center; }
+#spectrum .vals > div { display: grid; grid-template-columns: 34px auto 8.6em; gap: 12px; align-items: center; }
 #spectrum .vals > div[hidden] { display: none; }
 #spectrum .vals b { text-align: right; }
 #spectrum .hole { width: 34px; height: 12px; border: 3px solid var(--horizon); border-bottom: 0; }

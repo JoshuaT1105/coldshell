@@ -105,8 +105,8 @@ export class Chart {
     const xs = v.xMax > 0.9 ? 0.2 : v.xMax > 0.5 ? (small ? 0.2 : 0.1) : 0.1;
     for (let t = 0; t <= v.xMax + 1e-9; t += xs) this.text(t.toFixed(1), this.X(t), y1 + 17, t === 0 ? 'left' : 'center', 400, SOFT, 14);
     this.rule(x0, y1, x1, y1, SOFT);
-    this.text(small ? 'Cooling at air temperature, W/m²' : 'Cooling power at air temperature, W per m²', 2, 12, 'left', 600, INK, 14);
-    this.text(v.axis === 'foot' ? (small ? 'Raw-material carbon, kg CO₂e per m²' : 'Raw-material carbon of the dry paint, kg CO₂e per m² of roof') : (small ? 'Dry paint, kg per m²' : 'Weight of the dry paint, kg per m² of roof'), x1, y1 + 40, 'right', 600, INK, 14);
+    this.text(small ? 'Cooling power, W per m²' : 'Cooling power when the roof is as warm as the air, W per m²', 2, 12, 'left', 600, INK, 14);
+    this.text(v.axis === 'foot' ? (small ? 'Carbon footprint, kg CO₂e per m²' : 'Carbon footprint of the raw materials, kg CO₂e per m² of roof') : (small ? 'Dry paint, kg per m²' : 'Weight of the dry paint, kg per m² of roof'), x1, y1 + 40, 'right', 600, INK, 14);
     if (v.yMin < 0) { const foot = v.axis === 'foot'; this.text('Colder than the air', foot ? x1 - 6 : x0 + 8, pad.t + 14, foot ? 'right' : 'left', 400, SOFT, 14); if (y1 - this.Y(0) > 40) this.text('Warmer than the air', x1 - 6, y1 - 14, 'right', 400, SOFT, 14); }
   }
   /** One base line, and which way is good, in words. */

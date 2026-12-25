@@ -3,7 +3,7 @@ import type { Store } from '../store.ts';
 import type { Recipe } from '../core/types.ts';
 import { airOf, pvcOf } from '../core/types.ts';
 import { closer, h, segmented, slider, whenVisible } from '../ui/dom.ts';
-import { FILLERS } from '../ui/recipe.ts';
+import { FILLERS, mm } from '../ui/recipe.ts';
 import { eight, field, key, reflectance, responsive, scattering, tornado, eggs, pores, tiles, type Coating, type FieldTest, type Knob, type Sample } from './proof-charts.ts';
 
 interface Data {
@@ -46,13 +46,13 @@ export async function mount(el: HTMLElement, st: Store) {
   const show = () => {
     fitN.textContent = points(miss());
     fitT.textContent = `points off, typically, ${air < .005 ? `with no air in the paint. The textbook model leaves the air out too, and misses by ${points(S.rms_two_phase_independent, 0)}` : Math.abs(air - AIR) < .003 && Math.abs(order - ORDER) < .003 ? 'with the setting used everywhere on this page' : 'with your setting'}.`;
-    chart.label(`Sunlight reflected by eight paints, measured and modelled. ${D.reflectance.map((p, i) => `${p.paint} ${p.thickness} micrometres: measured ${points(p.measured)}%, model ${points(now[i])}%, textbook ${points(p.textbook)}%`).join('; ')}.`); chart.redraw();
+    chart.label(`Sunlight reflected by eight paints, measured and modelled. ${D.reflectance.map((p, i) => `${p.paint} ${mm(p.thickness)}: measured ${points(p.measured)}%, model ${points(now[i])}%, textbook ${points(p.textbook)}%`).join('; ')}.`); chart.redraw();
   };
   const solve = async (step: number) => { const id = ++seq; const r = await Promise.all(D.reflectance.map(p => st.engine.solve(paper(p, air, order), step))); if (id !== seq) return false; now = r.map(f => f.rSolar); show(); return true; };
   let busy = false, dirty = false;
   const drag = async () => { if (busy) { dirty = true; return; } busy = true; do { dirty = false; await solve(4); } while (dirty); busy = false; };
   const changed = (isLive: boolean) => { checked = true; void drag(); clearTimeout(timer); timer = window.setTimeout(async () => { dirty = false; /* or a queued preview would replace this full solve */ if (await solve(1)) live.textContent = `With ${(air * 100).toFixed(1)}% air and a spread of ${order.toFixed(2)}, the model is typically off by ${pts(miss())}.`; }, isLive ? 200 : 0); };
-  const airS = slider({ id: 'proof-air', label: 'Air voids in all eight', min: 0, max: .6, step: .002, value: AIR, fmt: v => `${(v * 100).toFixed(1)}%`, hint: '43.8% was measured on a similar coating, not on these', on: (v, l) => { air = v; changed(l); } });
+  const airS = slider({ id: 'proof-air', label: 'Trapped air in all eight paints', min: 0, max: .6, step: .002, value: AIR, fmt: v => `${(v * 100).toFixed(1)}%`, hint: '43.8% was measured on a similar coating, not on these', on: (v, l) => { air = v; changed(l); } });
   const ordS = slider({ id: 'proof-order', label: 'How evenly grains spread', min: 0, max: 1, step: .01, value: ORDER, fmt: v => v < .02 ? 'clustered' : v > .98 ? 'evenly spread' : v.toFixed(2), hint: '0 is clustered, 1 is perfectly spread', on: (v, l) => { order = v; changed(l); } });
   const back = h('button', { type: 'button', class: 'btn', onclick: () => { air = AIR; order = ORDER; airS.set(AIR); ordS.set(ORDER); changed(false); } }, 'Back to the shared setting');
   const zoom = segmented('Chart scale', [{ id: 'full', name: 'Full scale' }, { id: 'close', name: 'Close up' }], 'full', v => { close = v === 'close'; chart.redraw(); });
@@ -61,11 +61,11 @@ export async function mount(el: HTMLElement, st: Store) {
   const carryH = h('strong'), carryT = h('span'), ours = h('p', { class: 'lede' });
   const carry = () => {
     const r = st.recipe, on = r.fillers.filter(f => f.share > .001), pvc = pvcOf(r), why: string[] = [];
-    if (!on.length) why.push('it has no filler at all');
+    if (!on.length) why.push('it has no powder in it at all');
     const none = on.filter(f => f.id === 'glass' || f.id === 'iron').map(f => FILLERS[f.id].name.toLowerCase()); if (none.length) why.push(`no measured paint with ${none.join(' or ')} was available to compare with`);
     if (on.some(f => f.id === 'rutile')) why.push(`the model makes titanium dioxide scatter light about ${D.scattering.tio2_model.toFixed(1)} times too strongly`);
-    if (on.length && (pvc < .5 || pvc > .7)) why.push(pvc < .5 ? 'its filler share is well below the 60% that was tested, where the model runs too low' : 'its filler share is above the 60% that was tested');
-    if (r.thickness < 95 || r.thickness > 405) why.push('its thickness is outside the tested 98 to 400 µm');
+    if (on.length && (pvc < .5 || pvc > .7)) why.push(pvc < .5 ? 'its share of powder is well below the 60% that was tested, where the model runs too low' : 'its share of powder is above the 60% that was tested');
+    if (r.thickness < 95 || r.thickness > 405) why.push('its thickness is outside the tested 0.098 to 0.4 mm');
     if (on.some(f => f.d50 < .35 || f.d50 > 1)) why.push('its grains are far from the tested sizes of 0.5 to 0.7 µm');
     if (on.some(f => f.id === 'calcite') && r.impurityK > 1e-6) why.push('real shell colour has not been measured for this model');
     if (Math.abs(airOf(r) - AIR) > .1) why.push('its air content is far from the one measured value used here');
@@ -95,7 +95,7 @@ export async function mount(el: HTMLElement, st: Store) {
     gapP.textContent = `At peak sun in Indiana our main estimate was colder than measured both times: by ${deg(film, 0)} for one film, and by up to ${deg(paint, 0)} for the other, whose reading is a lower limit. The Texas eggshell film came out right at midday, ${deg(eggDay.predicted)} predicted and ${deg(eggDay.measured)} measured. Read our daytime temperatures as close to a best case.`;
     maths.textContent = `${deg(C.heat_dT, 2)} at most`;
     shellT.replaceChildren(shellRow(['Our paint in the model'], base.R, base.dT), shellRow(['Porous eggshell film, ', cite('wu', 'Wu 2023')], egg.wu.measured, egg.wu.dT), shellRow(['Starch and eggshell coating, ', cite('song', 'Song 2025')], egg.song.measured, egg.song.dT), shellRow(['Oyster-shell film, ', cite('oyster', 'Polymers 2025')], egg.oyster.measured, egg.oyster.dT));
-    dark.textContent = `The bar for shell residue covers a light tint only. Shell as dark as the oyster film would move the roof from ${side(base.dT)} than the air to ${side(egg.oyster.dT)}.`;
+    dark.textContent = `The bar for shell colour covers a light tint only. Shell as dark as the oyster film would move the roof from ${side(base.dT)} than the air to ${side(egg.oyster.dT)}.`;
     dropC.redraw(); torn.redraw();
   };
   st.on('unit', units); units();
@@ -105,7 +105,7 @@ export async function mount(el: HTMLElement, st: Store) {
   const f3 = D.scattering.typical_factor, pub = D.published;
 
   // ---- the picture on the page: the stored results at the shared setting, whatever the sliders in the sheet say
-  const pic = responsive(`Sunlight sent back by eight paints. ${D.reflectance.map(p => `${p.paint === 'calcite' ? 'Calcium carbonate' : 'Barium sulfate'}, ${p.thickness} micrometres thick: measured ${points(p.measured)}%, our model ${points(p.predicted)}%, textbook model ${points(p.textbook)}%`).join('; ')}.`, eight(D.reflectance));
+  const pic = responsive(`Sunlight sent back by eight paints. ${D.reflectance.map(p => `${p.paint === 'calcite' ? 'Calcium carbonate' : 'Barium sulfate'}, ${mm(p.thickness)} thick: measured ${points(p.measured)}%, our model ${points(p.predicted)}%, textbook model ${points(p.textbook)}%`).join('; ')}.`, eight(D.reflectance));
   whenVisible(pic.el, () => pic.el.classList.add('seen'), undefined, '-22% 0px');
 
   const test = closer('Test the model with your own settings', [
@@ -115,21 +115,21 @@ export async function mount(el: HTMLElement, st: Store) {
     key(['ring', 'measured in a lab'], ['dot', 'our model'], ['range', 'our range if air and packing are uncertain'], ['cross', 'textbook model, no air']), live,
 
     h('h3', {}, 'How far can we trust this result?'),
-    h('p', {}, 'The two papers did not report how much air their paint held, so this shows that the model can match them. It does not prove the model right. All eight share one air value, ', cite('alh', 'measured on a similar coating'), '. We picked the middle packing setting after seeing that the two extremes bracket most of the data.'),
+    h('p', {}, 'The two papers did not report how much air their paint held, so this shows that the model can match them. It does not prove that the model is right. All eight share one air value, ', cite('alh', 'measured on a similar coating'), '. We picked the middle packing setting after seeing that the two extremes bracket most of the data.'),
     h('p', {}, `Tuned on one paper and tried on the other, the model misses by ${points(S.rms_cross[0])} and ${points(S.rms_cross[1])} points. Guessing the average of all eight would miss by ${points(S.rms_if_you_just_guess_the_average)}, so the strongest evidence is the gap to the model without air. “Typically” means the root mean square, an average that counts big misses more.`),
     h('p', {}, carryH, carryT),
     h('p', { class: 'note' }, 'Measurements: ', cite('li2020', 'Li et al. 2020'), ' and ', cite('li2021', 'Li et al. 2021'), ', each about ±0.5 points. Published programs add an empirical correction and beat the textbook model: ', cite('fos', 'FOS'), ` gives ${points(pub.fos.model)}% for a similar 200 µm barium sulfate paint measured at ${points(pub.fos.measured)}%, and the calcium carbonate paint’s authors got ${points(pub.li2020.model)}% against ${points(pub.li2020.measured)}%.`),
 
-    h('h3', {}, `In a harder test, our model was off by ${f3.model.toFixed(1)} times`),
+    h('h3', {}, `In a harder test, our model was typically off by ${f3.model.toFixed(1)} times`),
     h('p', {}, `For six other coatings, one lab measured both the air and how strongly the paint scatters light. The textbook model is off by ${f3.two_phase.toFixed(1)} times on average, and the lab’s own model, which adds air, by ${f3.paper_three_phase.toFixed(1)}. Ours also counts how closely the grains crowd together, which `, cite('alh', 'their preprint'), ' suggests as future work.'),
     key(['dot', 'our model'], ['cross', 'textbook model']), scat.el,
     h('p', {}, `We are ${D.scattering.tio2_model.toFixed(1)} times too strong for titanium dioxide, the pigment in white paint, and too weak for barium sulfate. So our comparisons lean in favour of ordinary white paint.`),
     h('p', { class: 'note' }, 'Averaged over 0.45 to 2.45 µm. Labels give the filler and its share of the solids. We read the measured curves off the preprint’s figures.'),
 
-    h('h3', {}, `Outdoors, ${num[ok(drops)]} of ${num[drops.length]} temperatures fit, but only ${num[ok(pw)]} of ${num[pw.length]} cooling powers did`),
+    h('h3', {}, `Outdoors, our model got ${num[ok(drops)]} of ${num[drops.length]} temperatures right, but only ${num[ok(pw)]} of ${num[pw.length]} cooling powers`),
     h('p', {}, 'Other groups put films outside. We looked up the weather for those hours and predicted what their instruments should have read, with no tuning. The ranges are wide because wind losses were not reported.'),
     key(['ring', 'measured outdoors'], ['range', 'predicted range, with a line at our main estimate']), dropC.el, h('p', {}, gapP),
-    h('h4', {}, `Of the cooling powers, ${num[ok(pw)]} fit, ${num[high(pw)]} came out too high and ${num[pw.length - ok(pw) - high(pw)]} too low`), powC.el,
+    h('h4', {}, `Of the ${num[pw.length]} cooling powers, we got ${num[ok(pw)]} right, ${num[high(pw)]} too high and ${num[pw.length - ok(pw) - high(pw)]} too low`), powC.el,
     h('p', {}, `At night the eggshell film’s heater read ${Math.round(night.measured)} W/m². Even a perfectly black surface could lose only about ${night.black} W/m² under the sky in the weather record. Its test date was not given, so the real sky may have been drier.`),
     h('p', {}, `In Reno the same lab measured ${reno[0].measured} W/m² over a day for one film and ${reno[1].measured} W/m² at night for another, days apart, though their reported heat emission differs by only 0.02. The model expects about ${Math.round(reno[0].predicted)} and ${Math.round(reno[1].predicted)}.`),
     h('p', { class: 'note' }, 'Measurements: ', cite('li2020', 'Li et al. 2020'), ', ', cite('li2021', 'Li et al. 2021'), ', ', cite('wu', 'Wu et al. 2023'), '. Weather: ', cite('power', 'NASA POWER'), '. Each film sat under a plastic wind cover, so the range covers wind losses from 3 to 10 W/m²K. It also allows up to 20 W/m² more heat from the sky.'),
@@ -147,15 +147,15 @@ export async function mount(el: HTMLElement, st: Store) {
   ], 'Test the model yourself');
 
   const limits = closer('Limits and sources', [
-    h('p', {}, 'Eight ways this model can be wrong, and what would settle it.'),
+    h('p', {}, 'Here are eight ways our numbers can be wrong, and what would settle it.'),
     h('ol', { class: 'wrong' },
       wrong('We have not made this paint', 'Every number for our eggshell paint is a prediction, and it assumes shell washed clean and ground fine.'),
       wrong('Real shell may be darker', 'Other groups have measured shell coatings, and none was as bright as our prediction. The table below shows them.'),
-      wrong('The air content is a guess', 'We could check it for only six coatings, all from one lab. A water-based eggshell paint may dry denser, and denser is worse.'),
+      wrong('The amount of trapped air is a guess', 'We could check it for only six coatings, all from one lab. A water-based eggshell paint may dry denser, and denser is worse.'),
       wrong('Our model treats grains as smooth balls', 'Ground shell is jagged, and the calcium carbonate that was tested came as rods. We used balls with the same volume per surface.'),
-      wrong('Our model leaves out light that bounces off pores', 'Air only thins out the binder in this model. That is likely why paints with little filler come out too weak.'),
-      wrong('Our model gives off slightly too much heat', `In the sky’s gap a perfect emitter scores 1. We predict ${D.window.map(q => `${q.predicted.toFixed(2)} for ${q.paint.startsWith('CaCO3') ? 'the calcium carbonate' : 'the barium sulfate'} paint, measured at ${q.measured.toFixed(2)}`).join(', and ')}.`),
-      wrong('The sky may be warmer', 'Published formulas give up to 20 W/m² more heat from a clear sky than our table.'),
+      wrong('Our model leaves out light that bounces off the air pockets themselves', 'Air only thins out the binder in this model. That is likely why paints with little powder come out too weak.'),
+      wrong('Our model gives off slightly too much heat', `At the wavelengths that escape to space, a perfect surface scores 1. We predict ${D.window.map(q => `${q.predicted.toFixed(2)} for ${q.paint.startsWith('CaCO3') ? 'the calcium carbonate' : 'the barium sulfate'} paint, measured at ${q.measured.toFixed(2)}`).join(', and ')}.`),
+      wrong('The sky may send down more heat', 'Published formulas give up to 20 W/m² more heat from a clear sky than our table.'),
       wrong('Roofs get dirty', 'Dirt, algae, rain and chalking are left out of these comparisons.')),
     h('h3', {}, 'How bright other shell coatings were'),
     h('p', {}, 'The last column is what the model gives for the default roof at summer noon if our paint reflected only as much as theirs.'),

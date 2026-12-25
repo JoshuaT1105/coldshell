@@ -1,5 +1,6 @@
 /** Charts for the proof section. Every chart is drawn at its real pixel width and redrawn when that changes. */
 import { h, s } from '../ui/dom.ts';
+import { mm } from '../ui/recipe.ts';
 
 export interface Sample { paint: 'calcite' | 'barite'; thickness: number; substrate: number; measured: number; predicted: number; low: number; high: number; textbook: number }
 export interface Coating { name: string; air: number; thickness: number; model: number; textbook: number }
@@ -60,7 +61,7 @@ export function reflectance(rows: Sample[], live: () => number[], close: () => b
       y += wide ? 12 : 8;
       rows.forEach((r, i) => {
         if (r.paint !== p) return;
-        y += rh; const c = wide ? y - 8 : y - 2, m = now[i], name = `${r.thickness} µm coat`;
+        y += rh; const c = wide ? y - 8 : y - 2, m = now[i], name = `${mm(r.thickness)} thick`;
         if (wide) marks.push(text(0, c + 5, name, 'lab'), text(c1, c + 5, pc(r.measured), 'val', 'end'), text(c2, c + 5, pc(m), 'val model', 'end'));
         else marks.push(text(0, c - 15, name, 'lab'), text(w - 2, c - 15, `${pc(r.measured)}, ${pc(m)}`, 'val', 'end'));
         marks.push(line(left, c, w - right, c, 'row'), s('rect', { x: X(r.low) - 5, y: c - 5, width: X(r.high) - X(r.low) + 10, height: 10, rx: 5, class: 'm-range' }));
@@ -68,7 +69,7 @@ export function reflectance(rows: Sample[], live: () => number[], close: () => b
         marks.push(ring(X(r.measured), c), m >= a ? dot(X(m), c) : s('path', { d: `M${left + 9} ${c - 6}l-9 6l9 6z`, class: 'm-dot' }));
       });
     });
-    const end = y + 14; out.push(...axis(close() ? [.88, .92, .96, 1] : [.4, .5, .6, .7, .8, .9, 1], X, top + 6, end, v => `${Math.round(v * 100)}%`), ...marks, text(left, end + 40, close() ? 'Sunlight reflected. The textbook values are off to the left.' : 'Sunlight reflected', 'tick'));
+    const end = y + 14; out.push(...axis(close() ? [.88, .92, .96, 1] : [.4, .5, .6, .7, .8, .9, 1], X, top + 6, end, v => `${Math.round(v * 100)}%`), ...marks, text(left, end + 40, close() ? 'Share of sunlight sent back. The textbook values are off to the left.' : 'Share of sunlight sent back', 'tick'));
     return { height: end + 48, nodes: out };
   };
 }
@@ -104,10 +105,11 @@ export function field(rows: FieldTest[], quantity: 'drop' | 'power', fmt: (v: nu
 
 export function tornado(rows: Knob[], base: number, ticks: () => { v: number; t: string }[]) {
   return (w: number) => {
+    const plain = (t: string) => t.replace('Shell residue', 'Shell colour').replace('none', 'pure white'), size = (t: string) => t.replace(/^(\d+) µm$/, (_, v) => mm(+v));
     const wide = w >= 620, left = wide ? LABEL + 128 : 74, right = wide ? 128 : 92, rh = wide ? 32 : 50, lo = -8, hi = -2, X = (v: number) => left + (v - lo) / (hi - lo) * (w - left - right), marks: SVGElement[] = []; let y = 14;
     for (const r of rows) {
-      y += rh; const c = y - 9, a = X(r.dT[0]), b = X(r.dT[1]), L = Math.min(a, b), R = Math.max(a, b), [lt, rt] = a <= b ? [r.low, r.high] : [r.high, r.low];
-      marks.push(text(0, wide ? c + 5 : c - 15, r.input.replace(' um', ' µm').replace(/ \(order.*\)/, ''), 'lab'), s('rect', { x: L, y: c - 8, width: Math.max(2, R - L), height: 16, rx: 2, class: `g-${r.group}` }), text(L - 7, c + 5, lt, 'tick', 'end'), text(R + 7, c + 5, rt, 'tick'));
+      y += rh; const c = y - 9, a = X(r.dT[0]), b = X(r.dT[1]), L = Math.min(a, b), R = Math.max(a, b), ends = [r.low, r.high].map(r.input === 'Shell residue' ? plain : size), [lt, rt] = a <= b ? ends : [ends[1], ends[0]];
+      marks.push(text(0, wide ? c + 5 : c - 15, plain(r.input).replace(' um', ' µm').replace(/ \(order.*\)/, '').replace('Air voids', 'Trapped air').replace('Sky heat flux', 'Heat from the sky').replace('Dry thickness', 'Thickness when dry').replace('Calcite absorption', 'Light soaked up by shell').replace('Binder absorption', 'Light soaked up by binder').replace('Eggshell share of solids', 'Share of eggshell'), 'lab'), s('rect', { x: L, y: c - 8, width: Math.max(2, R - L), height: 16, rx: 2, class: `g-${r.group}` }), text(L - 7, c + 5, lt, 'tick', 'end'), text(R + 7, c + 5, rt, 'tick'));
     }
     const end = y + 6; return { height: end + 48, nodes: [...ticks().flatMap(t => [line(X(-t.v), 16, X(-t.v), end, 'grid'), text(X(-t.v), end + 18, t.t, 'tick', 'middle')]), line(X(base), 10, X(base), end, 'zero'), ...marks, text(wide ? X(-8) : 0, end + 40, 'colder than the air at summer noon', 'tick')] };
   };
