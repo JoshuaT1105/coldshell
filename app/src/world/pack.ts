@@ -3,7 +3,7 @@
 import type { Recipe } from '../core/types.ts';
 import { FILLER_IDS } from '../core/types.ts';
 export interface PackJob { id: number; recipe: Recipe; air: number; /** share of the full crowd, for small devices */ part: number }
-export interface Packed { id: number; count: number; /** x, y, z, radius, kind, random, random, open share */ inst: Float32Array; /** direction towards the nearest open space */ open: Float32Array; dry: Float32Array[]; wet: Float32Array[]; scale: number }
+export interface Packed { id: number; count: number; /** x, y, z, radius, kind, random, random, open share */ inst: Float32Array; /** direction towards the nearest open space */ open: Float32Array; dry: Float32Array[]; scale: number }
 /** Half sizes of the block. The camera's tunnel runs along z, and one place is kept free for the grain that turns into an egg. */
 export const BOX = { x: 7.2, y0: -5.2, y1: 4.6, z0: -10, z1: 5.5 }, HERO = [0, -.1, -4.6, .92] as const;
 /** Everything is drawn larger for finer grains, so that the picture reads the same for any recipe. */
@@ -31,12 +31,11 @@ function build(job: PackJob): Packed {
   for (let i = 0; i < n; i++) { const [x, y, z, r] = [P[4 * i], P[4 * i + 1], P[4 * i + 2], P[4 * i + 3]]; let ox = 0, oy = 0, oz = 0, o = 0; for (const d of DIR) { const l = r + .26, w = hits(x + d[0] * l, y + d[1] * l, z + d[2] * l, .1, 9) > 0 ? 0 : 1; o += w; ox += d[0] * w; oy += d[1] * w; oz += d[2] * w; } inst.set([x, y, z, r, K[i], rnd(), rnd(), o / 14], 8 * i); open.set([ox / 7, oy / 7, oz / 7], 3 * i); }
   /** Follows one ray. `turn` is how far it may fly before the medium itself bends it, for paint without air. */
   const cast = (px: number, py: number, pz: number, dx: number, dy: number, dz: number) => { let t = 0; while (t < 16) { const x = px + dx * t, y = py + dy * t, z = pz + dz * t; if (y > BOX.y1 || y < BOX.y0 || Math.abs(x) > BOX.x || z < BOX.z0 || z > BOX.z1) return { t, q: -1 }; const i = Math.floor((x + BOX.x) / cell), j = Math.floor((y - BOX.y0) / cell), k = Math.floor((z - BOX.z0) / cell); for (const q of grid[(k * ny + j) * nx + i] ?? []) if (Math.hypot(x - P[4 * q], y - P[4 * q + 1], z - P[4 * q + 2]) < P[4 * q + 3] * .92) return { t, q }; t += .05; } return { t, q: -1 }; };
-  const dry: Float32Array[] = [], wet: Float32Array[] = [];
+  const dry: Float32Array[] = [];
   const walk = (p: number[], d: number[], most: number) => { const pts = [...p]; for (let k = 0; k < most; k++) { const h = cast(p[0], p[1], p[2], d[0], d[1], d[2]); p = p.map((v, a) => v + d[a] * (h.t - .03)); pts.push(...p); if (h.q < 0) break; const c = [0, 1, 2].map(a => (p[a] - P[4 * h.q + a]) / P[4 * h.q + 3]); let v = [0, 0, 0]; do v = [rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1]; while (Math.hypot(v[0], v[1], v[2]) > 1); v = v.map((q, a) => q * .95 + c[a]); const m = Math.hypot(v[0], v[1], v[2]) || 1; d = v.map(q => q / m); } return pts; };
   // a path is followed both ways from a point in the open, so that every one shown crosses the gap the camera is in
   for (let i = 0; i < 300 && dry.length < 30; i++) { const z = -6.5 + 9 * ((i * .618) % 1), t = tunnel(z), p = [t[0] + (rnd() - .5) * .9, t[1] + (rnd() - .5) * .9, z]; if (hits(p[0], p[1], p[2], .03, 1) > 0) continue; const a = rnd() * 6.283, y = .35 + rnd() * .6, q = Math.sqrt(1 - y * y), d = [Math.cos(a) * q, y, Math.sin(a) * q], up = walk(p, d, 9), down = walk(p, d.map(v => -v), 9), back: number[] = []; for (let k = up.length - 3; k >= 3; k -= 3) back.push(up[k], up[k + 1], up[k + 2]); const all = [...back, ...down]; if (all.length > 15) dry.push(Float32Array.from(all)); }
-  for (let i = 0; i < 26; i++) { const z0 = -8 + rnd() * 9; let p = [(rnd() - .5) * (4 + Math.abs(z0) * .7), BOX.y1, z0], d = [.12, -1, -.06]; const pts = [...p]; for (let k = 0; k < 3; k++) { const L = 2.4 + rnd() * 6; p = p.map((v, a) => v + d[a] * L); pts.push(...p); if (p[1] < BOX.y0) break; const b = .42; d = d.map(v => v + (rnd() - .5) * b); const m = Math.hypot(d[0], d[1], d[2]); d = d.map(v => v / m); } wet.push(Float32Array.from(pts)); }
-  return { id: job.id, count: n, inst, open, dry, wet, scale: S };
+  return { id: job.id, count: n, inst, open, dry, scale: S };
 }
 if (typeof document === 'undefined' && typeof self !== 'undefined') self.onmessage = (e: MessageEvent<PackJob>) => { const b = build(e.data); self.postMessage(b, { transfer: [b.inst.buffer, b.open.buffer] }); };
 export { build };

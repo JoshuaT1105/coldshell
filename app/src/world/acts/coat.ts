@@ -35,16 +35,16 @@ export async function coat(stage: Stage, st: Store): Promise<Act & { labels: { n
   const uGrow = { value: 1 }, uShow = { value: 1 }, uQuiet = { value: new Vector4(1, 0, 0, 0) }, uFull = { value: new Vector2(1, 1) }, CORE = `float inside=step(P.y,0.)*step(-uT-.02,P.y);`;
   const threads = new Ribbons({ additive: false, tint: 'P.y<-.01?vec3(.90,.62,.30):mix(vec3(1.,1.2,3.),vec3(1.,.96,.9),smoothstep(.1,.6,b))', decl: `uniform float uGrow, uShow, uT, uClear; uniform vec3 uEye; uniform vec4 uQuiet; uniform vec2 uFull; float calmed(){ return smoothstep(uQuiet.x,uQuiet.x-.05,gl_FragCoord.y/uFull.y); }`, shared: { uTime: u.uTime, uEye: u.uEye }, uniforms: { uGrow, uShow, uT, uClear, uQuiet, uFull },
     light: `${CORE} vec3 q=abs(P); if(P.y<0.&&(q.x>${HX.toFixed(1)}||q.z>${HZ.toFixed(1)})) return 0.; vec3 d=normalize(uEye-P), t=(vec3(sign(d.x)*${HX.toFixed(1)},0.,sign(d.z)*${HZ.toFixed(1)})-P)/d; float w=max(0.,min(min(t.x,t.z),d.y>0.?t.y:1e5)); float roof_=step(t.y,min(t.x,t.z))*step(0.,d.y); float haze=mix(1.,exp(-w*.075)*mix(1.,.22,roof_*(1.-uClear)),inside);
-      float g=uGrow*(26.+id*22.); float lead=smoothstep(g,g-.6,s); if(lead<=0.) return 0.; float ghost=step(9.,tag), fate=mod(tag,10.); float a=fract((s-uTime*2.1+id*40.)/22.), pulse=pow(a,26.)*2.6*(1.-ghost); float b=mix(.60,.16,ghost)+pulse+exp(-abs(s-g)*1.4)*2.*(1.-step(1.,uGrow)); b*=P.y>0.?smoothstep(2.5,8.,distance(P,uEye))*(s>7.9?.62:.95)*smoothstep(0.,2.,s)*(s>7.9?smoothstep(len,len-4.,s):1.):smoothstep(1.5,5.,distance(P,uEye)); return calmed()*b*haze*lead*uShow; ` });
+      float g=uGrow*(26.+id*22.); float lead=smoothstep(g,g-.6,s); if(lead<=0.) return 0.; float ghost=step(9.,tag), fate=mod(tag,10.); float a=fract((s-uTime*2.1+id*40.)/22.), pulse=pow(a,26.)*2.6*(1.-ghost); float b=mix(.60,.16,ghost)+pulse+exp(-abs(s-g)*1.4)*2.*(1.-step(1.,uGrow)); b*=P.y>0.?smoothstep(2.5,8.,distance(P,uEye))*(s>7.9?.62:.95)*smoothstep(0.,2.,s)*(s>7.9?smoothstep(len,len-4.,s):1.):smoothstep(1.5,5.,distance(P,uEye)); float star=step(4.5,tag)*step(tag,9.); b*=mix(.62,1.9,star); haze=mix(haze,1.,star); return calmed()*b*haze*lead*uShow; ` });
   threads.uniforms.uWidth.value = .022; threads.uniforms.uGain.value = 1.35; threads.mesh.renderOrder = 4; scene.add(threads.mesh);
-  const ends = new Ribbons({ decl: 'uniform float uGrow, uShow;', shared: { uTime: u.uTime }, uniforms: { uGrow, uShow }, light: 'return uShow*smoothstep(.45,1.,uGrow)*(1.6+.5*sin(uTime*2.+id*30.));' }); ends.uniforms.uWidth.value = .17; ends.uniforms.uCap.value = 1; ends.uniforms.uMinPx.value = 4; ends.mesh.renderOrder = 7; scene.add(ends.mesh);
-  let light: LightData | null = null, grow = 1; const ROSE = lin('#ff2f6e');
+  const ends = new Ribbons({ additive: false, decl: 'uniform float uGrow, uShow;', shared: { uTime: u.uTime }, uniforms: { uGrow, uShow }, light: 'return uShow*smoothstep(.45,1.,uGrow)*(1.6+.5*sin(uTime*2.+id*30.));' }); ends.uniforms.uWidth.value = .20; ends.uniforms.uCap.value = 1; ends.uniforms.uMinPx.value = 6; ends.mesh.renderOrder = 7; scene.add(ends.mesh);
+  let light: LightData | null = null, grow = 1; const spot = v3(0, 0, 0); let spotted = false; const ROSE = lin('#ff2f6e');
   const draw = (d: LightData) => {
-    const lines: Line[] = [], dots: Line[] = [], put = (r: LightData['rays'][number], i: number, ghost = false) => {
+    const lines: Line[] = [], dots: Line[] = []; let star = -1; { let best = 0; d.rays.forEach((r, i) => { const deep = Math.max(...r.pts.filter((_, k) => k % 3 === 2)), z = frac(Math.sin(i * 12.9898 + 4.1) * 43758.5453), x = Math.abs(frac(i * .7548777 + .17) - .5); if (r.exit && r.pts.length > 18 && (!stage.moment.tall || i % 2)) { const v = deep / d.thickness + z * .8 - x; if (v > best) { best = v; star = i; } } }); } /* one path stands out, so the eye can follow it all the way */ const put = (r: LightData['rays'][number], i: number, ghost = false) => {
       const x = (frac(i * .7548777 + .17) * 2 - 1) * HX * .86, z = (frac(Math.sin(i * 12.9898 + 4.1) * 43758.5453) * 2 - 1) * HZ * .86, col = SUN[r.band], p: number[] = ghost ? [] : [x + 2.2, 7.4, z + 1.1]; for (let k = 0; k < r.pts.length; k += 3) p.push(x + r.pts[k] / 100, -r.pts[k + 2] / 100, z + r.pts[k + 1] / 100);
-      const m = p.length; if (r.exit && !ghost) p.push(p[m - 3] + r.exit[0] * 5.5, p[m - 2] + Math.abs(r.exit[2]) * 5.5, p[m - 1] + r.exit[1] * 5.5); else if (!r.exit && !r.cut && !ghost && Math.abs(p[m - 3]) < HX && Math.abs(p[m - 1]) < HZ) dots.push({ pts: [p[m - 3], p[m - 2], p[m - 1], p[m - 3] + .001, p[m - 2], p[m - 1]], color: ROSE, id: frac(i * .31), tag: 0 });
-      lines.push({ pts: p, color: col, id: frac(i * .618), tag: ({ absorbed: 0, out: 1, roof: 2 })[r.fate] + (ghost ? 10 : 0) }); };
-    d.rays.forEach((r, i) => { if (!stage.moment.tall || i % 2) put(r, i); /* half of them on a phone, where a hundred would blur into one */ }); threads.set(lines); ends.set(dots);
+      const m = p.length; if (r.exit && !ghost) { const far = 3.6 + 3.6 * frac(i * .7071 + .3); p.push(p[m - 3] + r.exit[0] * far, p[m - 2] + Math.abs(r.exit[2]) * far, p[m - 1] + r.exit[1] * far); } else if (!r.exit && !r.cut && !ghost && Math.abs(p[m - 3]) < HX && Math.abs(p[m - 1]) < HZ) dots.push({ pts: [p[m - 3], p[m - 2], p[m - 1], p[m - 3] + .001, p[m - 2], p[m - 1]], color: ROSE, id: frac(i * .31), tag: 0 });
+      lines.push({ pts: p, color: col, id: frac(i * .618), tag: ({ absorbed: 0, out: 1, roof: 2 })[r.fate] + (ghost ? 10 : i === star ? 5 : 0) }); };
+    d.rays.forEach((r, i) => { if (!stage.moment.tall || i % 2) put(r, i); /* half of them on a phone, where a hundred would blur into one */ }); threads.set(lines); ends.set(dots); spotted = dots.length > 0; if (spotted) { const best = dots.map(q => q.pts).sort((a, b) => (b[2] + b[0] * .4 + b[1]) - (a[2] + a[0] * .4 + a[1]))[0]; spot.set(best[0], best[1], best[2]); }
     const top = Math.max(...d.depth, .01); flux.set(d.depth.map(v => v / Math.max(1, top) * Math.min(top, 3.2))); tex.needsUpdate = true;
   };
   // one trace at a time, always ending with the newest recipe
@@ -55,7 +55,7 @@ export async function coat(stage: Stage, st: Store): Promise<Act & { labels: { n
 
   // ---------- the shot, page time 2 to 3: out of the white surface to the whole block, slowly round it, and back down into it
   const turn = track([[2, 0, 1.25], [2.10, .30, .62], [2.24, .42, .30], [2.72, -.16, .24], [2.86, -.10, .55], [3, 0, 1.2]]), tmp: number[] = [], A = new Vector3(), B = new Vector3();
-  let clearNow = clamp((st.film.toRoof - .06) / .5), tNow = uT.value; const labels = ['paint', 'tile', 'sun'].map(name => ({ name, at: v3(0, 0, 0) }));
+  let clearNow = clamp((st.film.toRoof - .06) / .5), tNow = uT.value; const labels = ['paint', 'tile', 'heat'].map(name => ({ name, at: v3(0, 0, 0), on: true }));
   return { scene, camera, env: e, labels, light: () => light, alive: () => true,
     resize(m) { for (const r of [threads, ends]) r.uniforms.uView.value.set(m.w, m.h); },
     update(m, L) {
@@ -64,9 +64,9 @@ export async function coat(stage: Stage, st: Store): Promise<Act & { labels: { n
       const t = m.T, room = stage.room(t), foot = 1 - room[0], wide = glide(2, 2.22, t) * (1 - glide(2.76, 3, t)), low = tNow + CLAY, q = fit(m, room, 2 * HX * (m.tall ? 1.42 : 1.16), low + 3.3 + HZ * .72, 30, .95);
       turn(t, tmp); const yaw = tmp[0] + (m.mx * .05 + Math.sin(m.clock * .13) * .012) * wide, pitch = tmp[1] - m.my * .02 * wide, far = Math.exp(mix(Math.log(1.5), Math.log(q.dist), wide)); B.set(0, mix(0, (3.3 - low) / 2 - HZ * .16, wide), 0);
       A.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far).add(B); shoot(camera, m, A, B, 30, 0, q.sy * wide);
-      const night = 1 - uDay.value; backdrop(e, room[0], stage.pixels.y, night); uStars.value = night; u.uAmb.value = mix(.70, .30, night); (u.uSunCol.value as Color).setRGB(mix(1.62, .30, night), mix(1.50, .42, night), mix(1.30, .74, night));
+      const night = 1 - uDay.value; backdrop(e, m.side < 0 ? .9 : room[0], stage.pixels.y, night); uStars.value = night; u.uAmb.value = mix(.70, .30, night); (u.uSunCol.value as Color).setRGB(mix(1.62, .30, night), mix(1.50, .42, night), mix(1.30, .74, night));
       uQuiet.value.x = mix(1.1, foot - .01, glide(2.06, 2.2, t) * (1 - glide(2.8, 2.92, t))); uFull.value.copy(stage.pixels as Vector2); uShow.value = uDay.value * (1 - glide(2.93, 3, t) * .5);
-      labels[0].at.set(-HX, -tNow / 2, HZ); labels[1].at.set(-HX, -tNow - 1.2, HZ); labels[2].at.set(1, 5, 0);
+      labels[0].at.set(-HX, -tNow / 2, HZ); labels[1].at.set(-HX, -tNow - 1.2, HZ); labels[2].at.copy(spot); labels[2].on = spotted && uDay.value > 0 && uGrow.value > .9;
       L.exposure = 1; L.glow = .3; L.vignette = .04; L.veil.copy(PAPER); L.veilBy = .35 * (1 - glide(2, 2.08, m.T));
     } };
 }

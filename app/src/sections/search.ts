@@ -24,6 +24,9 @@ const upper = (t: string) => t[0].toUpperCase() + t.slice(1);
 const COATS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 const less = (v: number) => `${Math.floor(v * 100)}%`;
 
+/** 88 is read "eighty-eight", so it takes "an". */
+const an = (p: string) => /^(8|11%|18%)/.test(p) ? 'an' : 'a';
+
 export function mount(el: HTMLElement, st: Store) {
   const eng = st.engine, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let axis: Axis = 'foot', scene = Math.max(0, DAY.findIndex(q => q.id === st.scene.id)), cap = 0.5, seed = 1;
@@ -121,20 +124,19 @@ export function mount(el: HTMLElement, st: Store) {
   function headline() {
     sure.replaceChildren(); const limit = pvcOf(st.recipe) > cap + .005 ? ` The search stops at ${Math.round(cap * 100)}% powder, because paint with more scrubs off more easily. This paint has ${Math.round(pvcOf(st.recipe) * 100)}%.` : '';
     if (state !== 'done') {
-      const lead = state === 'idle' ? undefined : soFar();
+      const lead = state === 'idle' ? undefined : soFar(), best = lead ? less(1 - xOf(lead, axis) / xOf(white, axis)) : '';
       title.textContent = state === 'idle' ? 'A computer can search for a better recipe.' : state === 'pause' ? 'The search for a better recipe is paused.' : 'A computer is searching for a better recipe.';
-      lede.textContent = `It tries recipes in the model, keeps the best ones and mixes them to make new ones.${lead ? ` So far, the best recipe that cools like ordinary white paint ${axis === 'foot' ? 'has' : 'weighs'} ${less(1 - xOf(lead, axis) / xOf(white, axis))} less${axis === 'foot' ? ' carbon' : ''}.` : ''}`;
+      lede.textContent = `A better recipe keeps a roof as cool as white paint but ${axis === 'foot' ? 'makes less CO₂ on the way' : 'weighs less'}. The computer tries recipes in the model, keeps the best ones and mixes them to make new ones.${best ? ` So far, the best recipe that cools like ordinary white paint ${axis === 'foot' ? `has ${an(best)} ${best} smaller carbon footprint` : `weighs ${best} less`}.` : ''}`;
       fine.textContent = 'Every result is a prediction from the model, not a measurement.' + limit; return;
     }
-    const what = axis === 'foot' ? 'carbon' : 'weight';
-    if (!match) { title.textContent = 'The search found nothing better than white paint.'; lede.textContent = `No recipe cooled as well as ordinary white paint ${place()} with less ${what}. Search again, or change the rules.`; fine.textContent = `Every result is a prediction from the model, not a measurement.${limit}`; return; }
+    if (!match) { title.textContent = 'The search found nothing better than white paint.'; lede.textContent = `No recipe cooled as well as ordinary white paint ${place()} with ${axis === 'foot' ? 'a smaller carbon footprint' : 'less weight'}. Search again, or change the rules.`; fine.textContent = `Every result is a prediction from the model, not a measurement.${limit}`; return; }
     const r = match.r, lead = match.p[scene] - white.p[scene], miss = DAY[scene].w.sun * WORST, close = lead < miss, n = coats(r.thickness), mineNow = encode(st.recipe) === encode(r), warm = roof?.[scene] ?? 0, saved = less(1 - xOf(match, axis) / xOf(white, axis));
-    title.textContent = axis === 'mass' ? (mineNow ? `Your paint now weighs ${saved} less than white paint.` : `The computer found a paint that weighs ${saved} less than white paint.`) : mineNow ? `Your paint now has ${saved} less carbon than white paint.` : `The computer found a paint with ${saved} less carbon than white paint.`;
+    title.textContent = axis === 'mass' ? (mineNow ? `Your paint now weighs ${saved} less than white paint.` : `The computer found a paint that weighs ${saved} less than white paint.`) : mineNow ? `Your paint now has ${an(saved)} ${saved} smaller carbon footprint than white paint.` : `The computer found a paint with ${an(saved)} ${saved} smaller carbon footprint than white paint.`;
     const now = coats(st.recipe.thickness), times = (k: number) => `${COATS[k] ?? k} ${k === 1 ? 'coat' : 'coats'}`;
-    lede.textContent = `In the model, ${named(r) === 'A new mix' ? 'this new mix' : `this ${makers(r)} paint`} would keep a roof as cool as ordinary white paint does ${place()}. It takes ${times(n)}${mineNow || now === n ? '' : `, and the recipe on this page takes ${COATS[now] ?? now}`}.`;
+    lede.textContent = `In the model, ${named(r) === 'A new mix' ? 'this new mix' : `this ${makers(r)} paint`} would keep a roof as cool as ordinary white paint does ${place()}. It takes ${times(n)}${mineNow || now === n ? '' : `. The recipe on this page takes ${COATS[now] ?? now}${mine.p[scene] > match.p[scene] ? ', but it keeps the roof colder' : ''}`}.`;
     // a real film ran up to NOON_GAP warmer than the model, so only a clear margin counts as colder than the air
     const [a, b] = savingRange(r, white.r).map(v => Math.floor(v * 100));
-    fine.textContent = `${axis === 'foot' ? `The carbon counts raw materials only${a === b ? '' : `, and the saving is ${a}% to ${b}% depending on the figures used`}.` : 'The weight is for dry paint.'} Nobody has made or measured these recipes. This roof would ${warm > 2 ? 'run warmer than the air' : warm < -NOON_GAP - 1 ? 'stay colder than the air' : 'stay near the temperature of the air'}${close ? ', and cooling this close to white paint needs a real test' : ''}.${cut ? ` This device stopped the search early, after ${cut} rounds. A full search may find a better match.` : ''}`;
+    fine.textContent = `${axis === 'foot' ? `The carbon counts raw materials only${a === b ? '' : `, and the saving is ${a}% to ${b}% depending on the figures used`}.` : 'The weight is for dry paint.'} We have not made or measured these recipes. This roof would ${warm > 2 ? 'be hotter than the air' : warm < -NOON_GAP - 1 ? 'stay colder than the air' : 'stay close to the temperature of the air'}.${close ? ' The two paints cool so alike that only a real test could tell them apart.' : ''}${cut ? ` This device stopped the search early, after ${cut} rounds. A full search may find a better match.` : ''}`;
     sure.replaceChildren(...[`${upper(place())} the new recipe beats ordinary white paint by ${lead < 1 ? 'under 1' : Math.round(lead)}\u00a0W/m² of cooling. It stays ahead however evenly we pack the grains, when both paints are packed the same way. Our model\u2019s worst miss on a published paint${r.thickness <= 150 ? ', also a thin coat,' : ''} was about ${Math.round(miss)}\u00a0W/m²${close ? ', so treat this as a recipe to test' : ''}.${match.p[scene] < 0 && white.p[scene] < 0 ? ' In this weather both would run warmer than the air.' : ''}${limit}`, ...meaning()].map(q => h('p', {}, q)));
   }
   /** The fillers that make up most of a paint. */
@@ -168,7 +170,7 @@ export function mount(el: HTMLElement, st: Store) {
     if (axis === 'mass') all.push({ c: lab, label: 'Barium sulfate lab paint', kind: 'lab' });
     if (own && !(shown && encode(mine.r) === encode(shown.r))) all.push({ c: mine, label: 'Your recipe', kind: 'mine' });
     if (own && !(match && encode(mine.r) === encode(match.r))) few.push({ c: mine, label: 'The paint on this page', kind: 'mine' });
-    const found = match && save > 0.03 ? { from: white, to: match, text: `${less(save)} less ${axis === 'foot' ? 'carbon' : 'weight'}`, also: 'and just as cool in the model' } : null;
+    const found = match && save > 0.03 ? { from: white, to: match, text: axis === 'foot' ? `${less(save)} smaller footprint` : `${less(save)} less weight`, also: 'and just as cool in the model' } : null;
     const base = { axis, scene, weather: place(), yMax: white.p[scene] + HEADROOM, cands, front, match: found, running: state !== 'done' };
     chart.view = { ...base, xMax: at(white) * 1.12, yMin: white.p[scene] - 42, marks: few, shown: null, band: null };
     map.view = { ...base, xMax: axis === 'foot' ? at(white) * 1.12 : Math.max(at(lab) * 1.06, 0.8), yMin: floor, marks: all, shown, band };

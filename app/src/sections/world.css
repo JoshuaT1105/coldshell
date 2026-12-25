@@ -20,9 +20,9 @@
 #world .cases b { font-size: 15px; font-weight: 600; } #world .cases strong { font: 650 28px/1.1 var(--display); font-variant-numeric: tabular-nums; } #world .cases span { display: none; }
 #world .cases button[aria-pressed=true] { background: #fff; color: var(--ink); } #world .means { font-size: 15px; line-height: 1.35; max-width: 46ch; margin: 0; }
 @container words (min-width: 960px) {
-  #world .cases { position: static; width: auto; display: block; } #world .means { display: none; } #world .acts { margin: 0; }
-  #world .cases button { position: absolute; top: calc(100% + (100svh - var(--foot, 40svh) - 96px) / 2); width: 250px; translate: 0 -50%; justify-items: start; text-align: left; padding: 22px 24px 24px; border-radius: 26px; } #world .cases button:first-child { left: max(0px, 50% - 590px); } #world .cases button:last-child { right: max(0px, 50% - 590px); }
-  #world .cases b { font-size: 17px; } #world .cases strong { font-size: 52px; margin: 6px 0 8px; } #world .cases span { display: block; font-size: 16px; line-height: 1.4; text-wrap: balance; }
+  #world:not(.map) .cases { position: static; width: auto; display: block; } #world:not(.map) .means { display: none; } #world:not(.map) .acts { margin: 0; }
+  #world:not(.map) .cases button { position: absolute; top: calc(100% + (100svh - var(--foot, 40svh) - 96px) / 2); width: 250px; translate: 0 -50%; justify-items: start; text-align: left; padding: 22px 24px 24px; border-radius: 26px; } #world:not(.map) .cases button:first-child { left: max(0px, 50% - 590px); } #world:not(.map) .cases button:last-child { right: max(0px, 50% - 590px); }
+  #world:not(.map) .cases b { font-size: 17px; } #world:not(.map) .cases strong { font-size: 52px; margin: 6px 0 8px; } #world:not(.map) .cases span { display: block; font-size: 16px; line-height: 1.4; text-wrap: balance; }
 }
 #world .cases [aria-busy] { opacity: .6; } #world .panel .base { gap: 2px; } #world .panel .base .more { margin: 0; } #world .hint { font-size: 15px; } #world .base .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 36px; }
 #world .scale { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; }

@@ -27,6 +27,7 @@
   <nav aria-label="Sections"><a href="#light">Overview</a><a href="#shell">Eggshell</a><a href="#search">Search</a><a href="#world">World</a><a href="#city">Cities</a><a href="#proof">Proof</a></nav>
   <button type="button" class="btn solid small" data-design>Design your paint</button>
 </header>
+<button type="button" id="pause" hidden></button>
 <!-- Two kinds of section. `deep`: words stand still while the 3D picture behind the page moves; `--len` is how many screens of
      scrolling it lasts, and each `data-span` says when its words come and go (in, full, out, gone: shares of that length).
      `flat`: an ordinary part of the page that slides over the picture. See src/world/timeline.ts and src/style.css. -->
@@ -34,7 +35,7 @@
   <section id="light" class="deep" aria-labelledby="verdict" style="--len:1.2"><div class="pin">
     <div class="panel" data-span="0 0 .26 .42" data-at="0">
       <h1 id="verdict" aria-live="polite">Eggshell paint could keep a roof colder than the air.</h1>
-      <div class="copy"><p id="verdict-sub" class="lede">The simulator is starting.</p><div class="acts"><button type="button" class="btn solid" data-design>Design your paint</button></div><p id="verdict-note" class="fine"></p></div>
+      <div class="copy"><p id="verdict-sub" class="lede">The computer model is starting.</p><div class="acts"><button type="button" class="btn solid" data-design>Design your paint</button></div><p id="verdict-note" class="fine"></p></div>
     </div>
   </div></section>
   <section id="spectrum" class="deep" style="--len:2.2"><div class="pin">
@@ -43,7 +44,7 @@
     <div class="labels" aria-hidden="true"></div>
   </div></section>
   <section id="coat" class="deep" style="--len:1.3"><div class="pin">
-    <div class="panel" data-span=".10 .24 .78 .90" data-at=".5"><h2 data-slot="title"></h2><div class="copy"><p class="lede" data-slot="lede"></p><div class="acts" data-slot="acts"></div></div></div>
+    <div class="panel" data-span=".17 .27 .70 .78" data-at=".48"><h2 data-slot="title"></h2><div class="copy"><p class="lede" data-slot="lede"></p><div class="acts" data-slot="acts"></div></div></div>
     <div class="labels" aria-hidden="true"></div>
   </div></section>
   <section id="air" class="deep" style="--len:2.2"><div class="pin">
@@ -66,10 +67,9 @@
   </div></section>
   <section id="colour" class="flat mist"></section>
   <section id="proof" class="flat"></section>
-  <section id="end" class="flat mist"><h2>We have not made this paint yet.</h2><p class="lede">Every number on this page is a prediction. The next step is to make a small batch and measure it outside.</p><div class="acts"><button type="button" class="btn solid" data-design>Design your paint</button></div></section>
+  <section id="end" class="flat mist"><h2>We have not made this paint yet.</h2><p class="lede">Every number for our paint is a prediction. The next step is to make a small batch and measure it outside.</p><div class="acts"><button type="button" class="btn solid" data-design>Design your paint</button></div></section>
 </main>
 <footer id="footer"><nav class="jump" aria-label="Sections again"><a href="#light">Overview</a><a href="#shell">Eggshell</a><a href="#search">Search</a><a href="#world">World</a><a href="#city">Cities</a><a href="#proof">Proof</a></nav><p>Coldshell is a simulation built for the Future Materials Innovation Challenge 2026. No paint was made or tested. Built with AI assistance, disclosed in the repository. <a href="https://github.com/JoshuaT1105/coldshell">Code, sources and checks on GitHub</a></p></footer>
-<button type="button" id="pause" hidden></button>
 <aside id="recipe" tabindex="-1" aria-label="Paint recipe"></aside>
 <noscript><p class="noscript">Coldshell runs its physics in your browser, so it needs JavaScript.</p></noscript>
 <script type="module" src="/src/main.ts"></script>

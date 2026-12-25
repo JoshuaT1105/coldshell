@@ -12,7 +12,7 @@ export interface Act {
   scene: Scene; camera: PerspectiveCamera; env: Env; update(m: Moment, look: Look): void; /** idle motion is running, so keep drawing */ alive?(): boolean; resize?(m: Moment): void; dispose?(): void;
   /** what stands under the pointer, with where to say it */ hover?(x: number, y: number): { text: string[]; x: number; y: number } | null; /** names for things in the scene */ labels?: { name: string; at: Vector3; on?: boolean }[];
 }
-export interface Slot { /** page time this act draws */ from: number; to: number; /** page time over which the last picture of the act before melts into this one, and how far the camera seems to travel into it meanwhile */ melt?: number; dive?: number; make(): Promise<Act>; act?: Act; busy?: Promise<void> }
+export interface Slot { /** page time this act draws */ from: number; to: number; /** page time over which the last picture of the act before melts into this one, and how far the camera seems to travel into it meanwhile */ melt?: number; dive?: number; make(): Promise<Act>; act?: Act; busy?: Promise<void>; /** how often it failed to load, and when to ask again */ failed?: number; later?: number }
 
 const quad = () => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); return g; };
 const VS = `out vec2 st; void main(){ st=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`;
@@ -29,7 +29,7 @@ export class Stage {
   private flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1); private sheet = new Mesh(quad()); private board = new Scene();
   private mDown; private mUp; private mBlur; private mOut; private slots: Slot[] = []; private current: Slot | null = null;
   private raf = 0; private drawing = false; private last = 0; private scale = 1; private slow = 0; private shown = 0; private dirty = true; private warm = false;
-  /** the free band under each block of words, in page order; set by the timeline */ free: Zone[] = []; private eased: Band[] = []; private rest = 1; /** where `moment.side` is heading */ side = 0; /** share of the window that the recipe covers from below, on a phone */ under = 0; /** how far clear binder fills the paint: the words turn pale over it */ floodedBy = 0;
+  /** the free band under each block of words, in page order; set by the timeline */ free: Zone[] = []; private eased: Band[] = []; private rest = 1; /** where `moment.side` is heading: above 0 the picture moves left of the recipe, below 0 it moves right of the words */ side = 0; /** share of the window that the recipe covers from below, on a phone */ under = 0; /** how far clear binder fills the paint: the words turn pale over it */ floodedBy = 0;
   private judged = false; paused = false; hidden = false; tier: Tier; /** drawing waits for step() */ manual = false; /** a flat part of the page hides the whole picture */ covered = false; private nap = 0; frames = 0; ms = 0;
 
   constructor(canvas: HTMLCanvasElement, tier: Tier, still: boolean) {
@@ -103,19 +103,20 @@ export class Stage {
     if (this.ms > 25) this.slow++; else this.slow = Math.max(0, this.slow - 2); if (this.slow > 70 && this.scale > .3) { this.slow = 0; this.scale *= .66; this.ms = 16; this.resize(this.moment.w, this.moment.h); } }
   private slotAt(T: number): Slot | undefined { return this.slots.findLast(s => T >= s.from) ?? this.slots[0]; }
   load(s: Slot): Promise<void> {
-    return s.busy ??= s.make().then(async a => { a.resize?.(this.moment); try { await this.renderer.compileAsync(a.scene, a.camera); } catch { /* the first draw compiles it instead */ } s.act = a; this.wake(); }).catch(e => { console.error('scene', e); s.busy = undefined; throw e; });
+    return s.busy ??= s.make().then(async a => { a.resize?.(this.moment); try { await this.renderer.compileAsync(a.scene, a.camera); } catch { /* the first draw compiles it instead */ } s.act = a; this.wake(); }).catch(e => { // a picture that did not arrive is asked for again, less and less often
+      const n = s.failed = (s.failed ?? 0) + 1, rest = [2, 8, 30][Math.min(n, 3) - 1] * 1000; if (n === 1) console.error('scene', e); s.busy = undefined; s.later = performance.now() + rest; setTimeout(() => this.wake(), rest + 50); throw e; });
   }
   /** Resolves once the scene for page time `T` can be drawn. */
-  ready(T: number) { const s = this.slotAt(T); return s ? this.load(s) : Promise.resolve(); }
+  ready(T: number) { const s = this.slotAt(T); if (s) s.later = 0; return s ? this.load(s) : Promise.resolve(); }
   /** Builds the scenes that come within `ahead` sections of this moment, one after the other, while the page is idle. */
   async warmUp(ahead = 1.3) {
     if (this.warm) return; this.warm = true; try {
-      const left = () => this.slots.filter(s => !s.act && !s.busy && s.from < this.moment.T + ahead && s.to > this.moment.T - .5).sort((a, b) => a.from - b.from)[0];
+      const left = () => this.slots.filter(s => !s.act && !s.busy && !s.later && s.from < this.moment.T + ahead && s.to > this.moment.T - .5).sort((a, b) => a.from - b.from)[0];
       for (let s = left(); s; s = left()) { await new Promise<void>(ok => 'requestIdleCallback' in window ? requestIdleCallback(() => ok(), { timeout: 1200 }) : setTimeout(ok, 200)); await this.load(s).catch(() => {}); }
     } finally { this.warm = false; }
   }
   step(dt: number) {
-    const m = this.moment, L = this.look, want = this.slotAt(m.T); if (!want) return; if (!want.act) { void this.load(want).catch(() => {}); }
+    const m = this.moment, L = this.look, want = this.slotAt(m.T); if (!want) return; if (!want.act) { if (!want.later || performance.now() >= want.later) void this.load(want).catch(() => {}); }
     this.onwait(!want.act); const s = want.act ? want : this.current; if (!s?.act) return; this.current = s; const r = this.renderer;
     if (!this.paused && !m.still) m.clock += dt; m.dt = dt;
     this.ease(dt);
@@ -144,14 +145,14 @@ export class Stage {
 }
 
 /** The lens for one egg alone in the picture, wide enough that a narrow window holds all of it. The paint ends with this view and the eggs begin with it. */
-export const eggLens = (m: Moment) => 2 * Math.atan(.268 * Math.max(1, .70 / (m.aspect * (1 - m.side)))) * 180 / Math.PI;
+export const eggLens = (m: Moment) => 2 * Math.atan(.268 * Math.max(1, .70 / (m.aspect * (1 - Math.abs(m.side))))) * 180 / Math.PI;
 const _m = new Matrix4();
 /** Points a camera and moves the middle of the picture by `sx` (right) and `sy` (up), in half-pictures, without turning it. The open recipe moves it left by itself. */
 export function shoot(c: PerspectiveCamera, m: Moment, eye: Vector3, at: Vector3, fov: number, sx = 0, sy = 0, roll = 0) {
-  c.fov = fov; c.aspect = m.aspect; c.up.set(Math.sin(roll), Math.cos(roll), 0); c.position.copy(eye); c.lookAt(at); c.updateProjectionMatrix(); c.projectionMatrix.elements[8] = -sx * (1 - m.side) + m.side; c.projectionMatrix.elements[9] = -sy; c.projectionMatrixInverse.copy(_m.copy(c.projectionMatrix).invert()); c.updateMatrixWorld();
+  c.fov = fov; c.aspect = m.aspect; c.up.set(Math.sin(roll), Math.cos(roll), 0); c.position.copy(eye); c.lookAt(at); c.updateProjectionMatrix(); c.projectionMatrix.elements[8] = -sx * (1 - Math.abs(m.side)) + m.side; c.projectionMatrix.elements[9] = -sy; c.projectionMatrixInverse.copy(_m.copy(c.projectionMatrix).invert()); c.updateMatrixWorld();
 }
 /** Where a camera must stand so that something `w` wide and `h` high (in the scene's own units, seen square on) fills the free band under the words, and how far to lift the picture so that it sits in the middle of that band.
  *  `fill` is the share of the band and of the width that it may take. Pass `sy` on to `shoot`. */
 export function fit(m: Moment, room: Band, w: number, h: number, fov: number, fill = .92): { dist: number; sy: number } {
-  const tan = Math.tan(fov * Math.PI / 360), high = Math.max(.12, room[1] - room[0]) * fill, wide = (1 - m.side) * fill; return { dist: Math.max(h / (2 * tan * high), w / (2 * tan * m.aspect * wide)), sy: 1 - (room[0] + room[1]) };
+  const tan = Math.tan(fov * Math.PI / 360), high = Math.max(.12, room[1] - room[0]) * fill, wide = (1 - Math.abs(m.side)) * fill; return { dist: Math.max(h / (2 * tan * high), w / (2 * tan * m.aspect * wide)), sy: 1 - (room[0] + room[1]) };
 }

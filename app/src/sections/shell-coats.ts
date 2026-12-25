@@ -37,7 +37,7 @@ export class CoatChart {
   private words() {
     const need = coatsNeeded(this.ours!, NOON_GAP), t = this.st.recipe.thickness, um = mm(Math.round(t)).replace(' ', '\u00a0'), n = Math.max(1, Math.round(t / COAT_UM));
     const takes = (k: number) => `In the model, a roof needs ${WORDS[k]} ${k === 1 ? 'coat' : 'coats'} of this paint to get colder than the air at noon`;
-    this.title.textContent = !need.model ? 'With this recipe, no number of coats would get a roof colder than the air at noon.' : !need.safe ? `${takes(need.model)}, with nothing to spare for its error.` : need.safe === need.model ? `${takes(need.safe)}.` : `${takes(need.model)}, and ${WORDS[need.safe]} to be safe.`;
+    this.title.textContent = !need.model ? 'With this recipe, no number of coats would get a roof colder than the air at noon.' : !need.safe ? `${takes(need.model)}, but real paint could still end up hotter.` : need.safe === need.model ? `${takes(need.safe)}.` : `${takes(need.model)}, or ${WORDS[need.safe]} if real paint runs ${this.st.delta(NOON_GAP)} warmer.`;
     const inside = t >= COAT_UM && t <= MAX * COAT_UM, a = between(this.ours!, t), b = between(this.white!, t);
     const now = inside ? `At ${um} thick, about ${n === 1 ? 'one coat' : `${n} coats`}, the model puts this recipe ${this.side(a)} and ordinary white paint just as thick ${this.side(b)}.` : t < COAT_UM ? `Your coat is ${um} thick, thinner than one brushed coat, so it is off this chart.` : `Your coat is ${um} thick, more than ten brushed coats, so it is off this chart.`;
     this.read.textContent = now;

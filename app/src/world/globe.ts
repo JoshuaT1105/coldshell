@@ -69,7 +69,7 @@ const FOV = 26; export const GLOBE_FOV = FOV;
 /** Where the globe stands: in the middle, filling the band under the words. At the very end the camera dives to the ground. Page time 6 to 7. */
 export function globeShot(stage: Stage, m: Moment, t: number): GlobeShot {
   const room = stage.room(t), tan = Math.tan(FOV * RAD / 2), size = (r: number) => 1 / Math.sin(Math.atan(tan * r)); // distance at which the ball's radius is `r` half-heights
-  const wide = m.w * (1 - m.side), beside = wide - 2 * Math.min(72, Math.max(20, .05 * m.w)) >= 960 ? wide - 580 : wide * .90; // beside the globe stand the two answers, where there is room (see world.css)
+  const wide = m.w * (1 - Math.abs(m.side)), beside = wide - 2 * Math.min(72, Math.max(20, .05 * m.w)) >= 960 ? wide - 580 : wide * .90; // beside the globe stand the two answers, where there is room (see world.css)
   const dive = glide(6.88, 7, t), r = Math.min((room[1] - room[0]) * .90, beside / m.h), k = 1 - dive;
   return { far: Math.exp(mix(Math.log(size(r)), Math.log(1.15), dive)), sx: 0, sy: (.985 - room[0] - room[1]) * k };
 }

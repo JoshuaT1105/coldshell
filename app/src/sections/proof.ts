@@ -69,7 +69,7 @@ export async function mount(el: HTMLElement, st: Store) {
     if (on.some(f => f.d50 < .35 || f.d50 > 1)) why.push('its grains are far from the tested sizes of 0.5 to 0.7 µm');
     if (on.some(f => f.id === 'calcite') && r.impurityK > 1e-6) why.push('real shell colour has not been measured for this model');
     if (Math.abs(airOf(r) - AIR) > .1) why.push('its air content is far from the one measured value used here');
-    ours.textContent = why.length ? 'Our numbers are predictions, and your recipe goes beyond the paints we checked. These are the main ways it could go wrong.' : 'Our numbers are predictions. These are the main ways a real roof could turn out different.';
+    ours.textContent = why.length ? 'These are the main ways our predictions could turn out wrong. Your recipe also goes beyond the paints we checked, so read its numbers as a rough guide.' : 'These are the main ways our predictions could turn out wrong.';
     carryH.textContent = why.length ? 'Your recipe goes beyond these checks: ' : 'Your recipe sits inside the tested range. ';
     carryT.textContent = why.length ? `${why.slice(0, 3).join('; ')}. Read its numbers as a rough guide.` : on.some(f => f.id === 'calcite') ? 'Those tests used clean mineral calcium carbonate, though, not eggshell.' : 'Expect errors like the ones above.';
   };
@@ -120,16 +120,16 @@ export async function mount(el: HTMLElement, st: Store) {
     h('p', {}, carryH, carryT),
     h('p', { class: 'note' }, 'Measurements: ', cite('li2020', 'Li et al. 2020'), ' and ', cite('li2021', 'Li et al. 2021'), ', each about ±0.5 points. Published programs add an empirical correction and beat the textbook model: ', cite('fos', 'FOS'), ` gives ${points(pub.fos.model)}% for a similar barium sulfate paint, 0.2 mm thick and measured at ${points(pub.fos.measured)}%, and the calcium carbonate paint’s authors got ${points(pub.li2020.model)}% against ${points(pub.li2020.measured)}%.`),
 
-    h('h3', {}, `In a harder test, our model was typically off by ${f3.model.toFixed(1)} times`),
+    h('h3', {}, `In a harder test, our answers were typically ${f3.model.toFixed(1)} times too high or too low`),
     h('p', {}, `For six other coatings, one lab measured both the air and how strongly the paint scatters light. The textbook model is off by ${f3.two_phase.toFixed(1)} times on average, and the lab’s own model, which adds air, by ${f3.paper_three_phase.toFixed(1)}. Ours also counts how closely the grains crowd together, which `, cite('alh', 'their preprint'), ' suggests as future work.'),
     key(['dot', 'our model'], ['cross', 'textbook model']), scat.el,
     h('p', {}, `We are ${D.scattering.tio2_model.toFixed(1)} times too strong for titanium dioxide, the pigment in white paint, and too weak for barium sulfate. So our comparisons lean in favour of ordinary white paint.`),
     h('p', { class: 'note' }, 'Averaged over 0.45 to 2.45 µm. Labels give the filler and its share of the solids. We read the measured curves off the preprint’s figures.'),
 
-    h('h3', {}, `Outdoors, our model got ${num[ok(drops)]} of ${num[drops.length]} temperatures right, but only ${num[ok(pw)]} of ${num[pw.length]} cooling powers`),
+    h('h3', {}, `Outdoors, ${num[ok(drops)]} of ${num[drops.length]} temperatures fell inside our predicted ranges, but only ${num[ok(pw)]} of ${num[pw.length]} cooling powers did`),
     h('p', {}, 'Other groups put films outside. We looked up the weather for those hours and predicted what their instruments should have read, with no tuning. The ranges are wide because wind losses were not reported.'),
     key(['ring', 'measured outdoors'], ['range', 'predicted range, with a line at our main estimate']), dropC.el, h('p', {}, gapP),
-    h('h4', {}, `Of the ${num[pw.length]} cooling powers, we got ${num[ok(pw)]} right, ${num[high(pw)]} too high and ${num[pw.length - ok(pw) - high(pw)]} too low`), powC.el,
+    h('h4', {}, `Of the ${num[pw.length]} cooling powers, ${num[ok(pw)]} fell inside our range, ${num[high(pw)]} were lower than we predicted and ${num[pw.length - ok(pw) - high(pw)]} were higher`), powC.el,
     h('p', {}, `At night the eggshell film’s heater read ${Math.round(night.measured)} W/m². Even a perfectly black surface could lose only about ${night.black} W/m² under the sky in the weather record. Its test date was not given, so the real sky may have been drier.`),
     h('p', {}, `In Reno the same lab measured ${reno[0].measured} W/m² over a day for one film and ${reno[1].measured} W/m² at night for another, days apart, though their reported heat emission differs by only 0.02. The model expects about ${Math.round(reno[0].predicted)} and ${Math.round(reno[1].predicted)}.`),
     h('p', { class: 'note' }, 'Measurements: ', cite('li2020', 'Li et al. 2020'), ', ', cite('li2021', 'Li et al. 2021'), ', ', cite('wu', 'Wu et al. 2023'), '. Weather: ', cite('power', 'NASA POWER'), '. Each film sat under a plastic wind cover, so the range covers wind losses from 3 to 10 W/m²K. It also allows up to 20 W/m² more heat from the sky.'),
@@ -154,8 +154,8 @@ export async function mount(el: HTMLElement, st: Store) {
       wrong('The amount of trapped air is a guess', 'We could check it for only six coatings, all from one lab. A water-based eggshell paint may dry denser, and denser is worse.'),
       wrong('Our model treats grains as smooth balls', 'Ground shell is jagged, and the calcium carbonate that was tested came as rods. We used balls with the same volume per surface.'),
       wrong('Our model leaves out light that bounces off the air pockets themselves', 'Air only thins out the binder in this model. That is likely why paints with little powder come out too weak.'),
-      wrong('Our model gives off slightly too much heat', `At the wavelengths that escape to space, a perfect surface scores 1. We predict ${D.window.map(q => `${q.predicted.toFixed(2)} for ${q.paint.startsWith('CaCO3') ? 'the calcium carbonate' : 'the barium sulfate'} paint, measured at ${q.measured.toFixed(2)}`).join(', and ')}.`),
-      wrong('The sky may send down more heat', 'Published formulas give up to 20 W/m² more heat from a clear sky than our table.'),
+      wrong('In our model, the paint gives off slightly too much heat', `At the wavelengths that escape to space, a perfect surface scores 1. We predict ${D.window.map(q => `${q.predicted.toFixed(2)} for ${q.paint.startsWith('CaCO3') ? 'the calcium carbonate' : 'the barium sulfate'} paint, measured at ${q.measured.toFixed(2)}`).join(', and ')}.`),
+      wrong('The sky may send down more heat than we assumed', 'Published formulas give up to 20 W/m² more heat from a clear sky than our table.'),
       wrong('Roofs get dirty', 'Dirt, algae, rain and chalking are left out of these comparisons.')),
     h('h3', {}, 'How bright other shell coatings were'),
     h('p', {}, 'The last column is what the model gives for the default roof at summer noon if our paint reflected only as much as theirs.'),
@@ -174,9 +174,9 @@ export async function mount(el: HTMLElement, st: Store) {
     h('h2', {}, 'We checked our model against eight real coats of paint.'),
     h('p', { class: 'lede' }, `We predicted how much sunlight each one sends back. We were typically off by ${points(S.rms_model)} points out of 100. The plain textbook model was off by ${points(S.rms_two_phase_independent, 0)}, because it leaves out the air trapped in dry paint.`),
     h('div', { class: 'show' }, h('div', { class: 'legend' }, key(['ring', 'Measured in a lab'], ['dot', 'Our model'], ['cross', 'Textbook model'])), pic.el),
-    h('p', { class: 'fine' }, `None of the eight used eggshell, and nobody reported the air inside them, so we had to assume it. We also compared with tests that others ran outdoors: ${num[ok(drops)]} of ${num[drops.length]} temperatures fit our predictions, but only ${num[ok(pw)]} of ${num[pw.length]} readings of cooling power did.`),
+    h('p', { class: 'fine' }, `None of the eight used eggshell, and nobody reported the air inside them, so we had to assume it. We also compared with tests that others ran outdoors. ${num[ok(drops)][0].toUpperCase()}${num[ok(drops)].slice(1)} of ${num[drops.length]} temperatures fell inside our predicted ranges, but those ranges are wide. Only ${num[ok(pw)]} of ${num[pw.length]} readings of cooling power did.`),
     test.button, test.sheet,
-    h('div', { class: 'honest' }, h('h2', {}, 'Three things could make a real roof warmer.'), ours,
+    h('div', { class: 'honest' }, h('h2', {}, 'Three things could make a real roof warmer than we predict.'), ours,
       h('ul', {}, wrong('Real shell may be darker than we assumed.', shellP, eggs()), wrong('The dried paint may hold less air than we assumed.', 'Light would bounce less, and more of it would turn into heat.', pores()), wrong('Dirt will darken the roof over the years.', 'The checks above leave out dirt, algae and rain. In the model, a few years of dirt cost our five-coat paint about a third of its saving in Phoenix.', tiles()))),
     limits.button, limits.sheet);
   show();

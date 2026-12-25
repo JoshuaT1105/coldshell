@@ -45,7 +45,7 @@ export async function mount(el: HTMLElement, st: Store) {
     h('p', {}, 'Sunlight and heat are drawn to separate scales, so compare where they sit and ignore their sizes. The heat is drawn for a roof at 30\u00a0°C (86\u00a0°F). The floating slab of sky on the page is the same sky data: the more heat it stops at a wavelength, the thicker the slab.'),
     h('p', {}, `Ordinary white paint here is ${pct(whitePreset.fillers.find(f => f.id === 'rutile')!.share)} titanium dioxide in a ${whitePreset.thickness / 1000}\u00a0mm coat. Both paint curves are predictions, and `, h('a', { href: '#proof' }, 'Proof'), ' shows how far off the model tends to be.'),
     h('p', {}, 'Sunlight is ', link('ASTM G173 AM1.5', 'https://doi.org/10.1520/G0173-03R20'), '. The sky is a cloudless ', link('LOWTRAN7', 'https://github.com/space-physics/lowtran'), ' atmosphere, looking straight up.'),
-  ], 'See the full chart of light and heat');
+  ], 'See how a roof can be colder than the air');
   slot('spectrum', 'acts').append(button); el.append(sheet);
 
   let shown = Float64Array.from(st.film.rNormal), white: Film | null = null, open = openness(sky, st.scene.w.waterMm), at = lam.findIndex(l => l >= 0.4), raf = 0, visible = false;
@@ -143,9 +143,9 @@ export async function mount(el: HTMLElement, st: Store) {
   function words() {
     const f = st.film, r = f.rSolar, humid = st.scene.w.waterMm > 35, black = f.window >= 0.8, night = st.scene.w.sun === 0;
     light.textContent = `${night ? 'By day, the paint' : 'The paint'} sends back ${r < 0.8 ? 'only ' : ''}${pct(r)} of the sunlight.`;
-    lightText.textContent = r >= 0.9 ? `That is ${night ? 'how it stays' : 'why it stays'} cool. The little sunlight it soaks up turns into heat.` : `The sunlight it soaks up turns into heat${r < 0.8 ? ', and that is far too much for a cool roof' : ', so a brighter paint would stay cooler'}.`;
-    heat_.textContent = black ? 'It also sends heat up into the sky.' : 'It sends only some of its heat up into the sky.';
-    heatText.textContent = `We cannot see this heat. Most of the sky blocks it, but some escapes to space through ${humid ? 'a gap in the sky, which humid air makes narrow' : 'a gap in a clear sky'}. ${humid ? 'Cloud can close it.' : 'Humid air narrows the gap, and cloud can close it.'}`;
+    lightText.textContent = r >= 0.9 ? night ? 'That is how it stays cool in the sun. The little sunlight it soaks up turns into heat.' : st.result.surfaceC - st.scene.w.airC <= -2 ? 'That is why the roof stays cool. The little sunlight the paint soaks up turns into heat.' : 'The sunlight it soaks up turns into heat, so a brighter paint would stay cooler.' : `The sunlight it soaks up turns into heat${r < 0.8 ? ', and that is far too much for a cool roof' : ', so a brighter paint would stay cooler'}.`;
+    heat_.textContent = !black ? 'The paint sends only some of its heat up into the sky.' : night ? 'At night, the paint still sends heat up into the sky.' : 'The paint also sends heat up into the sky.';
+    heatText.textContent = humid ? 'The pink lines are heat, which we cannot see. The air blocks most kinds of it. Some kinds can reach space, but humid air lets less through and cloud can block it.' : 'The pink lines are heat, which we cannot see. The air blocks most kinds of it, but a clear, dry sky lets some kinds through to space. Humid air lets less through, and cloud can block it.';
     compare.hidden = !white || isWhite(); if (!white || compare.hidden) return;
     const mine = soaked(lam, sun, f), other = soaked(lam, sun, white), sum = (b: Record<string, number>) => Object.values(b).reduce((a, v) => a + v, 0), w = (v: number) => `${Math.round(v)}\u00a0W`;
     const [band, theirs] = Object.entries(other).sort((a, b) => Math.abs(b[1] - mine[b[0]]) - Math.abs(a[1] - mine[a[0]]))[0];
@@ -196,5 +196,5 @@ export async function mount(el: HTMLElement, st: Store) {
     st.on('film', film); st.on('result', bars); st.on('unit', bars);
     st.on('scene', () => { weather.set(st.scene.id); open = openness(sky, st.scene.w.waterMm); words(); build(); });
   }, on => { visible = on; });
-  st.on('film', words);
+  st.on('film', words); st.on('result', words);
 }

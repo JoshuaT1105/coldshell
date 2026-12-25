@@ -42,7 +42,8 @@ export class Store {
     const m = HASH.exec(location.hash); if (!m || location.hash === this.lastHash) return null;
     this.lastHash = location.hash; const r = decode(m[1]); this.badLink = !r; return r;
   }
-  followLink() { const bad = this.badLink, r = this.fromHash(); if (r) this.apply(r, false); else if (this.badLink !== bad) this.emit('recipe'); }
+  /** Follows a recipe link in the address bar. Returns true when the link is damaged. */
+  followLink() { const r = this.fromHash(), bad = this.badLink; if (r) this.apply(r, false); else if (bad) this.emit('recipe'); return bad; }
   on(ev: Ev, fn: () => void) { if (!this.subs.has(ev)) this.subs.set(ev, new Set()); this.subs.get(ev)!.add(fn); return () => this.subs.get(ev)!.delete(fn); }
   private emit(ev: Ev) { this.subs.get(ev)?.forEach(f => { try { f(); } catch (e) { console.error(e); } }); }
   /** `live` = still dragging: shows a quick solve now, the full one after 160 ms of rest. */

@@ -20,7 +20,7 @@ const link = (t: string, u: string) => h('a', { href: u, target: '_blank', rel: 
 const DARK = { absorptance: .9, emissivity: .9 }, WHITE = fromPreset(PRESETS.find(p => p.id === 'white')!.r);
 const SUN_UP = 20, WORKING = 'The model is working through all 8,760 hours of 2025.';
 /** One line on how to read the picture, for each thing it can show. */
-const HOW = { sun: 'This is the year\u2019s sunshine. Yellow is strong sun. Next, the model works out how warm each roof gets.', flat: 'Each column is one day, from midnight at the top to midnight at the bottom.', high: 'Height shows the same as colour. Peaks are hotter than the air, and dips are colder.' };
+const HOW = { sun: 'This is the year\u2019s sunshine. Yellow is strong sun. Next, the model works out how warm each roof gets.', flat: 'Each column is one day, from midnight at the top to midnight at the bottom.', high: 'Every point is one hour of the year. Red peaks are hours when the roof is hotter than the air. Blue dips are hours when it is colder.' };
 
 /** The page holds one answer and one picture, a year above the same year on a dark roof. Everything else is in the sheet. */
 export function mount(el: HTMLElement, st: Store) {
@@ -205,12 +205,12 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     const net = (x: Float64Array, y: Float64Array) => season(q.p, x, y).net, [p0, p1, w0, w1] = dq, D = [net(p0, dk), net(p1, dk)], W = [net(p0, w0), net(p1, w1)], low = net(lowDays(p0, q.s, q.p, S.ac, q.offset, NOON_GAP), w0);
     const kwh = (v: number) => `${n0(v)}\u00a0kWh`, less = (v: number[]) => near0(v[0]) || Math.abs(v[1]) < Math.abs(v[0]);
     const roof = S.ac === 'thin' ? '' : `, ${build(S.ac).name.toLowerCase()}`, w = W[0], cut = !near0(D[0]) && less(D) && less(W);
-    const title = near0(D[0]) ? `In ${q.c.name}, the paint would change almost nothing.` : D[0] > 0 ? `In ${q.c.name}, the paint could save up\u00a0to ${kwh(D[0])} a year.` : `In ${q.c.name}, the paint could cost ${kwh(-D[0])} a year.`;
+    const heat = near0(season(q.p, p0, dk).savedYear); const title = near0(D[0]) ? `In ${q.c.name}, the paint would change almost nothing.` : D[0] > 0 ? `In ${q.c.name}, the paint could save up\u00a0to ${kwh(D[0])} of energy a year.` : `In ${q.c.name}, the paint could cost ${kwh(-D[0])} ${heat ? 'a year in extra heating' : 'of energy a year'}.`;
     const less_ = near0(w) ? '' : w < 0 ? kwh(-w) : low < .5 ? `up\u00a0to ${kwh(w)}` : n0(low) === n0(w) ? kwh(w) : `${n0(low)} to ${kwh(w)}`;
     const white = near0(w) ? 'Ordinary white paint would save about the same.' : D[0] - w < 5 ? `Compared with ordinary white paint, it saves ${less_} ${w < 0 ? 'less' : 'more'}.` : `Ordinary white paint would save ${less_} ${w < 0 ? 'more' : 'less'}.`;
-    const lede = D[0] < -5 ? `A dark roof${roof ? ` of 100\u00a0m²${roof},` : ' of 100\u00a0m²'} soaks up free warmth from the sun on cool days. This paint sends that warmth away.`
-      : near0(D[0]) ? `That is over a year, against a dark roof of 100\u00a0m²${roof}. What it saves on hot days it loses on cool ones.`
-      : `That is compared with a dark roof of 100\u00a0m²${roof}.${cut ? D[1] < 0 ? ` After a few years of dirt, it could cost ${kwh(-D[1])} instead.` : ` Dirt could cut it to ${kwh(D[1])} in a few years.` : ''} ${white}`;
+    const lede = D[0] < -5 ? `On cool days, a dark roof of 100\u00a0m²${roof ? `${roof},` : ''} soaks up free warmth from the sun. This paint sends that warmth away, so a house with electric heating would use more electricity.`
+      : near0(D[0]) ? `That is electricity for cooling and heating a house over a year, compared with a dark roof of 100\u00a0m²${roof}. What the paint saves on hot days it loses on cool ones.`
+      : `That is electricity for cooling and heating a house, compared with a dark roof of 100\u00a0m²${roof}.${cut ? D[1] < 0 ? ` After a few years of dirt, it could cost ${kwh(-D[1])} instead.` : ` Dirt could cut the saving to ${kwh(D[1])} in a few years.` : ''} ${white}`;
     return { title, lede, paint: [D[0], D[1]] as [number, number], white: [net(w0, dk), net(w1, dk)] as [number, number] };
   }
   function caution(loses = !!last && last.paint[0] < 5) {

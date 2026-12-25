@@ -143,7 +143,7 @@ export function dome(e: Env, extra: { uStars?: IUniform; uDisc?: IUniform; /** t
     vertexShader: `uniform mat4 uInv; out vec3 vD; void main(){ vec4 f=uInv*vec4(position.xy,1.,1.); vec4 k=uInv*vec4(position.xy,-1.,1.); vD=f.xyz/f.w-k.xyz/k.w; gl_Position=vec4(position.xy,1.,1.); }`,
     fragmentShader: /* glsl */`in vec3 vD; out vec4 frag; uniform float uStars, uDisc; uniform vec4 uGlare; ${NOISE}${LIGHT}
 void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
-  float px=fwidth(s)+1e-7; c+=uSunCol*uDisc*(26.*smoothstep(.99990-px,.99990+px,s)+.55*pow(max(s,0.),900.)+.05*pow(max(s,0.),60.)*uSpace); if(uGlare.w>0.){ float q=length(gl_FragCoord.xy-uGlare.xy)/uGlare.z; c+=uGlare.w*(vec3(.40,.62,.60)*.62*exp(-max(q-1.,0.)*1.1)+vec3(.30,.42,.50)*.20*exp(-max(q-1.,0.)*.34)); c=mix(c,vec3(1.10,.66,.03),uGlare.w*smoothstep(1.+1.4/uGlare.z,1.-1.4/uGlare.z,q)); }
+  float px=fwidth(s)+1e-7; c+=uSunCol*uDisc*(26.*smoothstep(.99990-px,.99990+px,s)+.55*pow(max(s,0.),900.)+.05*pow(max(s,0.),60.)*uSpace); if(uGlare.w>0.){ float q=length(gl_FragCoord.xy-uGlare.xy)/uGlare.z; c+=uGlare.w*(vec3(.40,.62,.60)*.62*exp(-max(q-1.,0.)*1.1)+vec3(.30,.42,.50)*.20*exp(-max(q-1.,0.)*.34)); c=mix(c,mix(vec3(1.5,1.32,.72),vec3(1.10,.66,.03),smoothstep(.0,.92,q)),uGlare.w*smoothstep(1.+1.4/uGlare.z,1.-1.4/uGlare.z,q)); }
   if(uStars>0.){ vec3 q=d*190., i=floor(q); vec3 r=h33(i); float k=length(fract(q)-.2-.6*r), w=max(length(fwidth(q))*.55,.05); c+=uStars*step(.985,h31(i+4.))*smoothstep(w,0.,k)*(.25+1.5*r.x*r.x)*mix(vec3(.75,.85,1.),vec3(1.,.93,.82),r.y); }
   c=mix(c,uFlat.rgb,uFlat.a*(1.-exp(-uFog*1e4)));
   frag=vec4(c,1.); }` }));

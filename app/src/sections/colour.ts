@@ -20,7 +20,7 @@ export async function mount(el: HTMLElement, st: Store) {
   const seen = t.sun.reduce((a, v, i) => t.nm[i] >= 380 && t.nm[i] <= 780 ? a + v : a, 0) / total;
   let hex = '#b85c3c', name: string | null = 'Terracotta', cap = new Float64Array(n), done = new Map<string, Answer>(), job = 0;
 
-  const title = h('h2', {}, 'The paint could come in colours, but they would run hotter.'), lede = h('p', { class: 'lede' }, 'A colour soaks up part of the sunlight. A smart colour would soak up as little as it can.'), fine = h('p', { class: 'fine' });
+  const title = h('h2', {}, 'The paint could come in colours, but the roof would get hotter.'), lede = h('p', { class: 'lede' }, 'A colour soaks up part of the sunlight. A smart colour would soak up as little as it can.'), fine = h('p', { class: 'fine' });
   const radios = new Map<string, HTMLInputElement>(), says = new Map<string, HTMLElement>(), cells = new Map<string, [HTMLElement, HTMLElement]>();
   const blades = DECK.map(([label, c], i) => {
     const input = h('input', { type: 'radio', name: 'roof-colour', value: c, class: 'vh', onchange: () => pick(c, label) }), say = h('span', { class: 'vh' }), rgb = [1, 3, 5].map(k => (parseInt(c.slice(k, k + 2), 16) / 255) ** 2.2), dark = rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722 < .2;
@@ -48,8 +48,8 @@ export async function mount(el: HTMLElement, st: Store) {
     h('h3', {}, 'All the colours compared'), when,
     h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Colour'), h('th', { class: 'n', scope: 'col' }, 'Smart paint'), h('th', { class: 'n', scope: 'col' }, 'Ordinary paint'))),
       h('tbody', {}, ...DECK.map(([label, c]) => { const pair: [HTMLElement, HTMLElement] = [h('td', { class: 'n' }), h('td', { class: 'n' })]; cells.set(c, pair); return h('tr', {}, h('th', { scope: 'row' }, h('i', { style: `background:${c}` }), label), ...pair); }))),
-    h('h3', {}, 'No real pigment is as good as the smart paint'), limits,
-    h('p', {}, 'Some real pigments already beat the ordinary version. Iron oxide is one: add it to the recipe and watch its line climb past red in the full chart of light and heat.'),
+    h('h3', {}, 'No pigment we know of is as good as the smart paint'), limits,
+    h('p', {}, 'Some real pigments already beat the ordinary version. Iron oxide is one: add it to the recipe and watch its line climb past red in the chart called How a roof can be colder than the air.'),
     h('h3', {}, 'How we worked it out'),
     h('p', {}, 'Two paints look the same when three numbers match: the X, Y and Z of the CIE 1931 standard observer in average daylight (D65). We ask for the most reflected AM1.5 sunlight that keeps those three fixed, with reflectance between zero and your paint’s own at every 2\u00a0nm. This is a linear programme, so the answer is exact for that question, and its dual proves that nothing better exists.'),
     h('p', {}, 'The ordinary version is the smoothest visible spectrum with your colour, with its average carried on, flat, through the ultraviolet and near infrared.'),
@@ -120,18 +120,18 @@ export async function mount(el: HTMLElement, st: Store) {
     const a = done.get(hex); if (!a || !Number.isFinite(a.dIdeal)) return;
     const w = st.scene.w, d0 = st.result.surfaceC - w.airC, sun = w.sun > 0, noun = name?.toLowerCase() ?? 'matching', gain = a.dPlain - a.dIdeal;
     const than = (d: number) => flat(d) ? 'level with the air' : d > 0 ? 'hotter than the air' : 'colder than the air', where = (d: number) => flat(d) ? than(d) : `${deg(d)} ${than(d)}`;
-    const kind = name ? `${noun} paint` : 'paint in your colour', same = flat(a.dIdeal - d0), cooler = `could run up to ${deg(gain)} cooler`;
-    title.textContent = !sun ? 'At night, every colour keeps a roof just as cool.' : !a.exact ? `This paint is too dark to be made in ${name ? noun : 'that colour'}.` : same ? `Smart ${kind} could stay as cool as paint with no colour.` : 'The paint could come in colours, but they would run hotter.';
+    const kind = name ? `${noun} paint` : 'paint in your colour', same = flat(a.dIdeal - d0), cooler = `the roof could be up to ${deg(gain)} cooler`;
+    title.textContent = !sun ? 'At night, every colour keeps a roof just as cool.' : !a.exact ? `This paint is too dark to be made in ${name ? noun : 'that colour'}.` : same ? `Smart ${kind} could stay as cool as paint with no colour.` : 'The paint could come in colours, but the roof would get hotter.';
     lede.textContent = !sun ? `Colour only matters while the sun is up. In the model, every one of these roofs is ${where(a.dIdeal)} tonight.`
-      : !a.exact ? `It sends back too little light. The closest shade it can reach is ${Math.floor(a.scale * 100)}% as bright. ${flat(gain) ? 'In that shade, a smart paint would run no cooler than an ordinary one.' : `In that shade, a smart paint ${cooler} than an ordinary one.`}`
-      : flat(gain) ? `Colour soaks up sunlight. With this recipe, even smart ${kind} would run no cooler than the ordinary kind.`
-      : `Almost half of sunlight is light that we cannot see. Smart ${kind} would look the same but send that part back, so it ${cooler} than ordinary ${kind}.`;
-    fine.hidden = !sun; fine.textContent = `The smart paint shown here is the best that physics allows in our model. No pigment we know of gets that far, and a real roof could run ${st.delta(NOON_GAP)} warmer.`;
+      : !a.exact ? `It sends back too little light. The closest shade it can reach is ${Math.floor(a.scale * 100)}% as bright. ${flat(gain) ? 'In that shade, a smart paint would keep the roof no cooler than an ordinary one.' : `In that shade, ${cooler} with a smart paint than with an ordinary one.`}`
+      : flat(gain) ? `Colour soaks up sunlight. With this recipe, even smart ${kind} would keep the roof no cooler than the ordinary kind.`
+      : `Almost half of sunlight is light that we cannot see. Smart ${kind} would look the same but send that part back, so ${cooler} than with ordinary ${kind}.`;
+    fine.hidden = !sun; fine.textContent = `The smart paint shown here is the best that physics allows in our model. No pigment we know of gets that far, and a real roof could be ${st.delta(NOON_GAP)} warmer.`;
     bare.hidden = !sun; bare.textContent = `With no colour added, the roof would be ${where(d0)}.`;
     limits.textContent = `The smart paint here sends back each wavelength fully or not at all. No pigment we know of does that, so this is the limit on top of your paint. A better recipe moves that limit.${sun ? ` Real roofs could also run warmer than these figures: a cooling film tested outdoors at peak sun was ${st.delta(NOON_GAP)} warmer than this model.` : ''}`;
     when.textContent = `How much hotter (+) or colder (\u2212) than the air each roof would be, with the weather set to ${st.scene.name.toLowerCase()}.`;
     const best1 = !a.exact ? `Smart ${noun}, closest shade` : `Smart ${noun} paint`, usual1 = !a.exact ? `Ordinary ${noun}, closest shade` : `Ordinary ${noun} paint`;
-    const tell = (f: typeof smart, head: string, d: number, cls: string) => { f.big.textContent = deg(flat(d) ? 0 : d); f.name.textContent = `with ${head[0].toLowerCase()}${head.slice(1)}`; f.note.textContent = `${than(d)}${sun ? '' : ' tonight'}`; f.big.className = `big ${flat(d) ? '' : d < 0 ? 'cold' : cls}`; };
+    const tell = (f: typeof smart, head: string, d: number, cls: string) => { f.big.textContent = flat(d) ? 'Same' : deg(d); f.name.textContent = `with ${head[0].toLowerCase()}${head.slice(1)}`; f.note.textContent = `${flat(d) ? 'temperature as the air' : than(d)}${sun ? '' : ' tonight'}`; f.big.className = `big ${flat(d) ? '' : d < 0 ? 'cold' : cls}`; };
     tell(plain, usual1, a.dPlain, 'hot'); tell(smart, best1, a.dIdeal, '');
     status.hidden = a.exact;
     if (!a.exact) status.replaceChildren(h('i', { style: `background:${dimmed(hex, a.scale)}` }), h('span', {}, `Your paint does not reflect enough light to be this colour. Keeping the hue, it can send back ${Math.floor(a.scale * 100)}% as much light, which looks like this. The results are for that shade.`));

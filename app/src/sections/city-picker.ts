@@ -20,7 +20,7 @@ export function picker(cities: City[], countryName: (c: City) => string, value: 
     for (const [r] of REGIONS) {
       const hit = cities.filter(c => regionOf(c) === r && (!k || plain(`${c.name} ${countryName(c)} ${r}`).split(/\s+/).some((_, i, a) => a.slice(i).join(' ').startsWith(k)))).sort((a, b) => a.name.localeCompare(b.name));
       if (!hit.length) continue;
-      const opts = hit.map(c => { const o = h('div', { class: 'opt', role: 'option', id: `city-opt-${c.id}`, 'aria-selected': String(c.id === value) }, h('span', {}, c.name), h('small', {}, countryName(c))); o.addEventListener('pointerdown', e => e.preventDefault()); o.addEventListener('click', () => choose(c.id)); return o; });
+      const opts = hit.map(c => { const o = h('div', { class: 'opt', role: 'option', id: `city-opt-${c.id}`, 'aria-label': `${c.name}, ${countryName(c)}`, 'aria-selected': String(c.id === value) }, h('span', {}, c.name), h('small', {}, countryName(c))); o.addEventListener('pointerdown', e => e.preventDefault()); o.addEventListener('click', () => choose(c.id)); return o; });
       shown.push(...opts); kids.push(h('div', { role: 'group', 'aria-label': r }, h('p', { class: 'reg', 'aria-hidden': 'true' }, r), ...opts));
     }
     list.replaceChildren(...(kids.length ? kids : [h('p', { class: 'none' }, 'No city by that name here. There are 45 to choose from.')]));
