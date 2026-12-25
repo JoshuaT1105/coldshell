@@ -252,7 +252,7 @@ export function mount(el: HTMLElement, st: Store) {
       ga.tell(batch.map(c => [xOf(c, ax), -c.p[sc]]), batch.map(c => Math.max(0, floor - c.p[sc])));
       const live = new Set(ga.f.map(f => f.join())); for (const c of cands) c.alive = live.has([xOf(c, ax), -c.p[sc]].join());
       front = unbeaten(cands); fronts.push({ round, pts: front.map(q => [xOf(q, ax), q.p[sc]]) }); say(); headline(); view(); if (!reduced) advance(round);
-      if (round < size.rounds && spent + performance.now() - clock > 40000) break; // slow devices: stop with what we have
+      if (round < size.rounds && spent + performance.now() - clock > 90000) break; // slow devices: stop with what we have
     }
     tell('Solving the best ones again at every wavelength.');
     const keep = sortFronts(front.map(c => [xOf(c, ax), -c.p[sc]]))[0].map(i => front[i]), n = Math.min(40, keep.length), thin = Array.from({ length: n }, (_, i) => keep[Math.round(i * (keep.length - 1) / Math.max(1, n - 1))]);

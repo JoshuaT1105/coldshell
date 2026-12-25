@@ -48,7 +48,7 @@ export class Timeline {
   /** Jump for tests and links: exact, with no easing left over. */
   settle() { cancelAnimationFrame(this.raf); this.raf = 0; this.target = this.y = scrollY; this.v = 0; this.apply(); }
   private apply() {
-    this.T = this.timeAt(this.y); if (this.stage) { this.stage.moment.T = this.T; this.stage.wake(); }
+    this.T = this.timeAt(this.y); if (this.stage) { const n = this.tops.length - 1; this.stage.moment.T = this.T; this.stage.moment.over = clamp((this.y - this.tops[n] - this.lens[n]) / innerHeight + 1); this.stage.wake(); }
     this.lay(); this.ontime(this.T); const now = clamp(Math.floor(this.T + .02), 0, this.sections.length - 1); if (now !== this.at) { this.at = now; this.onsection(now); }
   }
   /** Puts every panel, and its headline in the picture, where the current moment wants it. Also needed when only the words changed. */

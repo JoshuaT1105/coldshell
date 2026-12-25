@@ -26,7 +26,7 @@ function names(st: Store, time: () => number) {
   const yr = (k: 0 | 1) => { const c = feeds.city.value, y = time() > 7.565 ? c?.b ?? c?.a : c?.a, n = y ? y.cold[k].toLocaleString('en-US') : ''; return small() ? `${k ? 'Dark roof' : 'This paint'}` : k ? `Dark roof, colder than the air for ${n} hours` : `This paint, colder than the air for ${n} of 8,760 hours`; };
   tag('city', 7, 'dark', 7.24, 7.87, 'mid', () => yr(1), 'strong pill'); tag('city', 7, 'mine', 7.24, 7.87, 'mid', () => yr(0), 'strong pill'); tag('city', 7, 'air', 7.24, 7.87, 'right', () => 'Air temperature', 'bare'); (['January', 'April', 'July', 'October'] as const).forEach((q, i) => tag('city', 7, `m${3 * i}`, 7.2, 7.87, 'mid', () => q, 'bare'));
   tag('colour', 8, 'w0', 8.2, 8.68, 'mid', () => brief(feeds.colour.value?.plainText ?? '', 'Ordinary'), 'two'); tag('colour', 8, 'w1', 8.2, 8.68, 'mid', () => brief(feeds.colour.value?.smartText ?? '', 'Coolest possible'), 'two');
-  tag('proof', 9, 'title', 9.04, 9.54, 'right', () => 'Sunlight sent back', 'bare pale'); for (const v of [0, 50, 100]) tag('proof', 9, `y${v}`, 9.04, 9.54, 'left', () => v === 100 ? '100%' : `${v}`, 'bare pale'); for (let i = 0; i < 8; i++) for (const [k, cls] of [['measured', 'pale'], ['predicted', 'blue'], ['textbook', 'pale']] as const) tag('proof', 9, `${k}${i}`, 9.04, 9.54, 'mid', () => { const c = feeds.proof.value?.[i]; return c && !(k === 'textbook' && small()) ? `${Math.round(c[k] * 100)}` : ''; }, `num ${cls}`);
+  tag('proof', 9, 'title', 9.04, 9.54, 'right', () => 'Sunlight sent back', 'bare pale'); for (const v of [0, 50, 100]) tag('proof', 9, `y${v}`, 9.04, 9.54, 'left', () => innerWidth < 370 ? '' : v === 100 && !small() ? '100%' : `${v}`, 'bare pale'); for (let i = 0; i < 8; i++) for (const [k, cls] of [['measured', 'pale'], ['predicted', 'blue'], ['textbook', 'pale']] as const) tag('proof', 9, `${k}${i}`, 9.04, 9.54, 'mid', () => { const c = feeds.proof.value?.[i]; return c && !(k === 'textbook' && small()) && innerWidth >= 370 ? `${Math.round(c[k] * 100)}` : ''; }, `num ${cls}`);
   tag('proof', 9, 'calcite', 9.04, 9.54, 'mid', () => small() ? 'Calcite' : 'Calcite, the mineral in shell'); tag('proof', 9, 'barite', 9.04, 9.54, 'mid', () => 'Barite');
   return defs;
 }
@@ -45,7 +45,7 @@ export function stillLabels(st: Store) {
 }
 export function labels(st: Store) {
   let now = 0; const tags: Tag[] = names(st, () => now).map(d => { const el = h('span', { class: `tag ${d.side} ${d.cls}` }, d.text()); document.querySelector<HTMLElement>(`#${d.id} .labels`)!.append(el); return { ...d, el, on: false, w: 0 }; });
-  const measure = () => tags.forEach(t => { t.w = t.el.offsetWidth; }); void document.fonts.ready.then(measure); addEventListener('resize', () => { retell(); measure(); });
+  const measure = () => tags.forEach(t => { const c = getComputedStyle(t.el); t.w = t.el.offsetWidth + Math.max(0, parseFloat(c.marginLeft) || 0, -(parseFloat(c.marginLeft) || 0)); }); void document.fonts.ready.then(measure); addEventListener('resize', () => { retell(); measure(); });
   const retell = () => { let any = false; tags.forEach(t => { const s = t.text(); if (s !== t.el.textContent) { t.el.textContent = s; any = true; } }); if (any) measure(); };
   st.on('recipe', retell); st.on('unit', retell); for (const f of [feeds.search, feeds.city, feeds.colour, feeds.proof]) (f as Feed<unknown>).on(retell);
   // where the words of each panel are, measured when they change and never while scrolling

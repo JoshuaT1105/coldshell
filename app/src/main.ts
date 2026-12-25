@@ -54,7 +54,7 @@ async function start() {
   const tone = (ink: boolean) => document.body.classList.toggle('tone-ink', ink);
 
   if (!stage || still) {
-    const pics = stills(sections, stage, st); if (stage) { const fit = () => { stage.resize(innerWidth, innerHeight); pics.redraw(); }; addEventListener('resize', fit); for (const e of ['film', 'scene', 'result'] as const) st.on(e, pics.redraw); fit(); }
+    tone(true); const pics = stills(sections, stage, st); if (stage) { const fit = () => { stage.resize(innerWidth, innerHeight); pics.redraw(); }; addEventListener('resize', fit); for (const e of ['film', 'scene', 'result'] as const) st.on(e, pics.redraw); fit(); }
     const watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = sections.indexOf(e.target as HTMLElement); nav.current(sections[i].id); if (i > 3) restoreAir(); } }), { rootMargin: '-45% 0px -50%' }); sections.forEach(q => watch.observe(q));
     if (index(target) > 0) go(target); return;
   }

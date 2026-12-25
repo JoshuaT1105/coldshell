@@ -16,7 +16,7 @@ export function stills(sections: HTMLElement[], stage: Stage | null, st: Store) 
   };
   const io = new IntersectionObserver(es => { for (const e of es) { const c = e.target as HTMLCanvasElement; if (e.isIntersecting) seen.add(c); else seen.delete(c); } void draw(); }, { rootMargin: '30%' }); at.forEach((_, c) => io.observe(c));
   let timer = 0; const redraw = () => { clearTimeout(timer); timer = window.setTimeout(() => void draw(), 260); };
-  feeds.search.on(p => { if (!p.running) redraw(); }); for (const f of [feeds.world, feeds.city, feeds.colour, feeds.proof]) (f as Feed<unknown>).on(redraw); return { redraw };
+  let round = -1; feeds.search.on(p => { if (!p.running || p.round !== round) redraw(); round = p.round; }); for (const f of [feeds.world, feeds.city, feeds.colour, feeds.proof]) (f as Feed<unknown>).on(redraw); return { redraw };
 }
 /** A finished picture cannot follow the reader's changes, so it says what it shows as soon as the two differ. */
 function owned(sections: HTMLElement[], st: Store) {
@@ -26,7 +26,7 @@ function owned(sections: HTMLElement[], st: Store) {
   const tell = () => {
     const other = encode(st.recipe) !== first, noon = st.scene.id === 'noon', c = feeds.colour.value, y = feeds.city.value, q = feeds.search.value;
     for (const id of ['light', 'spectrum', 'coat', 'air']) for (const k of [0, 1]) put(id, k, other || !noon, 'The picture shows our starting paint at summer noon.');
-    put('shell', 0, other, 'The picture shows our starting paint.'); put('world', 0, other, 'The picture shows our starting paint. The map below shows yours.');
+    put('shell', 0, other, 'The picture shows our starting paint.');
     for (const k of [0, 1]) put('search', k, other || !q || q.running, 'The picture shows a finished search.');
     put('city', 0, other || (!!y?.a && y.a.name !== 'Phoenix'), 'The picture shows our starting paint in Phoenix.'); put('city', 1, other || (!!y?.b && y.b.name !== 'London'), 'The picture shows our starting paint in London.');
     put('colour', 0, other || !noon || (!!c && c.hex !== '#b85c3c'), 'The picture shows terracotta on our starting paint at summer noon.');
