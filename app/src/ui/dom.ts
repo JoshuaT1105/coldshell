@@ -47,8 +47,8 @@ export function closer(title: string, kids: Kid[], label = 'Look closer') {
   return { button, sheet };
 }
 /** Calls back once the element first comes near the screen, and reports visibility after that. */
-export function whenVisible(el: Element, first: () => void, change?: (on: boolean) => void, margin = '300px') {
-  let done = false;
+export function whenVisible(el: Element, first: () => void, change?: (on: boolean) => void, margin = '300px', /** a page event that starts it earlier */ early = '') {
+  let done = false; if (early) addEventListener(early, () => { if (!done) { done = true; first(); change?.(true); } }, { once: true });
   new IntersectionObserver(es => { const on = es.some(e => e.isIntersecting); if (on && !done) { done = true; first(); } if (done) change?.(on); }, { rootMargin: margin }).observe(el);
 }
 /** Saves a file. Falls back to the clipboard where a host page refuses downloads. */

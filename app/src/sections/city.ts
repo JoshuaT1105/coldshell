@@ -28,7 +28,7 @@ export function mount(el: HTMLElement, st: Store) {
   let hover: (cell: number) => void = () => {}, near = false, wake = () => {};
   const page: Page = { title, lede, where, show, maps, tip, fine, onHover: f => { hover = f; } };
   el.setAttribute('aria-labelledby', 'city-title'); if (!feeds.live) el.append(show);
-  whenVisible(el, () => { void setup(el, st, page, () => near).then(f => { wake = f; f(); }).catch(e => { console.error('city', e); where.remove(); show.remove(); title.textContent = 'The city data could not load.'; lede.textContent = 'Check your connection and reload the page.'; }); }, on => { near = on; if (on) wake(); }, '1800px');
+  whenVisible(el, () => { void setup(el, st, page, () => near).then(f => { wake = f; f(); }).catch(e => { console.error('city', e); where.remove(); show.remove(); title.textContent = 'The city data could not load.'; lede.textContent = 'Check your connection and reload the page.'; }); }, on => { near = on; if (on) wake(); }, '1800px', 'coldshell-next');
 }
 interface Page { title: HTMLElement; lede: HTMLElement; where: HTMLElement; show: HTMLElement; maps: YearMaps; tip: HTMLElement; fine: HTMLElement; onHover: (f: (cell: number) => void) => void }
 
@@ -61,7 +61,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
   const refName = () => S.ref === 'dark' ? 'Dark roof' : 'Ordinary white paint', refThe = () => S.ref === 'dark' ? 'a dark roof' : 'ordinary white paint';
 
   /* controls */
-  const go = (id: string) => { S.city = id; leave(); pick.set(id); markRank(); void refresh(); };
+  const go = (id: string) => { S.city = id; leave(); page.title.textContent = `Working out a year in ${cities.find(c => c.id === id)!.name}.`; page.lede.textContent = 'Working through all 8,760 hours of 2025.'; feeds.cityBusy = true; feeds.city.touch(); pick.set(id); markRank(); void refresh(); };
   /** The city the second half turns to: one that loses where the first gains, and the other way round. */
   const across = () => last && last.q.c.id === S.city && last.paint[0] < 5 ? 'phoenix' : S.city === 'london' ? 'phoenix' : 'london';
   const pick = picker(cities, c => grid.cities[c.id].country, S.city, go);
@@ -153,7 +153,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     page.maps.el.classList.add('ready');
     const yearOf = (p: Place, a: Float32Array, b: Float32Array): Year => ({ name: p.c.name, lat: p.c.lat, lon: p.c.lon, mine: byCell(a, p), dark: byCell(b, p), cold: [count(a).n, count(b).n] }), first = yearOf(q, y0, yd), had = feeds.city.value;
     const tell = (b: Year | null, off: number) => feeds.city.set({ a: first, b, describe: (w, c) => { const y = w === 'a' || !b ? first : b, o = w === 'a' || !b ? q.offset : off; return [`${y.name}, ${dayName(Math.floor(c / 24))}, ${clock(c % 24, o % 1 !== 0)}`, `This paint: ${signed(y.mine[c])}`, `Dark roof: ${signed(y.dark[c])}`]; } });
-    tell(had?.b && had.b.name !== first.name ? had.b : null, 0);
+    feeds.cityBusy = false; tell(had?.b && had.b.name !== first.name ? had.b : null, 0);
     if (st.coarse && had?.b) return; // the other city waits for the full solve
     { const o = await place(across()), [z0, zd, ok, ...oq] = await Promise.all([year(o, k0), year(o, dark), days(o, dark, S.ac), days(o, k0, S.ac), days(o, k1, S.ac), days(o, white(false), S.ac), days(o, white(true), S.ac)]); if (me !== wish()) return;
       const p = phrase(o, ok, oq); slot('city', 'other').textContent = p.title; slot('city', 'other-text').textContent = p.lede; tell(yearOf(o, z0, zd), o.offset); }

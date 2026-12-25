@@ -12,7 +12,7 @@ export function places() {
   const open = (on: boolean) => { index.hidden = !on; button.setAttribute('aria-expanded', String(on)); if (on) (links.find(a => a.hasAttribute('aria-current')) ?? links[0]).focus({ preventScroll: true }); };
   button.addEventListener('click', () => open(!!index.hidden)); window.addEventListener('keydown', e => { if (e.key === 'Escape' && !index.hidden) { open(false); button.focus(); } });
   document.addEventListener('pointerdown', e => { if (!index.hidden && !index.contains(e.target as Node) && e.target !== button) open(false); }); index.addEventListener('click', e => { if ((e.target as Element).closest('a')) open(false); });
-  const value = h('b', { class: 'num' }), mark = h('div', { class: 'mark', 'aria-hidden': 'true' }, value), stops = STOPS.map(([id, name, m]) => h('a', { href: `#${id}`, style: `top:${at(Math.log10(m)).toFixed(2)}%` }, name)), ticks = Array.from({ length: 14 }, (_, i) => h('i', { style: `top:${at(7 - i).toFixed(2)}%` }));
+  const value = h('b', { class: 'num' }), mark = h('div', { class: 'mark', 'aria-hidden': 'true' }, value), stops = STOPS.map(([id, name, m]) => h('a', { href: `#${id}`, style: `top:${at(Math.log10(m)).toFixed(2)}%` }, h('span', {}, name))), ticks = Array.from({ length: 14 }, (_, i) => h('i', { style: `top:${at(7 - i).toFixed(2)}%` }));
   ruler.append(h('div', { class: 'scale' }, ...ticks, ...stops, mark)); let text = '';
   return {
     current(id: string) { for (const a of [...links, ...stops]) { if (a.hash === `#${id}`) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); } },

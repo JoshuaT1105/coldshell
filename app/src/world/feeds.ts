@@ -20,6 +20,7 @@ export interface ColourPicture { /** sRGB */ hex: string; /** the shade the pain
 export const feeds = {
   /** the 3D page is running, so sections leave their pictures to it */ live: false,
   search: new Feed<SearchPicture>(), world: new Feed<WorldPicture>(), city: new Feed<CityPicture>(), colour: new Feed<ColourPicture>(), proof: new Feed<Sample[]>(),
+  /** another city is being worked out, so the old landscape sinks */ cityBusy: false,
   /** the reader pressed Pause */ paused: false,
   /** set by the globe in the page's own scene */ globe: null as MapView | null,
 };

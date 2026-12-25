@@ -174,7 +174,7 @@ export async function mount(el: HTMLElement, st: Store) {
 
   const at = (n: string) => slot('proof', n); feeds.proof.set(D.reflectance);
   at('title').textContent = 'Checked against eight real coats.';
-  at('lede').textContent = `Our model is typically off by ${points(S.rms_model)} points of sunlight. The plain textbook model misses by ${points(S.rms_two_phase_independent, 0)}, because it leaves out the air trapped in dry paint.`;
+  at('lede').textContent = `Our model counts both the air trapped in dry paint and how tightly the grains are packed. It is typically off by ${points(S.rms_model)} points of sunlight. The plain textbook model misses by ${points(S.rms_two_phase_independent, 0)}, because it leaves out the air.`;
   at('fine').textContent = `None of the eight used eggshell, and the air inside them was not reported, so ours is an assumed value. In outdoor tests by other groups, ${num[ok(drops)]} of ${num[drops.length]} temperatures fit our predictions, but only ${num[ok(pw)]} of ${num[pw.length]} cooling powers did.`;
   at('acts').append(test.button);
   at('wrong').textContent = 'Three main ways it could be wrong.';

@@ -60,13 +60,15 @@ async function start() {
   }
 
   // ---------- the moving page
-  let roomy = false; const makeRoom = () => { const on = innerWidth > 1020 && document.body.classList.contains('sheet-open'); if (on !== roomy) { roomy = on; later(); } stage.side = on ? Math.min(.32, 350 / innerWidth) : 0; stage.wake(); }; new MutationObserver(makeRoom).observe(document.body, { attributeFilter: ['class'] });
+  let opened = false, idle = false; const makeRoom = () => { const sheet = document.body.classList.contains('sheet-open'), on = innerWidth > 1020 && sheet; if (sheet !== opened) { opened = sheet; later(); if (idle) warm(); } stage.side = on ? Math.min(.32, 350 / innerWidth) : 0; stage.under = sheet && innerWidth < 700 ? 1 : 0; stage.wake(); };
+  /** The slow sections start early, in story order, but never while the reader is mixing a paint: that needs the solver first. */
+  const warm = () => { const at = sections.findIndex(q => q.id === document.body.dataset.at); dispatchEvent(new CustomEvent('coldshell-warm', { detail: at > 0 && at < 6 && !opened })); };  new MutationObserver(makeRoom).observe(document.body, { attributeFilter: ['class'] });
   const [{ Timeline }, { labels, panelAt }] = await Promise.all([import('./world/timeline.ts'), import('./page/labels.ts')]);
   tl = new Timeline(stage, sections, () => false); const time = tl, name = labels(st), pin = () => time.words(); let wide = innerWidth;
   const resize = () => { const h2 = $('backdrop').clientHeight; if (innerWidth === wide && Math.abs(h2 - stage.moment.h) < 2) return; const T = time.T; wide = innerWidth; stage.resize(innerWidth, h2); time.hold(T); }; addEventListener('resize', resize);
   let due = 0; const later = () => { due ||= requestAnimationFrame(() => { due = 0; pin(); }); }; for (const q of document.querySelectorAll('main .sky-type, main .copy')) new MutationObserver(later).observe(q, { subtree: true, childList: true, characterData: true });
   stage.onframe = (m, L, act) => { time.place(L.wordAt); if (m.T > 3 && m.T < 4) tone(inked(m.T, stage.floodedBy)); name(m.T, m.w, m.h, act.camera, act.labels, stage.zone(Math.floor(m.T), panelAt(m.T))); nav.metres(m.T >= 4.9 && m.T < 5.99 || m.T >= 7.1 ? null : L.metres); if (!document.body.classList.contains('drawn')) document.body.classList.add('drawn'); };
-  time.ontime = T => tone(inked(T, stage.floodedBy)); time.onsection = i => { document.body.dataset.at = sections[i].id; if (i >= 2) window.dispatchEvent(new Event('coldshell-warm')); document.body.classList.toggle('covered', i > 9); nav.current(sections[i].id); if (i > 3) restoreAir(); };
+  time.ontime = T => tone(inked(T, stage.floodedBy)); time.onsection = i => { document.body.dataset.at = sections[i].id; idle = true; warm(); document.body.classList.toggle('covered', i > 9); nav.current(sections[i].id); if (i > 3) restoreAir(); };
   window.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; aimX = e.clientX / innerWidth * 2 - 1; aimY = e.clientY / innerHeight * 2 - 1; if (!drift) drift = requestAnimationFrame(follow); }, { passive: true }); let aimX = 0, aimY = 0, drift = 0;
   const follow = () => { const m = stage.moment; m.mx += (aimX - m.mx) * .06; m.my += (aimY - m.my) * .06; stage.wake(); drift = Math.abs(aimX - m.mx) + Math.abs(aimY - m.my) > .002 ? requestAnimationFrame(follow) : 0; };
   // a press or a pointer over an egg or an hour of the year says what it is

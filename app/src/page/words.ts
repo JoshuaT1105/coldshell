@@ -34,7 +34,7 @@ export function lightWords(st: Store) {
     h('p', {}, 'Every scene on this page is drawn live in your browser from the same recipe. Change the recipe and the pictures change with it.'),
     h('p', {}, 'In the block of paint, each gold thread is one ray of sunlight followed through the paint by our solver. A hundred rays stand for all sunlight, from violet to the invisible infrared. The fainter threads are extra rays. Paint is drawn darker where less sunlight reaches.'),
     h('p', {}, 'Inside the paint, the grains follow the recipe’s size range in simplified shapes, packed so that solid and air fill their true shares. The gold lines there are an illustration: they bounce off the grains you see. The count of 100 rays always comes from the solver.'),
-    h('p', {}, 'The floating pieces of roof are not to scale. The paint and the sky are drawn far thicker and closer than they are. The pink lines are heat, one line for about 11 W/m², and they pass where the real sky lets heat through.'),
+    h('p', {}, 'The egg on the first roof is drawn larger than life, and the floating pieces of roof are not to scale. The paint and the sky are drawn far thicker and closer than they are. The pink lines are heat, one line for about 11 W/m², and they pass where the real sky lets heat through.'),
   ], 'How these pictures are made');
   slot('coat', 'acts').append(how.button); document.body.append(how.sheet);
   let kept: number | null = null, taken = false, other = { key: '', n: 0, d: 0 }, wait = 0; const mark = () => `${encode(st.recipe)}|${st.scene.id}`;

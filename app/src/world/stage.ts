@@ -5,7 +5,7 @@ import { BufferAttribute, BufferGeometry, Color, DepthTexture, GLSL3, HalfFloatT
 import { clamp, NOISE, smooth, type Env } from './kit.ts';
 
 export type Tier = 'full' | 'light';
-export interface Moment { /** how far the picture moves left to make room for the recipe, in half-pictures */ side: number; /** page time: whole part = act, fraction = how far through it */ T: number; /** progress inside the act that is drawing */ p: number; /** seconds of idle motion; stands still while paused */ clock: number; dt: number; w: number; h: number; aspect: number; /** narrow and tall, as on a phone */ tall: boolean; tier: Tier; /** pointer, -1 to 1, eased */ mx: number; my: number; still: boolean }
+export interface Moment { /** 1 when the recipe covers the lower half of a phone */ under: number; /** how far the picture moves left to make room for the recipe, in half-pictures */ side: number; /** page time: whole part = act, fraction = how far through it */ T: number; /** progress inside the act that is drawing */ p: number; /** seconds of idle motion; stands still while paused */ clock: number; dt: number; w: number; h: number; aspect: number; /** narrow and tall, as on a phone */ tall: boolean; tier: Tier; /** pointer, -1 to 1, eased */ mx: number; my: number; still: boolean }
 /** What an act asks of the grading. */
 export interface Look { exposure: number; glow: number; /** distance in focus and strength of the blur, 0 = everything sharp */ focus: number; blur: number; vignette: number; /** picture height at the subject, metres: drives the ruler */ metres: number; /** colour the whole picture sinks into, and how far */ veil: Color; veilBy: number; /** distance at which the headline stands */ wordAt: number; saturate: number }
 export interface Act {
@@ -30,14 +30,14 @@ export class Stage {
   private flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1); private sheet = new Mesh(quad()); private board = new Scene();
   private mDown; private mUp; private mBlur; private mOut; private slots: Slot[] = []; private current: Slot | null = null;
   private raf = 0; private drawing = false; private last = 0; private scale = 1; private slow = 0; private shown = 0; private dirty = true; private warm = false;
-  /** by section: the free band between headline and text, as shares of the window height */ zones: Zone[] = []; /** where `moment.side` is heading */ side = 0; /** how far clear binder fills the paint: the words turn pale over it */ floodedBy = 0;
+  /** by section: the free band between headline and text, as shares of the window height */ zones: Zone[] = []; /** where `moment.side` is heading */ side = 0; /** the recipe covers the lower half of a phone: `moment.under` follows it */ under = 0; /** how far clear binder fills the paint: the words turn pale over it */ floodedBy = 0;
   paused = false; hidden = false; tier: Tier; /** drawing waits for step() */ manual = false; frames = 0; ms = 0;
 
   constructor(canvas: HTMLCanvasElement, tier: Tier, still: boolean) {
     this.tier = tier; this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
     this.renderer.toneMapping = NoToneMapping; this.renderer.autoClear = false; this.renderer.info.autoReset = false;
     this.look = { exposure: 1, glow: .5, focus: 10, blur: 0, vignette: .25, metres: 10, veil: new Color(1, 1, 1), veilBy: 0, wordAt: 10, saturate: 1 };
-    this.moment = { side: 0, T: 0, p: 0, clock: 0, dt: 0, w: 1, h: 1, aspect: 1, tall: false, tier, mx: 0, my: 0, still };
+    this.moment = { under: 0, side: 0, T: 0, p: 0, clock: 0, dt: 0, w: 1, h: 1, aspect: 1, tall: false, tier, mx: 0, my: 0, still };
     this.board.add(this.sheet); this.sheet.frustumCulled = false;
     const u = (v: unknown) => ({ value: v });
     this.mDown = pass(`uniform sampler2D uA; uniform vec2 uT; uniform float uFirst; void main(){ vec3 c=texture(uA,st).rgb*4.; c+=texture(uA,st+uT*vec2(1,1)).rgb+texture(uA,st+uT*vec2(-1,1)).rgb+texture(uA,st+uT*vec2(1,-1)).rgb+texture(uA,st+uT*vec2(-1,-1)).rgb; c/=8.; if(uFirst>.5){ float l=max(c.r,max(c.g,c.b)); c*=clamp((l-1.15)/max(l,1e-4),0.,1.); c=min(c,vec3(14.)); } frag=vec4(c,1.); }`, { uA: u(null), uT: u(new Vector2()), uFirst: u(0) });
@@ -103,6 +103,7 @@ export class Stage {
     const m = this.moment, L = this.look, want = this.slotAt(m.T); if (!want) return; if (!want.act) { void this.load(want).catch(() => {}); }
     this.onwait(!want.act); const s = want.act ? want : this.current; if (!s?.act) return; this.current = s; const act = s.act, r = this.renderer;
     if (!this.paused && !m.still) m.clock += dt; m.dt = dt;
+    const rise = this.under - m.under; m.under += this.manual || m.still ? rise : rise * (1 - Math.exp(-dt * 6)); if (Math.abs(rise) > .001) this.dirty = true;
     const push = this.side - m.side; m.side += this.manual || m.still ? push : push * (1 - Math.exp(-dt * 7)); if (Math.abs(push) > .001) this.dirty = true;
     // near a join, the act before is drawn once more at its very end, and that picture melts into this act
     const before = s.melt && m.T < s.from + s.melt ? this.slots[this.slots.indexOf(s) - 1] : undefined, by = before?.act ? 1 - smooth(0, s.melt!, m.T - s.from) : 0; r.info.reset();

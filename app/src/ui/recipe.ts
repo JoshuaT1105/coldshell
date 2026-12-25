@@ -35,7 +35,7 @@ export function mountRecipe(el: HTMLElement, st: Store) {
   let opener: HTMLElement | null = null;
   const open = (o: boolean) => { el.classList.toggle('open', o); document.body.classList.toggle('sheet-open', o); el.inert = !o; if (!o) { opener?.focus({ preventScroll: true }); opener = null; } };
   const now = h('b', { class: 'now num' }), done = h('button', { type: 'button', class: 'btn solid small', onclick: () => open(false) }, 'Done');
-  el.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('open') && !document.querySelector('dialog[open]')) open(false); });
 
   const preset = h('select', { id: 'preset', 'aria-label': 'Start from a recipe', onchange: () => { const p = PRESETS.find(q => q.id === preset.value); if (p) st.setRecipe(fromPreset(p.r)); } }, h('option', { value: '' }, 'Your own recipe'), ...PRESETS.map(p => h('option', { value: p.id }, p.name)));
   sync.push(() => { const k = encode(st.recipe); preset.value = PRESETS.find(p => encode(fromPreset(p.r)) === k)?.id ?? ''; });
@@ -83,5 +83,5 @@ now.textContent = t;
   };
   const all = () => sync.forEach(f => f());
   st.on('recipe', all); st.on('result', show); st.on('film', show); st.on('unit', () => { unit.set(st.unit); show(); }); st.on('scene', () => scene.set(st.scene.id)); all();
-  return () => { if (el.classList.contains('open')) { open(false); return; } opener = document.activeElement as HTMLElement; open(true); preset.focus({ preventScroll: true }); };
+  return () => { if (el.classList.contains('open')) { open(false); return; } opener = document.activeElement as HTMLElement; open(true); requestAnimationFrame(() => { preset.focus({ preventScroll: true }); if (document.activeElement !== preset) requestAnimationFrame(() => preset.focus({ preventScroll: true })); }); };
 }

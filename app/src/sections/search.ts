@@ -37,7 +37,8 @@ export function mount(el: HTMLElement, st: Store) {
   let token = 0, state = 'idle' as 'idle' | 'run' | 'pause' | 'done', wake: (() => void) | null = null, seen = false;
   /** the weather or the recipe changed while nobody was looking, or while the search was paused */
   let rerun = false, sorting = false, stale = false;
-  const looking = () => seen && !document.hidden;
+  let ahead = false, begun = false; /* `ahead`: working before anyone looks, so the finding is ready when they arrive */
+  const looking = () => (seen || ahead) && !document.hidden;
   /** last recipe that did not come from this section, so a pick can be undone */
   let before: Recipe = st.recipe, fromHere = '';
 
@@ -114,24 +115,29 @@ export function mount(el: HTMLElement, st: Store) {
   const mix = (r: Recipe) => r.fillers.filter(f => f.share > 0).sort((a, b) => b.share - a.share).map(f => `${+(f.share * 100).toFixed(1)}% ${short[f.id]}`).join(', ') || 'No filler';
   const grains = (r: Recipe) => r.fillers.filter(f => f.share > 0).sort((a, b) => b.share - a.share).map(f => `${+(f.share * 100).toFixed(1)}% ${short[f.id]} in ${f.d50.toFixed(2)} µm grains`).join(', ');
   const place = () => DAY[scene].id === 'tropics' ? 'in the humid tropics' : `at ${DAY[scene].name.toLowerCase()}`;
+  let cut = 0; // rounds done when a slow device stopped early
+  /** The cheapest paint so far that cools at least as well as white paint, before the careful check at the end. */
+  const soFar = () => white ? front.find(c => c.p[scene] >= white.p[scene] && xOf(c, axis) < xOf(white, axis)) : undefined;
+  const named = (r: Recipe) => upper(r.fillers.some(f => f.id === 'rutile' && f.share > pvcOf(r) * 0.2) ? 'a new mix' : makers(r));
   function headline() {
     if (figure) figure.hidden = state !== 'done';
     head.textContent = state === 'done' ? match ? 'A computer bred a better paint.' : 'A computer looked for a better paint.' : state === 'idle' ? 'Let a computer breed a better paint.' : 'A computer is breeding a better paint.';
     intro.textContent = `Each egg is one recipe, tested in the model. Every layer is a new round, bred from the best of the last. The goal is strong cooling for less ${axis === 'foot' ? 'carbon' : 'weight'}.`;
     sure.replaceChildren(); const limit = pvcOf(st.recipe) > cap + .005 ? ` The search stops at ${Math.round(cap * 100)}% filler, because paint with more scrubs off more easily. This paint has ${Math.round(pvcOf(st.recipe) * 100)}%.` : '';
     if (state !== 'done') {
-      title.textContent = state === 'idle' ? 'The finding appears here.' : state === 'pause' ? 'The search is paused.' : 'Still searching.';
-      lede.textContent = state === 'idle' ? 'Start the search to see what a computer can find.' : `The line joins the best paints so far. The finding appears here ${state === 'pause' ? 'when it is done' : 'in a moment'}.`;
+      const lead = state === 'idle' ? undefined : soFar(), kind = axis === 'foot' ? 'carbon' : 'weight', many = cands.length;
+      title.textContent = state === 'idle' ? 'The finding appears here.' : lead ? `So far, ${less(1 - xOf(lead, axis) / xOf(white, axis))} less ${kind} than white paint.` : many ? `${many} paints tested so far.` : 'The search is starting.';
+      lede.textContent = state === 'idle' ? 'Start the search to see what a computer can find.' : `${lead ? `${named(lead.r)} could match its cooling, in the best of ${many} recipes so far.` : many ? 'None matches white paint for less yet.' : 'The first paints are being tested.'} ${state === 'pause' ? 'The search is paused, so this number may still change.' : 'The search is still running, so this number may change.'}`;
       fine.textContent = 'Every result is a prediction from the model, not a measurement.' + limit; return;
     }
     const what = axis === 'foot' ? 'carbon' : 'weight';
     if (!match) { title.textContent = 'This search found nothing better than white paint.'; lede.textContent = `No recipe matched its cooling ${place()} with less ${what}. Search again, or change the rules.`; fine.textContent = 'Every result is a prediction from the model, not a measurement.'; return; }
     const r = match.r, lead = match.p[scene] - white.p[scene], miss = DAY[scene].w.sun * WORST, close = lead < miss, n = coats(r.thickness), mineNow = encode(st.recipe) === encode(r), dt = r.thickness - st.recipe.thickness, warm = roof?.[scene] ?? 0;
-    title.textContent = `${upper(r.fillers.some(f => f.id === 'rutile' && f.share > pvcOf(r) * 0.2) ? 'a new mix' : makers(r))} could match white paint with ${less(1 - xOf(match, axis) / xOf(white, axis))} less ${what}.`;
+    title.textContent = `${named(r)} could match white paint with ${less(1 - xOf(match, axis) / xOf(white, axis))} less ${what}.`;
     // a real film ran up to NOON_GAP warmer than the model, so only a clear margin counts as colder than the air
-    lede.textContent = `A computer bred ${cands.length >= 200 ? 'hundreds of' : cands.length} recipes to find this ${COATS[n] ?? n}-\u2060coat paint. ${mineNow ? 'It is now the paint in your lab' : `It is ${Math.abs(dt) < 5 ? 'a different' : dt < 0 ? 'a thinner' : 'a thicker'} paint ${Math.abs(dt) < 5 ? 'from' : 'than'} the one above`}, and in the model its roof ${warm > 2 ? 'runs warmer than the air' : warm < -NOON_GAP - 1 ? 'stays colder than the air' : 'stays near air temperature'}.`;
+    lede.textContent = `A computer bred ${cands.length >= 200 ? 'hundreds of' : cands.length} recipes to find this ${COATS[n] ?? n}-\u2060coat paint. ${mineNow ? 'It is now the paint in your lab' : `It is ${Math.abs(dt) < 5 ? 'a different mix from' : dt < 0 ? 'a thinner coat than' : 'a thicker coat than'} the paint on this page`}, and in the model its roof ${warm > 2 ? 'runs warmer than the air' : warm < -NOON_GAP - 1 ? 'stays colder than the air' : 'stays near air temperature'}.`;
     const [a, b] = savingRange(r, white.r).map(v => Math.floor(v * 100));
-    fine.textContent = `${axis === 'foot' ? `Raw materials only${a === b ? '' : `: ${a}% to ${b}% less, depending on the figures used`}.` : 'A prediction for dry paint, not a measurement.'}${close ? ' Cooling this close needs a real test.' : ''}${limit}`;
+    fine.textContent = `${axis === 'foot' ? `Raw materials only${a === b ? '' : `: ${a}% to ${b}% less, depending on the figures used`}.` : 'A prediction for dry paint, not a measurement.'}${close ? ' Cooling this close needs a real test.' : ''}${cut ? ` This device stopped the search early, after ${cut} rounds. A full search may find a better match.` : ''}${limit}`;
     sure.replaceChildren(...[`${upper(place())} the match leads ordinary white paint by ${lead < 1 ? 'under 1' : Math.round(lead)}\u00a0W/m², and it stays ahead at all three grain-packing settings when both paints use the same one. Our model\u2019s worst miss on a published paint${r.thickness <= 150 ? ', also a thin coat,' : ''} was about ${Math.round(miss)}\u00a0W/m²${close ? ', so treat this as a recipe to test' : ''}.${match.p[scene] < 0 && white.p[scene] < 0 ? ' In this weather both would run warmer than the air.' : ''}`, ...meaning()].map(q => h('p', {}, q)));
   }
   /** The fillers that make up most of a paint. */
@@ -222,7 +228,7 @@ export function mount(el: HTMLElement, st: Store) {
   };
   let auto = false; // paused by us because nobody is looking
   const awake = (on: boolean) => {
-    seen = on; for (const c of charts) c.visible(looking());
+    seen = on; for (const c of charts) c.visible(seen && !document.hidden);
     if (!looking()) { if (state === 'run') { auto = true; hold(true); } return; }
     if (stale) { stale = false; void mineNow(); }
     if (auto) { auto = false; hold(false); } else if (rerun && state === 'done') void resort(); // a pause made by hand stays a pause
@@ -232,7 +238,7 @@ export function mount(el: HTMLElement, st: Store) {
   async function run(size: typeof LONG) {
     const t = ++token; wake?.(); wake = null; auto = rerun = sorting = false;
     seed = Math.min(9999, Math.max(1, Math.round(+seedIn.value) || 1)); seedIn.value = String(seed);
-    like = st.recipe; cands = []; front = []; fronts = []; match = null; shown = null; band = null; for (const c of charts) c.clear(); state = 'run'; buttons(); progress(0); tell('Mixing the first random paints.');
+    like = st.recipe; cut = 0; cands = []; front = []; fronts = []; match = null; shown = null; band = null; for (const c of charts) c.clear(); state = 'run'; buttons(); progress(0); tell('Mixing the first random paints.');
     const top = cap, sc = scene, ax = axis;
     const set = await refs(); if (t !== token) return; set();
     void refresh();
@@ -245,7 +251,7 @@ export function mount(el: HTMLElement, st: Store) {
       if (t !== token) return;
       ga.tell(batch.map(c => [xOf(c, ax), -c.p[sc]]), batch.map(c => Math.max(0, floor - c.p[sc])));
       const live = new Set(ga.f.map(f => f.join())); for (const c of cands) c.alive = live.has([xOf(c, ax), -c.p[sc]].join());
-      front = unbeaten(cands); fronts.push({ round, pts: front.map(q => [xOf(q, ax), q.p[sc]]) }); say(); view(); if (!reduced) advance(round);
+      front = unbeaten(cands); fronts.push({ round, pts: front.map(q => [xOf(q, ax), q.p[sc]]) }); say(); headline(); view(); if (!reduced) advance(round);
       if (round < size.rounds && spent + performance.now() - clock > 40000) break; // slow devices: stop with what we have
     }
     tell('Solving the best ones again at every wavelength.');
@@ -254,7 +260,7 @@ export function mount(el: HTMLElement, st: Store) {
     front = unbeaten(thin); const secs = (spent + performance.now() - clock) / 1000;
     match = await findMatch(t); if (t !== token) return;
     if (ax === 'foot') thrift = match?.foot ?? null;
-    await finish(); progress(1); tell(`Done: ${cands.length} paints tested in ${secs.toFixed(0)} s.${round <= size.rounds ? ' Stopped early on this device.' : ''}`); live.textContent = title.textContent;
+    cut = round <= size.rounds ? round : 0; await finish(); progress(1); dispatchEvent(new Event('coldshell-next')); tell(`Done: ${cands.length} paints tested in ${secs.toFixed(0)} s.${round <= size.rounds ? ' Stopped early on this device.' : ''}`); live.textContent = title.textContent;
   }
   const advance = (round: number) => { for (const c of charts) c.advance(round); };
   async function finish() {
@@ -302,5 +308,7 @@ export function mount(el: HTMLElement, st: Store) {
   st.on('scene', () => { const i = DAY.findIndex(q => q.id === st.scene.id); if (quiet || i < 0 || i === scene) return; scene = i; weather.set(DAY[i].id); void resort(); });
   headline(); buttons();
   document.addEventListener('visibilitychange', () => awake(seen));
-  whenVisible(el, () => void run(QUICK), awake, '-80px');
+  const begin = () => { if (!begun) { begun = true; void run(QUICK); } };
+  whenVisible(el, begin, awake, '-80px');
+  addEventListener('coldshell-warm', e => { const on = (e as CustomEvent<boolean>).detail && state !== 'done'; if (on === ahead) return; ahead = on; if (on && !begun) begin(); else awake(seen); });
 }

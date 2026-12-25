@@ -55,10 +55,10 @@ vec3 skyAt(vec3 d){
 }
 float shadowAt(vec3 p, vec3 n){
   if(uShadowOn<.5) return 1.;
-  vec4 q=uShadowMat*vec4(p+n*uShadowWorld*1.6,1.); vec3 s=q.xyz; if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.)))) return 1.;
-  vec2 g=s.xy/uShadowTexel-.5, f=fract(g); ivec2 k=ivec2(floor(g)); float z=s.z-.0005, l=0.; vec4 wx=vec4(1.-f.x,1.,1.,f.x), wy=vec4(1.-f.y,1.,1.,f.y);
-  for(int j=0;j<4;j++) for(int i=0;i<4;i++) l+=wx[i]*wy[j]*step(z,texelFetch(uShadow,k+ivec2(i-1,j-1),0).r);
-  return l/9.;
+  float gz=1.-clamp(dot(n,uSun),0.,1.); vec4 q=uShadowMat*vec4(p+n*uShadowWorld*(1.6+6.*gz),1.); vec3 s=q.xyz; if(any(lessThan(s,vec3(0.)))||any(greaterThan(s,vec3(1.)))) return 1.;
+  vec2 g=s.xy/uShadowTexel-2., f=fract(g); ivec2 k=ivec2(floor(g)); float z=s.z-.0005-.0012*gz, l=0.; // a square four texels wide
+  for(int j=0;j<5;j++) for(int i=0;i<5;i++) l+=(i==0?1.-f.x:i==4?f.x:1.)*(j==0?1.-f.y:j==4?f.y:1.)*step(z,texelFetch(uShadow,k+ivec2(i,j),0).r);
+  return l*.0625;
 }
 vec3 fogged(vec3 c, vec3 p){ vec3 v=p-uEye; float d=length(v), f=1.-exp(-uFog*d); vec3 dir=v/d; dir.y=max(dir.y,uFogLow); c=mix(c, mix(skyAt(normalize(dir)),uFlat.rgb,uFlat.a), f); if(uMist.z>0.){ float k=uMist.z*(1.-smoothstep(uMist.x-uMist.y,uMist.x,p.y)); c=mix(c,skyAt(v/d),k); } return c; }
 `;
@@ -134,13 +134,13 @@ export function dress<T extends Mesh>(mesh: T, m: ReturnType<typeof lit>) { mesh
 export function seeded(g: BufferGeometry, v = .5) { if (!g.getAttribute('aSeed')) { const n = g.getAttribute('position').count, a = new Float32Array(4 * n).fill(v); g.setAttribute('aSeed', new BufferAttribute(a, 4)); } return g; }
 
 /** The dome behind everything: sky, sun disc and, higher up, stars. */
-export function dome(e: Env, extra: { uStars?: IUniform; uDisc?: IUniform } = {}) {
+export function dome(e: Env, extra: { uStars?: IUniform; uDisc?: IUniform; /** a direction to look at a bright haze round the sun, and its strength */ uGlare?: IUniform } = {}) {
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-  const m = new Mesh(g, new ShaderMaterial({ glslVersion: GLSL3, depthWrite: false, depthTest: false, uniforms: { ...e.uniforms, uStars: extra.uStars ?? { value: 0 }, uDisc: extra.uDisc ?? { value: 1 }, uInv: { value: new Matrix4() } },
+  const m = new Mesh(g, new ShaderMaterial({ glslVersion: GLSL3, depthWrite: false, depthTest: false, uniforms: { ...e.uniforms, uStars: extra.uStars ?? { value: 0 }, uDisc: extra.uDisc ?? { value: 1 }, uGlare: extra.uGlare ?? { value: new Vector4(0, 1, 0, 0) }, uInv: { value: new Matrix4() } },
     vertexShader: `uniform mat4 uInv; out vec3 vD; void main(){ vec4 f=uInv*vec4(position.xy,1.,1.); vec4 k=uInv*vec4(position.xy,-1.,1.); vD=f.xyz/f.w-k.xyz/k.w; gl_Position=vec4(position.xy,1.,1.); }`,
-    fragmentShader: /* glsl */`in vec3 vD; out vec4 frag; uniform float uStars, uDisc; ${NOISE}${LIGHT}
+    fragmentShader: /* glsl */`in vec3 vD; out vec4 frag; uniform float uStars, uDisc; uniform vec4 uGlare; ${NOISE}${LIGHT}
 void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
-  float px=fwidth(s)+1e-7; c+=uSunCol*uDisc*(26.*smoothstep(.99990-px,.99990+px,s)+.55*pow(max(s,0.),900.)+.05*pow(max(s,0.),60.)*uSpace);
+  float px=fwidth(s)+1e-7; c+=uSunCol*uDisc*(26.*smoothstep(.99990-px,.99990+px,s)+.55*pow(max(s,0.),900.)+.05*pow(max(s,0.),60.)*uSpace); if(uGlare.w>0.){ float h=max(dot(d,uGlare.xyz),0.); c+=uGlare.w*(vec3(1.5,1.15,.62)*1.6*pow(h,420.)+vec3(1.2,.95,.62)*.55*pow(h,60.)+vec3(.55,.62,.75)*.42*pow(h,14.)); }
   if(uStars>0.){ vec3 q=d*190., i=floor(q); vec3 r=h33(i); float k=length(fract(q)-.2-.6*r), w=max(length(fwidth(q))*.55,.05); c+=uStars*step(.985,h31(i+4.))*smoothstep(w,0.,k)*(.25+1.5*r.x*r.x)*mix(vec3(.75,.85,1.),vec3(1.,.93,.82),r.y); }
   c=mix(c,uFlat.rgb,uFlat.a*(1.-exp(-uFog*1e4)));
   frag=vec4(c,1.); }` }));

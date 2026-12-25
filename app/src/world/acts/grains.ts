@@ -66,6 +66,6 @@ export async function grains(stage: Stage, st: Store): Promise<Act & { labels: {
       (scene.background as Color).setRGB(flat.x, flat.y, flat.z);
       uShow.value = night() ? 0 : (1 - glide(3.82, 3.90, t)); e.sun.aimIfNeeded([0, 0, -2.5, 8.6], u.uSun.value); if (wet !== goal) stage.wake();
       labels[0].at.set(HERO[0] + .6, HERO[1] - .5, HERO[2]); labels[1].at.set(B.x, B.y, B.z);
-      L.exposure = (night() ? .72 : 1) * mix(mix(full ? 1.13 : 1.02, 1, w), 1, late); L.glow = .45; L.focus = late > 0 ? mix(2.6, 3.4, late) : 2.6; L.blur = full ? .55 * (1 - late) : 0; L.vignette = mix(.12, .32, w) * (1 - late); L.wordAt = .8; L.metres = 10 ** mix(mix(-4.6, mix(-5.3, -5.7, late), glide(2.98, 3.08, t)), -1.07, glide(3.88, 4, t)); L.veil.copy(PAPER); L.veilBy = .12 * (1 - glide(3, 3.06, t));
+      L.exposure = (night() ? .72 : 1) * mix(mix(full ? 1.13 : 1.02, .66, w), 1, late); L.glow = .45; L.focus = late > 0 ? mix(2.6, 3.4, late) : 2.6; L.blur = full ? .55 * (1 - late) : 0; L.vignette = mix(.12, .32, w) * (1 - late); L.wordAt = .8; L.metres = 10 ** mix(mix(-4.6, mix(-5.3, -5.7, late), glide(2.98, 3.08, t)), -1.07, glide(3.88, 4, t)); L.veil.copy(PAPER); L.veilBy = .12 * (1 - glide(3, 3.06, t));
     } };
 }

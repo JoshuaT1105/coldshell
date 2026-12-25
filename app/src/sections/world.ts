@@ -30,7 +30,7 @@ const HOME = 38;
 /** The page is laid out at once, so nothing moves later. Data, globe and solver start when the section comes near the screen. */
 export function mount(el: HTMLElement, st: Store) {
   const w = layout(el, st);
-  whenVisible(el, () => { void w.load().catch(e => { console.error('world', e); slot('world', 'title').textContent = 'The world map could not load.'; slot('world', 'lede').textContent = 'The climate data did not arrive. Check your connection and reload the page.'; slot('world', 'case').replaceChildren(); }); }, on => w.near(on), '1000px');
+  whenVisible(el, () => { void w.load().catch(e => { console.error('world', e); slot('world', 'title').textContent = 'The world map could not load.'; slot('world', 'lede').textContent = 'The climate data did not arrive. Check your connection and reload the page.'; slot('world', 'case').replaceChildren(); }); }, on => w.near(on), '1000px', 'coldshell-next');
 }
 
 function layout(el: HTMLElement, st: Store) {
@@ -214,8 +214,8 @@ function layout(el: HTMLElement, st: Store) {
     paint(); if (!run.mine.hot) return;
     show.inert = false; show.removeAttribute('aria-busy');
     const [sa, la] = hotShares(run.mine), gap = st.delta(NOON_GAP);
-    title.textContent = sa < .01 ? 'Too warm to beat the air at noon.' : pct(la) === pct(sa) ? `It could beat the air on ${pct(sa)} of land.` : `It could beat the air on ${pct(la)} to ${pct(sa)} of land.`; aModel.b.textContent = pct(sa); aLow.b.textContent = pct(la); what.textContent = WHAT;
-    fine.textContent = nb(`Press any place to see its number. Cautious adds ${gap}, because a real cooling film ran that much warmer than the model at peak sun.`);
+    title.textContent = sa < .01 ? 'Too warm to beat the air at noon.' : pct(la) === pct(sa) ? `Colder than the air on ${pct(sa)} of land.` : `Colder than the air on ${pct(la)} to ${pct(sa)} of land.`; aModel.b.textContent = pct(sa); aLow.b.textContent = pct(la); what.textContent = WHAT;
+    fine.textContent = nb(`Cautious adds ${gap}, because a real cooling film ran that much warmer than the model at peak sun. Press any place to see its number.`);
     ticks(); showPlace(); if (opened) { showTable(); showWet(); showTime(); }
   }
   function ticks() { keyCold.textContent = `${st.delta(RANGE, 0)} colder`; keyHot.textContent = `${st.delta(RANGE, 0)} hotter${low ? ', striped' : ''}`; }
