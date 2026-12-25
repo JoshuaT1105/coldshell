@@ -51,13 +51,13 @@ export async function eggWall(stage: Stage, st: Store): Promise<Act & { labels: 
   const back = track([[4, Math.log(H * 3)], [4.02, Math.log(H * 3)], [4.13, Math.log(.75)]]), out: number[] = [], A = new Vector3(), B = new Vector3(), mid = new Vector3(), FOV = 30; const labels = [{ name: 'wall', at: new Vector3() }]; let was = -1;
   return { scene, camera, env: e, labels, alive: () => true, resize: build,
     update(m, L) {
-      const t = m.T, near = Math.exp(back(Math.min(t, 4.13), out)[0]), wide = glide(4.05, 4.28, t), high = Math.max(T, 1.75) + .12, broad = W + 1.9, room = stage.room(t), q = fit(m, [room[0], room[1] - (m.tall ? .085 : .02)], broad, high, FOV, m.tall ? .96 : .90);
-      const dist = Math.exp(mix(Math.log(near), Math.log(q.dist), wide)); mid.set(.42, high / 2 - .02, 0); B.lerpVectors(heroAt, mid, glide(4.08, 4.28, t)); const drop = (.02 / 1.858) * H * (1 - glide(4.03, 4.13, t));
+      const t = m.T, near = Math.exp(back(Math.min(t, 4.13), out)[0]), bare = n === 0, wide = bare ? 1 : glide(4.05, 4.28, t), high = Math.max(T, 1.75) + .12, broad = W + 1.9, room = stage.room(t), q = fit(m, [room[0], room[1] - (m.tall ? .085 : .02)], broad, high, FOV, m.tall ? .96 : .90);
+      const dist = Math.exp(mix(Math.log(near), Math.log(q.dist), wide)) * (bare ? 1 + .5 * (1 - glide(4, 4.28, t)) : 1); mid.set(.42, high / 2 - .02, 0); B.lerpVectors(heroAt, mid, bare ? 1 : glide(4.08, 4.28, t)); const drop = (.02 / 1.858) * H * (1 - glide(4.03, 4.13, t));
       const yaw = -.42 * glide(4.03, 4.15, t) * (1 - glide(4.15, 4.33, t)) - .05 * glide(4.05, 4.18, t) + m.mx * .03 * wide, pitch = .02 * wide - m.my * .012 * wide; A.set(Math.sin(yaw) * dist, drop + Math.sin(pitch) * dist, Math.cos(yaw) * dist).add(B); A.y = Math.max(A.y, .25);
       camera.near = Math.max(.02, dist * .08); camera.far = 60; shoot(camera, m, A, B, mix(eggLens(m), FOV, wide), 0, q.sy * wide);
-      uFill.value = lin2(3.985, 4.24, t); uBareHero.value = 1 - glide(4.0, 4.05, t); hero.visible = n > 0; person.visible = ground.visible = t > 4.06;
-      e.sun.aimIfNeeded(t < 4.06 ? [heroAt.x, heroAt.y, 0, .2] : [.4, T / 2, 0, Math.hypot(W + 2.4, T + 1) / 2 + .3], u.uSun.value); if (uFill.value !== was) { was = uFill.value; e.sun.dirty = true; }
-      labels[0].at.set(0, T, 0); L.exposure = 1; L.glow = 0; L.vignette = .05;
+      uFill.value = lin2(3.985, 4.24, t); uBareHero.value = 1 - glide(4.0, 4.05, t); hero.visible = n > 0; person.visible = ground.visible = bare || t > 4.06; // without eggs only the person stands there, from the start
+      e.sun.aimIfNeeded(t < 4.06 && !bare ? [heroAt.x, heroAt.y, 0, .2] : [.4, T / 2, 0, Math.hypot(W + 2.4, T + 1) / 2 + .3], u.uSun.value); if (uFill.value !== was) { was = uFill.value; e.sun.dirty = true; }
+      labels[0].at.set(0, T, 0); L.exposure = 1; L.glow = 0; L.vignette = .05; L.veil.copy(WHITE); L.veilBy = bare ? 1 - glide(4, 4.05, t) : 0;
     } };
 }
 const lin2 = (a: number, b: number, t: number) => clamp((t - a) / (b - a));

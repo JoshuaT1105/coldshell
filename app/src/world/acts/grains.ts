@@ -17,14 +17,14 @@ export async function grains(stage: Stage, st: Store): Promise<Act & { labels: {
   (u.uSun.value as Vector3).set(-.12, .97, .2).normalize(); (u.uSunCol.value as Color).setRGB(3.05, 2.92, 2.66); for (const [k, v] of [['uZenith', '#eef1f8'], ['uMid', '#dfe5f2'], ['uHorizon', '#d5dcec'], ['uGroundCol', '#dfe6f2']]) (u[k].value as Color).set(v); u.uAmb.value = .98;
   const uFront = { value: -9 }, uWet = { value: 0 }, uShell = { value: new Color(1, 1, 1) };
   /** Clear binder and the grains in it, as glass: you look straight through to the roof tile below, warm where the light lands on it. */
-  const FLOOR = -1.7, LAND = 10, uLand = { value: Array.from({ length: LAND }, () => new Vector3(0, 0, 99)) };
-  const THROUGH = /* glsl */`uniform vec3 uLand[${LAND}];
+  const FLOOR = -1.7, LAND = 10, uLand = { value: Array.from({ length: LAND }, () => new Vector3(0, 0, 99)) }, /** 0 at night, when no light lands */ uNoon = { value: 1 };
+  const THROUGH = /* glsl */`uniform vec3 uLand[${LAND}]; uniform float uNoon;
     vec3 through(vec3 p, vec3 d){ vec3 c=mix(vec3(.56,.76,1.02),vec3(.98,1.05,1.12),smoothstep(-.35,.5,d.y)); if(d.y>-.02) return c; float t=max(0.,(${FLOOR.toFixed(1)}-p.y)/d.y); vec2 q=p.xz+d.xz*t; float far=1.-smoothstep(4.3,7.3,length(q-uEye.xz));
-      float g=vn2(q*2.3)*.6+vn2(q*7.)*.4; vec3 clay=mix(vec3(.62,.23,.10),vec3(.84,.40,.21),g); float hot=0.; for(int i=0;i<${LAND};i++){ vec2 e=q-uLand[i].xy; hot+=uLand[i].z*exp(-dot(e,e)*4.5); } clay+=vec3(1.3,.10,.24)*min(hot,1.); return mix(c,clay,far); }`;
+      float g=vn2(q*2.3)*.6+vn2(q*7.)*.4; vec3 clay=mix(vec3(.62,.23,.10),vec3(.84,.40,.21),g); float hot=0.; for(int i=0;i<${LAND};i++){ vec2 e=q-uLand[i].xy; hot+=uLand[i].z*exp(-dot(e,e)*4.5); } clay+=vec3(1.3,.10,.24)*min(hot,1.)*uNoon; return mix(c,clay,far); }`;
   const GLASS = /* glsl */`float edge=.10*sin(vP.x*1.7+uTime*.6)+.08*sin(vP.z*2.3-uTime*.5), wet=1.-smoothstep(uFront+edge-.05,uFront+edge+.05,vP.y);
     if(wet>0.){ vec3 b=normalize(vN); vec3 r=refract(-v,b,.965); float rim=pow(1.-max(dot(b,v),0.),5.); vec3 glass=through(vP,r)*mix(vec3(1.),s.albedo,.15); glass=mix(glass,vec3(1.04,1.10,1.18),rim*.42); glass+=vec3(.12)*pow(max(dot(reflect(-v,b),uSun),0.),60.); s.albedo=mix(s.albedo,vec3(0.),wet); s.emit=mix(s.emit,glass,wet); s.gloss*=1.-wet; }
     s.emit+=vec3(.35,.62,1.)*exp(-abs(vP.y-uFront-edge)*24.)*step(.001,uWet)*step(uWet,.999)*.8;`;
-  const grain = lit(e, { vars: 'in vec4 aOpen; in vec4 aKind; out vec4 vOpen; out vec3 vKind; out float vR;', decl: `in vec4 vOpen; in vec3 vKind; in float vR; uniform float uFront, uWet; uniform vec3 uShell; ${THROUGH}`, uniforms: { uFront, uWet, uShell, uLand },
+  const grain = lit(e, { vars: 'in vec4 aOpen; in vec4 aKind; out vec4 vOpen; out vec3 vKind; out float vR;', decl: `in vec4 vOpen; in vec3 vKind; in float vR; uniform float uFront, uWet; uniform vec3 uShell; ${THROUGH}`, uniforms: { uFront, uWet, uShell, uLand, uNoon },
     // chips of a broken crystal: a ball with a few flat cuts
     shape: /* glsl */`vOpen=aOpen; vKind=aKind.rgb; vec3 c=(M*vec4(0.,0.,0.,1.)).xyz; float R=length(p-c); vR=R; vec3 d=(p-c)/R; float cut=1.; for(int i=0;i<9;i++){ vec3 k=normalize(h33(vec3(aSeed.x*91.+float(i)*7.3,aSeed.y*57.,float(i)*3.1))*2.-1.); float q=dot(d,k); if(q>0.) cut=min(cut,(.58+.30*h11(aSeed.x*33.+float(i)*5.))/q); } cut*=.97+.06*vn3(d*3.+aSeed.x*30.); p=c+d*R*cut; vO=d;`,
     surface: /* glsl */`vec3 fl=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(fl,v)<0.) fl=-fl; float near=smoothstep(6.,1.2,distance(vP,uEye)); s.n=normalize(mix(s.n,fl,.86));
@@ -32,7 +32,7 @@ export async function grains(stage: Stage, st: Store): Promise<Act & { labels: {
   let meshes: InstancedMesh[] = []; const make = (g: BufferGeometry, n: number) => { const m = new InstancedMesh(g, grain.material, n); m.instanceMatrix.setUsage(DynamicDrawUsage); for (const [k, d] of [['aSeed', 4], ['aOpen', 4], ['aKind', 4]] as const) g.setAttribute(k, new InstancedBufferAttribute(new Float32Array(n * d), d)); m.frustumCulled = false; dress(m, grain); scene.add(m); return m; };
 
   // the one grain that will turn into an egg
-  const uMorph = { value: 0 }, heroFog = { value: 0 }, hero = new Mesh(seeded(egg(56, 72), .37)), heroLook = lit(e, { decl: `uniform float uFront, uWet, uMorph; uniform vec3 uShell; ${THROUGH}`, vars: 'uniform float uMorph;', uniforms: { uFront, uWet, uShell, uMorph, uLand, uFog: heroFog, uShadowOn: { value: 0 } },
+  const uMorph = { value: 0 }, heroFog = { value: 0 }, hero = new Mesh(seeded(egg(56, 72), .37)), heroLook = lit(e, { decl: `uniform float uFront, uWet, uMorph; uniform vec3 uShell; ${THROUGH}`, vars: 'uniform float uMorph;', uniforms: { uFront, uWet, uShell, uMorph, uLand, uNoon, uFog: heroFog, uShadowOn: { value: 0 } },
     shape: `vec3 c=(M*vec4(0.,0.,0.,1.)).xyz; vec3 d=normalize(o); float cut=1.; for(int i=0;i<6;i++){ vec3 k=normalize(h33(vec3(float(i)*7.3+2.,11.,float(i)*3.1))*2.-1.); float q=dot(d,k); if(q>0.) cut=min(cut,(.74+.16*h11(float(i)*5.))/q); } p=c+(p-c)*mix(cut,1.,uMorph); vO=o;`,
     surface: `vec3 fl=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(fl,v)<0.) fl=-fl; s.n=normalize(mix(mix(s.n,fl,.5),s.n,uMorph)); float g=fbm3(vO*5.), f=vn3(vO*23.); s.n=bump(s.n,vP,(g*.05+f*.008)*(1.-uMorph*.9),.8); s.albedo=vec3(.80,.78,.74)*uShell*(.92+.12*g); s.ao=.80+.20*smoothstep(-.5,.4,vO.y); s.wrap=.2; s.emit=vec3(.10,.10,.11); s.gloss=.12; ${GLASS}` });
   hero.position.set(HERO[0], HERO[1], HERO[2]); hero.scale.setScalar(HERO[3] * 2.02); dress(hero, heroLook); scene.add(hero);
@@ -79,10 +79,10 @@ export async function grains(stage: Stage, st: Store): Promise<Act & { labels: {
       const t = m.T, z = fly(t, out)[0], q = tunnel(z), a = tunnel(z - 2.6), late = glide(3.74, 3.92, t); A.set(q[0], q[1], q[2]); B.set(a[0], a[1], a[2]); A.x += (m.mx * .16 + Math.sin(m.clock * .23) * .05) * (1 - late); A.y += (-m.my * .10 + Math.sin(m.clock * .19) * .04) * (1 - late); D.set(HERO[0], HERO[1], HERO[2]); B.lerp(D, late); A.lerp(P.set(0, .02, HERO[2] + 5.6), late);
       shoot(camera, m, A, B, mix(m.tall ? 68 : 52, eggLens(m), late), 0, ((m.tall ? .06 : 0) + 1 - stage.room(t)[1]) * (1 - late), Math.sin(z * .3) * .08 * (1 - late)); const shell = st.recipe.fillers.some(f => f.id === 'calcite' && f.share > 0); uMorph.value = shell ? glide(3.82, 3.95, t) : 0; hero.rotation.set(0, 0, mix(.5, 0, uMorph.value));
       // the last grain stays while all the others melt into the white of the page
-      heroFog.value = shell ? mix(u.uFog.value, 0, late) : mix(u.uFog.value, 4, glide(3.86, 3.99, t) ** 3); if (late > 0) { const lone = glide(3.80, 3.93, t); u.uFog.value = mix(u.uFog.value, 4, lone * lone * lone); flat.x = mix(flat.x, WHITE.r, late); flat.y = mix(flat.y, WHITE.g, late); flat.z = mix(flat.z, WHITE.b, late); } for (const g of meshes) g.visible = t < 3.93;
+      heroFog.value = shell ? mix(u.uFog.value, 0, late) : mix(u.uFog.value, 4, glide(3.93, 4, t) ** 3); if (late > 0) { const lone = glide(3.80, 3.93, t); u.uFog.value = mix(u.uFog.value, 4, lone * lone * lone); flat.x = mix(flat.x, WHITE.r, late); flat.y = mix(flat.y, WHITE.g, late); flat.z = mix(flat.z, WHITE.b, late); } for (const g of meshes) g.visible = t < 3.93 || !shell;
       (scene.background as Color).setRGB(flat.x, flat.y, flat.z);
       uQuiet.value = 1 - stage.room(t)[0]; uTall.value = stage.pixels.y; // no ray crosses the words
-      uShow.value = night() ? 0 : (1 - glide(3.82, 3.90, t)); e.sun.aimIfNeeded([0, 0, -2.5, 8.6], u.uSun.value); if (wet !== goal) stage.wake();
+      uNoon.value = night() ? 0 : 1; uShow.value = night() ? 0 : (1 - glide(3.82, 3.90, t)); e.sun.aimIfNeeded([0, 0, -2.5, 8.6], u.uSun.value); if (wet !== goal) stage.wake();
       if (!named && packed && t > 3.1 && t < 3.45) name(m); labels[0].on = labels[1].on = named && w < .02;
       L.exposure = (night() ? .72 : 1) * mix(mix(full ? 1.13 : 1.04, 1, w), 1, late); L.glow = .4 * (1 - glide(3.70, 3.80, t)); L.focus = late > 0 ? mix(2.6, 3.4, late) : 2.6; L.blur = full ? .55 * (1 - late) : 0; L.vignette = 0; L.veil.copy(PAPER); L.veilBy = .12 * (1 - glide(3, 3.06, t));
     } };
