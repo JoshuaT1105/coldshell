@@ -39,8 +39,8 @@ export function mount(el: HTMLElement, st: Store) {
 }
 /** The year is worked out while the reader is still in the first sections, before the search needs the solver, so that it is there when they arrive. */
 function startEarly() {
-  const go = () => { if (document.body.dataset.at === 'light' && scrollY < innerHeight / 2) return; removeEventListener('coldshell-warm', go); if (!document.body.classList.contains('sheet-open')) dispatchEvent(new Event('coldshell-next')); };
-  addEventListener('coldshell-warm', go);
+  const go = () => { if (scrollY < innerHeight / 2) return; removeEventListener('coldshell-warm', go); removeEventListener('scroll', go); if (!document.body.classList.contains('sheet-open')) dispatchEvent(new Event('coldshell-next')); };
+  addEventListener('coldshell-warm', go); addEventListener('scroll', go, { passive: true });
 }
 interface Page { title: HTMLElement; lede: HTMLElement; where: HTMLElement; show: HTMLElement; maps: YearMaps; second?: YearMaps; tip: HTMLElement; fine: HTMLElement; onHover: (f: (cell: number) => void) => void }
 

@@ -70,7 +70,7 @@ function layout(el: HTMLElement, st: Store) {
   const against = h('h3'), rows = h('tbody'), gapText = h('p');
   const wetTitle = h('h3'), wetText = h('p'), wetChart = h('div', { class: 'chart' });
   const { button, sheet } = closer('How the paint would do in any place', [
-    h('p', {}, 'Choose a paint, a time and a place. This globe shows the numbers as modelled.'),
+    h('p', {}, 'Choose a paint, a time and a place. The picture shows the numbers as modelled.'),
     h('div', { class: 'picks' }, paintSeg.el, viewSeg.el, citySel), time, host, colours,
     placeName, h('div', { 'aria-live': 'polite' }, placeSub, placeVerdict), placeRead, placeChart, placeCap,
     against, h('p', {}, 'Share of land where the roof is colder than the air, from noon to 3 pm in each place\u2019s hottest month.'),
@@ -97,6 +97,7 @@ function layout(el: HTMLElement, st: Store) {
   function goFlat() {
     const c: HTMLCanvasElement = h('canvas', { tabindex: 0, role: 'application', 'aria-label': 'World map coloured by roof temperature against air temperature. Use the city list to pick a place.' });
     canvas.replaceWith(c); canvas = c; lost = false; frame.shown = +ready; spinBtn.hidden = true; box.classList.add('flat'); map = flatMap(c, coast, valid); wire(c); size();
+    if (!live) { slot('world', 'base').querySelector('.hint')!.textContent = 'Press a place to see its number.'; button.firstChild!.textContent = 'Explore the map'; }
   }
   async function makeMap() {
     try {
