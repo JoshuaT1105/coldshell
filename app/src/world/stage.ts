@@ -29,7 +29,7 @@ export class Stage {
   private main!: WebGLRenderTarget; private half!: WebGLRenderTarget; private chain: WebGLRenderTarget[] = [];
   private flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1); private sheet = new Mesh(quad()); private board = new Scene();
   private mDown; private mUp; private mBlur; private mOut; private slots: Slot[] = []; private current: Slot | null = null;
-  private raf = 0; private last = 0; private scale = 1; private slow = 0; private shown = 0; private dirty = true; private warm = false;
+  private raf = 0; private drawing = false; private last = 0; private scale = 1; private slow = 0; private shown = 0; private dirty = true; private warm = false;
   /** by section: the free band between headline and text, as shares of the window height */ zones: Zone[] = []; /** where `moment.side` is heading */ side = 0;
   paused = false; hidden = false; tier: Tier; /** drawing waits for step() */ manual = false; frames = 0; ms = 0;
 
@@ -75,12 +75,12 @@ export class Stage {
     for (const s of this.slots) s.act?.resize?.(m);
     this.wake();
   }
-  /** Asks for a frame. Without idle motion the canvas rests until something changes. */
-  wake() { this.dirty = true; if (!this.raf && !this.manual && !this.hidden) { this.last = 0; this.raf = requestAnimationFrame(this.tick); } }
+  /** Asks for a frame. Without idle motion the canvas rests until something changes. Safe to call while a frame is being drawn: only one loop may ever run. */
+  wake() { this.dirty = true; if (!this.raf && !this.drawing && !this.manual && !this.hidden) { this.last = 0; this.raf = requestAnimationFrame(this.tick); } }
   private tick = (t: number) => {
     this.raf = 0; if (this.hidden || this.manual) return;
     const dt = this.last ? Math.min(.05, (t - this.last) / 1000) : 1 / 60, real = this.last ? t - this.last : 16; this.last = t; this.dirty = false;
-    this.step(dt); this.pace(real);
+    this.drawing = true; try { this.step(dt); this.pace(real); } finally { this.drawing = false; }
     if (this.dirty || this.alive()) this.raf = requestAnimationFrame(this.tick); else this.last = 0;
   };
   alive() { return !this.paused && !this.moment.still && !!this.current?.act?.alive?.(); }
