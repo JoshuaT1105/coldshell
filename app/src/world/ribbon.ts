@@ -5,7 +5,7 @@ export interface Line { /** x, y, z triplets */ pts: ArrayLike<number>; color: C
 export class Ribbons {
   readonly mesh: Mesh<InstancedBufferGeometry, ShaderMaterial>; readonly uniforms: Record<string, IUniform>;
   /** `light` is GLSL returning brightness from `s` (distance along), `len`, `id`, `tag`, `uTime`, `P` (world position) */
-  constructor(o: { light: string; shared?: Record<string, IUniform>; uniforms?: Record<string, IUniform>; decl?: string; /** 'depth' = drawn over the headline, tested against the scene by hand */ over?: Record<string, IUniform>; additive?: boolean }) {
+  constructor(o: { light: string; shared?: Record<string, IUniform>; uniforms?: Record<string, IUniform>; decl?: string; /** 'depth' = drawn over the headline, tested against the scene by hand */ over?: Record<string, IUniform>; additive?: boolean; /** GLSL colour that the line is multiplied by, from the same names as `light` */ tint?: string }) {
     this.uniforms = { uTime: { value: 0 }, ...o.shared, uWidth: { value: .01 }, uMinPx: { value: 1.4 }, uGain: { value: 1 }, /** 1 = pieces overlap where they meet, which marks every turn with a brighter spot */ uCap: { value: 0 }, uView: { value: new Vector2(1440, 900) }, ...o.uniforms, ...o.over };
     const g = new InstancedBufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
     const m = new ShaderMaterial({ glslVersion: GLSL3, transparent: true, depthWrite: false, depthTest: !o.over, uniforms: this.uniforms,
@@ -16,7 +16,7 @@ export class Ribbons {
           vec3 c=e.xyz+side*position.y*w+d*(position.x<.5?-w*(uCap+(1.-uCap)*step(aS.x,1e-5)):w*(uCap+(1.-uCap)*step(aLen-1e-4,aS.y))); q=vec2(dot(c-a.xyz,d),position.y*w); s=mix(aS.x,aS.y,position.x); len=aLen; id=aS.z; tag=aS.w; vCol=aCol*min(1.,uWidth/(px*uMinPx)*.6+.55); P=mix(aA,aB,position.x); P=(modelMatrix*vec4(P,1.)).xyz; L_=L; dist=-c.z; gl_Position=projectionMatrix*vec4(c,1.); }`,
       fragmentShader: /* glsl */`in vec3 vCol, P; in vec2 q; in float s, len, id, tag, half_, dist, L_; out vec4 frag; uniform float uTime, uGain; ${o.over ? 'uniform highp sampler2D uDepth; uniform vec2 uNF, uTexel; uniform vec2 uRes; uniform float uNear; float distAt(vec2 k){ float z=texture(uDepth,k).r*2.-1.; return 2.*uNF.x*uNF.y/(uNF.y+uNF.x-z*(uNF.y-uNF.x)); }' : ''} ${o.decl ?? ''}
         float light(){ ${o.light} }
-        void main(){ float along=clamp(q.x,0.,L_), r=length(vec2(q.x-along,q.y))/half_; if(r>1.) discard; float b=light(); ${o.over ? 'float sc=distAt(gl_FragCoord.xy/uRes); b*=smoothstep(dist*.995,dist*1.005,sc)*smoothstep(uNear,uNear*.97,dist);' : ''} if(b<=.002) discard; float k=exp(-r*r*5.)-.0067; ${o.additive === false ? 'float k2=smoothstep(0.,.55,k); frag=vec4(vCol*uGain*max(1.,b),clamp(b,0.,1.)*k2);' : 'frag=vec4(vCol*b*uGain*k,1.);'} }` });
+        void main(){ float along=clamp(q.x,0.,L_), r=length(vec2(q.x-along,q.y))/half_; if(r>1.) discard; float b=light(); ${o.over ? 'float sc=distAt(gl_FragCoord.xy/uRes); b*=smoothstep(dist*.995,dist*1.005,sc)*smoothstep(uNear,uNear*.97,dist);' : ''} if(b<=.002) discard; vec3 tone=${o.tint ?? 'vec3(1.)'}; float k=exp(-r*r*5.)-.0067; ${o.additive === false ? 'float k2=smoothstep(0.,.55,k); frag=vec4(vCol*tone*uGain*max(1.,b),clamp(b,0.,1.)*k2);' : 'frag=vec4(vCol*tone*b*uGain*k,1.);'} }` });
     if (o.additive !== false) m.blending = AdditiveBlending;
     this.mesh = new Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5; g.instanceCount = 0;
   }

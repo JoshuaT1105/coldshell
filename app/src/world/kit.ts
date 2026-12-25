@@ -44,7 +44,10 @@ const LIGHT = /* glsl */`
 uniform vec3 uSun, uSunCol, uZenith, uMid, uHorizon, uGroundCol, uEye;
 uniform float uVoid, uSpace, uFog, uFogLow, uTime, uShadowOn, uShadowTexel, uShadowWorld, uAmb;
 uniform highp sampler2D uShadow; uniform mat4 uShadowMat; uniform vec3 uMist; /* below this height, over this depth, things sink this far into the sky behind them */ uniform vec4 uFlat; // rgb + amount: one even fog colour instead of the sky
+uniform vec3 uBack, uBackTop, uBackFoot, uBackLow; // a sky fixed to the window: deep and even behind the words, light below them. x: where the words end, from the top; y: height of the picture in px; z: amount
+vec3 backAt(float y){ float a=clamp(y/uBack.x,0.,1.), b=clamp((y-uBack.x)/(1.-uBack.x+1e-3),0.,1.); return mix(mix(uBackTop,uBackFoot,a*a),uBackLow,b*(1.6-.6*b)); }
 vec3 skyAt(vec3 d){
+  if(uBack.z>=1.) return backAt(1.-gl_FragCoord.y/uBack.y);
   float y=max(d.y,0.); vec3 c=mix(uMid,uZenith,1.-exp(-3.1*y)); c=mix(c,uHorizon,exp(-6.*y));
   c=mix(c,uGroundCol,smoothstep(0.,-.16,d.y));
   float s=max(dot(d,uSun),0.); c+=uSunCol*(.03*pow(s,6.)+.05*pow(s,48.));
@@ -67,7 +70,7 @@ export function env(): Env {
   const sun = new Shadow();
   return { sun, uniforms: {
     uSun: { value: new Vector3(.4, .8, .35).normalize() }, uSunCol: { value: new Color(3.2, 2.95, 2.55) }, uZenith: { value: lin('#0b2f78') }, uMid: { value: lin('#2f74c4') }, uHorizon: { value: lin('#bcd9ee') }, uGroundCol: { value: lin('#b9a68d') },
-    uEye: { value: new Vector3() }, uVoid: { value: 0 }, uSpace: { value: 0 }, uFog: { value: 0 }, uFogLow: { value: .02 }, uTime: { value: 0 }, uAmb: { value: 1 }, uFlat: { value: new Vector4(1, 1, 1, 0) }, uMist: { value: new Vector3(0, 1, 0) },
+    uEye: { value: new Vector3() }, uVoid: { value: 0 }, uSpace: { value: 0 }, uFog: { value: 0 }, uFogLow: { value: .02 }, uTime: { value: 0 }, uAmb: { value: 1 }, uFlat: { value: new Vector4(1, 1, 1, 0) }, uBack: { value: new Vector3(.45, 900, 0) }, uBackTop: { value: lin('#0a45b0') }, uBackFoot: { value: lin('#1b64da') }, uBackLow: { value: lin('#a6d1fb') }, uMist: { value: new Vector3(0, 1, 0) },
     uShadow: { value: sun.target.depthTexture }, uShadowMat: { value: sun.matrix }, uShadowOn: { value: 1 }, uShadowTexel: { value: 1 / sun.size }, uShadowWorld: sun.world,
   } };
 }
@@ -140,7 +143,7 @@ export function dome(e: Env, extra: { uStars?: IUniform; uDisc?: IUniform; /** a
     vertexShader: `uniform mat4 uInv; out vec3 vD; void main(){ vec4 f=uInv*vec4(position.xy,1.,1.); vec4 k=uInv*vec4(position.xy,-1.,1.); vD=f.xyz/f.w-k.xyz/k.w; gl_Position=vec4(position.xy,1.,1.); }`,
     fragmentShader: /* glsl */`in vec3 vD; out vec4 frag; uniform float uStars, uDisc; uniform vec4 uGlare; ${NOISE}${LIGHT}
 void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
-  float px=fwidth(s)+1e-7; c+=uSunCol*uDisc*(26.*smoothstep(.99990-px,.99990+px,s)+.55*pow(max(s,0.),900.)+.05*pow(max(s,0.),60.)*uSpace); if(uGlare.w>0.){ float h=max(dot(d,uGlare.xyz),0.); c+=uGlare.w*(vec3(1.5,1.15,.62)*1.6*pow(h,420.)+vec3(1.2,.95,.62)*.55*pow(h,60.)+vec3(.55,.62,.75)*.42*pow(h,14.)); }
+  float px=fwidth(s)+1e-7; c+=uSunCol*uDisc*(26.*smoothstep(.99990-px,.99990+px,s)+.55*pow(max(s,0.),900.)+.05*pow(max(s,0.),60.)*uSpace); if(uGlare.w>0.){ float h=max(dot(d,uGlare.xyz),0.); c+=uGlare.w*(vec3(.50,.66,.62)*.55*pow(h,360.)+vec3(.34,.44,.50)*.22*pow(h,50.)); c=mix(c,vec3(1.02,.60,.02),uGlare.w*smoothstep(.99925,.99937,h)); }
   if(uStars>0.){ vec3 q=d*190., i=floor(q); vec3 r=h33(i); float k=length(fract(q)-.2-.6*r), w=max(length(fwidth(q))*.55,.05); c+=uStars*step(.985,h31(i+4.))*smoothstep(w,0.,k)*(.25+1.5*r.x*r.x)*mix(vec3(.75,.85,1.),vec3(1.,.93,.82),r.y); }
   c=mix(c,uFlat.rgb,uFlat.a*(1.-exp(-uFog*1e4)));
   frag=vec4(c,1.); }` }));
@@ -152,3 +155,11 @@ export const v2 = (x: number, y: number) => new Vector2(x, y), v3 = (x: number, 
 
 /** The page's own white with a breath of blue (near #f1f5fb), as light: slightly over 1, because the film curve in stage.ts brings it down to that. */
 export const PAPER = new Color(1.02, 1.08, 1.16);
+
+const DAYSKY = ['#0a45b0', '#1b64da', '#a6d1fb'].map(lin), NIGHTSKY = ['#040b24', '#0a1d4c', '#2b5296'].map(lin);
+/** The sky behind the opening shot, fixed to the window. It is the same in the roof and the coat, so one runs into the other. `foot` is where the words end, as a share of the height, and `dark` is 1 at night. */
+export function backdrop(e: Env, foot: number, px: number, dark: number) {
+  const u = e.uniforms; (u.uBack.value as Vector3).set(clamp(foot, .05, .9), px, 1); ['uBackTop', 'uBackFoot', 'uBackLow'].forEach((k, i) => (u[k].value as Color).copy(DAYSKY[i]).lerp(NIGHTSKY[i], dark));
+}
+/** The white of the page as a lit ground, for pictures that stand on it: bright enough to come out of the film curve as #f3f6fb. Use it without glow. */
+export const WHITE = new Color(2.49, 2.58, 2.73);

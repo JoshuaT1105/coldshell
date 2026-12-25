@@ -53,11 +53,10 @@ main > section { scroll-margin-top: 0; }
 .panel > .base { position: absolute; left: var(--pad); right: var(--pad); bottom: max(20px, 3svh); display: flex; flex-direction: column; align-items: center; }
 .panel:not([data-tone]) .btn { background: #fff; border-color: #fff; color: var(--ink); } .panel:not([data-tone]) .btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; } .panel:not([data-tone]) .more { color: #fff; } .panel:not([data-tone]) .more path { stroke: var(--zenith-deep); }
 /* the ground under the words: the picture is quiet there. `--foot` is where the words end, set by src/page/zones.ts */
-#air .panel::before, #world .panel::before { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--foot, 40svh) + 90px); pointer-events: none; }
+#air .panel::before { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--foot, 40svh) + 90px); pointer-events: none; }
 /* the opening pictures bring their own deep sky behind the words (see backdrop in src/world/kit.ts) */
 #air .panel::before { background: linear-gradient(rgb(255 255 255 / .94) 0, rgb(255 255 255 / .9) calc(100% - 110px), rgb(255 255 255 / 0)); }
 #air .panel:is([data-wet], :not([data-tone]))::before { background: linear-gradient(rgb(238 246 255 / .94) 0, rgb(238 246 255 / .86) calc(100% - 110px), rgb(238 246 255 / 0)); }
-#world .panel::before { background: linear-gradient(rgb(5 13 38 / .8) 0, rgb(5 13 38 / .6) calc(100% - 110px), rgb(5 13 38 / 0)); }
 
 /* small names that hold on to things in the picture */
 .labels { position: absolute; inset: 0; pointer-events: none; overflow: clip; }

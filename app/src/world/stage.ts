@@ -143,6 +143,8 @@ export class Stage {
   private draw(m: ShaderMaterial, to: WebGLRenderTarget | null, clear = true) { this.sheet.material = m; this.renderer.setRenderTarget(to); if (clear) this.renderer.clear(true, false, false); this.renderer.render(this.board, this.flat); }
 }
 
+/** The lens for one egg alone in the picture, wide enough that a narrow window holds all of it. The paint ends with this view and the eggs begin with it. */
+export const eggLens = (m: Moment) => 2 * Math.atan(.268 * Math.max(1, .70 / (m.aspect * (1 - m.side)))) * 180 / Math.PI;
 const _m = new Matrix4();
 /** Points a camera and moves the middle of the picture by `sx` (right) and `sy` (up), in half-pictures, without turning it. The open recipe moves it left by itself. */
 export function shoot(c: PerspectiveCamera, m: Moment, eye: Vector3, at: Vector3, fov: number, sx = 0, sy = 0, roll = 0) {
