@@ -1,5 +1,6 @@
 /** The quiet end: one long table of paper, and a camera that slides along it. Two painted walls in the sun, eight published coats as
  *  slabs, three things that could be wrong, and one egg alone. Page time 8 to 11. One unit is one egg's height. */
+import type { Band } from '../../page/zones.ts';
 import { BoxGeometry, Color, Mesh, PerspectiveCamera, PlaneGeometry, Scene, Vector3, Vector4, type BufferGeometry } from 'three';
 import { EGG } from '../../sections/shell-model.ts';
 import { feeds } from '../feeds.ts';
@@ -9,7 +10,7 @@ import { barrel, egg, rounded } from '../shapes.ts';
 import { shoot, type Act, type Stage } from '../stage.ts';
 import { EGGSHELL } from './eggs.ts';
 
-const S1 = 0, S2 = 11, S3 = 22, S4 = 33, TALL = 1.9;
+const S1 = 0, S2 = 13.5, S3 = 25, S4 = 36, TALL = 1.9;
 export async function studio(stage: Stage): Promise<Act> {
   const e = env(), u = e.uniforms, scene = new Scene(), camera = new PerspectiveCamera(24, 1, .1, 80), full = stage.tier === 'full'; scene.background = new Color(PAPER); (u.uFlat.value as Vector4).set(PAPER.r, PAPER.g, PAPER.b, 1); u.uFog.value = 0; u.uAmb.value = .62; (u.uSun.value as Vector3).set(-.55, .62, .5).normalize(); (u.uSunCol.value as Color).setRGB(1.5, 1.38, 1.2);
   for (const [k, v] of [['uZenith', '#dfe7f2'], ['uMid', '#e6eaf0'], ['uHorizon', '#efece6'], ['uGroundCol', '#d9c8b4']]) (u[k].value as Color).set(v);
@@ -46,10 +47,11 @@ export async function studio(stage: Stage): Promise<Act> {
   const path = track([[8, S1 - 1.2, 1.0, 9.4, 1.5, -.34], [8.3, S1, .98, 8.2, 1.1, -.2], [8.62, S1, .98, 8.0, 1.05, -.05], [9.16, S2 + .8, 1.2, 7.6, 1.6, .20], [9.46, S2 + .8, 1.2, 7.4, 1.4, .06], [9.62, S3, .5, 10.6, 2.3, 0], [9.80, S3, .5, 10.4, 2.2, .03], [10.18, S4, .40, 8.6, 2.6, -.42], [10.5, S4, .40, 7.6, 2.0, .10], [11, S4, .40, 7.5, 1.9, .16]]), o: number[] = [], A = new Vector3(), B = new Vector3();
   const names = [...slots, ...['w0', 'w1'].map((name, i) => ({ name, at: new Vector3(S1 + WALLS[i], 0, .55) }))].map(q => ({ ...q, on: true }));
   const shift = track([[8, .36, 0], [8.62, .36, 0], [9.16, .36, 0], [9.46, .36, 0], [9.62, 0, 1], [9.80, 0, 1], [10.18, .36, 0], [11, .36, 0]]), sh: number[] = [];
-  const frame = track([[8, 4.9, .54, -.12, 3.3], [8.66, 4.9, .54, -.12, 3.3], [9.12, 7.8, .64, .02, 3.1], [9.48, 7.8, .64, .02, 3.1], [9.62, 8.6, .92, 0, 1.5], [9.82, 8.6, .92, 0, 1.5], [10.16, 1.7, .54, -.10, 1.3], [11, 1.7, .54, -.10, 1.3]]), fr: number[] = [], middle = (i: number) => { const b = stage.zone(i); return 1 - b[0] - b[1]; }, room = (i: number) => { const b = stage.zone(i); return Math.max(.14, b[1] - b[0] + .03); };
+  const frame = track([[8, 4.9, .54, -.12, 3.3], [8.66, 4.9, .54, -.12, 3.3], [9.12, 7.8, .64, .02, 3.1], [9.48, 7.8, .64, .02, 3.1], [9.62, 8.6, .92, 0, 1.5], [9.82, 8.6, .92, 0, 1.5], [10.16, 1.7, .54, -.10, 1.3], [11, 1.7, .54, -.10, 1.3]]), fr: number[] = [], middle = (b: Band) => 1 - b[0] - b[1], room = (b: Band) => Math.max(.14, b[1] - b[0] + .03),
+    /** follows the free band from panel to panel */ along = (f: (b: Band) => number, t: number) => mix(mix(mix(f(stage.zone(8)), f(stage.zone(9, 0)), glide(8.7, 9.1, t)), f(stage.zone(9, 1)), glide(9.5, 9.62, t)), f(stage.zone(10)), glide(9.86, 10.16, t));
   return { scene, camera, env: e, labels: names, alive: () => stage.moment.T < 8.9, resize: m => { beams.uniforms.uView.value.set(m.w, m.h); spread(m.tall); }, update(m, L) {
-    const t = m.T, tall = m.tall, tan = Math.tan(24 * Math.PI / 360); path(t, o); shift(t, sh); let [x, y, far, up, yaw] = o; frame(t, fr); const wide = sh[1], need = fr[0], share = tall ? .94 * (1 + .55 * wide) : fr[1]; far = Math.max(far * (tall ? .5 : 1), need / (2 * tan * m.aspect * share), tall ? fr[3] / (2 * tan * mix(mix(room(8), room(9), glide(8.7, 9.1, t)), room(10), glide(9.86, 10.16, t))) : 0) * (1 + m.side * .9); yaw += m.mx * .05; const pitch = Math.atan2(up - y, 9);
-    B.set(x, y, 0); A.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch) - m.my * .02, Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far).add(B); const midBand = mix(mix(middle(8), middle(9), glide(8.7, 9.1, t)), middle(10), glide(9.86, 10.16, t)); shoot(camera, m, A, B, 24, tall ? 0 : sh[0], tall ? midBand : mix(fr[2], midBand, wide));
+    const t = m.T, tall = m.tall, tan = Math.tan(24 * Math.PI / 360); path(t, o); shift(t, sh); let [x, y, far, up, yaw] = o; frame(t, fr); const wide = sh[1], need = fr[0], share = tall ? .94 * (1 + .55 * wide) : fr[1] * Math.min(1, 1.75 / m.aspect); far = Math.max(far * (tall ? .5 : 1), need / (2 * tan * m.aspect * share), tall ? fr[3] / (2 * tan * along(room, t)) : 0) * (1 + m.side * 1.55); yaw += m.mx * .05; const pitch = Math.atan2(up - y, 9);
+    B.set(x, y, 0); A.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch) - m.my * .02, Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far).add(B); const midBand = along(middle, t); shoot(camera, m, A, B, 24, tall ? 0 : sh[0], tall ? midBand : mix(fr[2], midBand, wide));
     pMeasured.y = lastAt.m * TALL + (tall ? .30 : .16); pOurs.y = lastAt.o * TALL - (tall ? .06 : .05); pBook.y = Math.min(pOurs.y - (tall ? .40 : .20), lastAt.b * TALL);
     const st = x < (S1 + S2) / 2 ? S1 : x < (S2 + S3) / 2 ? S2 : x < (S3 + S4) / 2 ? S3 : S4; e.sun.aimIfNeeded([st, .8, 0, st === S3 ? 5 : st === S4 ? 1.8 : 3.4], u.uSun.value);
     beams.uniforms.uTime.value = m.clock; L.glow = .08; L.vignette = .05; L.wordAt = far + 3; L.metres = .12; L.veil.copy(PAPER); L.veilBy = 1 - glide(8.0, 8.12, t); } };

@@ -60,12 +60,12 @@ async function start() {
   }
 
   // ---------- the moving page
-  const makeRoom = () => { const on = innerWidth > 1020 && document.body.classList.contains('sheet-open'); stage.side = on ? Math.min(.32, 350 / innerWidth) : 0; stage.wake(); }; new MutationObserver(makeRoom).observe(document.body, { attributeFilter: ['class'] });
-  const [{ Timeline }, { labels }] = await Promise.all([import('./world/timeline.ts'), import('./page/labels.ts')]);
+  let roomy = false; const makeRoom = () => { const on = innerWidth > 1020 && document.body.classList.contains('sheet-open'); if (on !== roomy) { roomy = on; later(); } stage.side = on ? Math.min(.32, 350 / innerWidth) : 0; stage.wake(); }; new MutationObserver(makeRoom).observe(document.body, { attributeFilter: ['class'] });
+  const [{ Timeline }, { labels, panelAt }] = await Promise.all([import('./world/timeline.ts'), import('./page/labels.ts')]);
   tl = new Timeline(stage, sections, () => false); const time = tl, name = labels(st), pin = () => time.words(); let wide = innerWidth;
   const resize = () => { const h2 = $('backdrop').clientHeight; if (innerWidth === wide && Math.abs(h2 - stage.moment.h) < 2) return; wide = innerWidth; stage.resize(innerWidth, h2); time.layout(); }; addEventListener('resize', resize);
   let due = 0; const later = () => { due ||= requestAnimationFrame(() => { due = 0; pin(); }); }; for (const q of document.querySelectorAll('main .sky-type, main .copy')) new MutationObserver(later).observe(q, { subtree: true, childList: true, characterData: true });
-  stage.onframe = (m, L, act) => { time.place(L.wordAt); name(m.T, m.w, m.h, act.camera, act.labels); nav.metres(m.T >= 4.9 && m.T < 5.99 || m.T >= 7.1 ? null : L.metres); if (!document.body.classList.contains('drawn')) document.body.classList.add('drawn'); };
+  stage.onframe = (m, L, act) => { time.place(L.wordAt); name(m.T, m.w, m.h, act.camera, act.labels, stage.zone(Math.floor(m.T), panelAt(m.T))); nav.metres(m.T >= 4.9 && m.T < 5.99 || m.T >= 7.1 ? null : L.metres); if (!document.body.classList.contains('drawn')) document.body.classList.add('drawn'); };
   time.ontime = T => tone(inked(T)); time.onsection = i => { document.body.classList.toggle('covered', i > 9); nav.current(sections[i].id); if (i > 3) restoreAir(); };
   window.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; aimX = e.clientX / innerWidth * 2 - 1; aimY = e.clientY / innerHeight * 2 - 1; if (!drift) drift = requestAnimationFrame(follow); }, { passive: true }); let aimX = 0, aimY = 0, drift = 0;
   const follow = () => { const m = stage.moment; m.mx += (aimX - m.mx) * .06; m.my += (aimY - m.my) * .06; stage.wake(); drift = Math.abs(aimX - m.mx) + Math.abs(aimY - m.my) > .002 ? requestAnimationFrame(follow) : 0; };

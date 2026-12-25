@@ -1,5 +1,6 @@
 /** One canvas behind the whole page. It draws the act that owns the current moment into a half-float picture, grades that
  *  picture (depth of field, glow, film curve), and then sets the headlines into it, hidden wherever the scene stands in front. */
+import type { Band, Zone } from '../page/zones.ts';
 import { BufferAttribute, BufferGeometry, Color, DepthTexture, GLSL3, HalfFloatType, LinearFilter, Matrix4, Mesh, NoToneMapping, OrthographicCamera, PerspectiveCamera, Scene, ShaderMaterial, UnsignedIntType, Vector2, Vector3, WebGLRenderTarget, WebGLRenderer, type IUniform, type Texture } from 'three';
 import { clamp, NOISE, type Env } from './kit.ts';
 
@@ -29,7 +30,7 @@ export class Stage {
   private flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1); private sheet = new Mesh(quad()); private board = new Scene();
   private mDown; private mUp; private mBlur; private mOut; private slots: Slot[] = []; private current: Slot | null = null;
   private raf = 0; private last = 0; private scale = 1; private slow = 0; private shown = 0; private dirty = true; private warm = false;
-  /** by section: the free band between headline and text, as shares of the window height */ zones: [number, number][] = []; /** where `moment.side` is heading */ side = 0;
+  /** by section: the free band between headline and text, as shares of the window height */ zones: Zone[] = []; /** where `moment.side` is heading */ side = 0;
   paused = false; hidden = false; tier: Tier; /** drawing waits for step() */ manual = false; frames = 0; ms = 0;
 
   constructor(canvas: HTMLCanvasElement, tier: Tier, still: boolean) {
@@ -58,7 +59,8 @@ export class Stage {
     canvas.addEventListener('webglcontextrestored', () => { this.hidden = false; this.resize(this.moment.w, this.moment.h); this.wake(); });
   }
   /** the scene on screen */ get act() { return this.current?.act ?? null; }
-  zone(section: number): [number, number] { return this.zones[section] ?? [.25, .7]; }
+  /** One panel of a section, or what is free in all of them. */
+  zone(section: number, panel?: number): Band { const z = this.zones[section]; return (panel === undefined ? z?.all : z?.each[panel]) ?? [.25, .7]; }
   add(...s: Slot[]) { this.slots.push(...s); }
   /** Rebuilds the pictures for a window size. Type is always drawn at the screen's own sharpness; only the scene behind it gives way on slow machines. */
   resize(w: number, h: number) {
@@ -120,5 +122,5 @@ export class Stage {
 const _m = new Matrix4();
 /** Points a camera and moves the middle of the picture by `sx`, `sy` (in half-pictures) without turning it. */
 export function shoot(c: PerspectiveCamera, m: Moment, eye: Vector3, at: Vector3, fov: number, sx = 0, sy = 0, roll = 0) {
-  c.fov = fov; c.aspect = m.aspect; c.up.set(Math.sin(roll), Math.cos(roll), 0); c.position.copy(eye); c.lookAt(at); c.updateProjectionMatrix(); c.projectionMatrix.elements[8] = -sx + m.side; c.projectionMatrix.elements[9] = -sy; c.projectionMatrixInverse.copy(_m.copy(c.projectionMatrix).invert()); c.updateMatrixWorld();
+  c.fov = fov; c.aspect = m.aspect; c.up.set(Math.sin(roll), Math.cos(roll), 0); c.position.copy(eye); c.lookAt(at); c.updateProjectionMatrix(); c.projectionMatrix.elements[8] = -sx * (1 - m.side * 1.1) + m.side; c.projectionMatrix.elements[9] = -sy; c.projectionMatrixInverse.copy(_m.copy(c.projectionMatrix).invert()); c.updateMatrixWorld();
 }

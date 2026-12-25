@@ -174,3 +174,20 @@ table { border-collapse: collapse; width: 100%; font-size: 16px; } th, td { text
 @media (max-width: 380px) { .panel :is(h1, h2), #light .panel h1, :is(#air, #coat, #shell, #search, #world, #city, #colour, #proof, #end) .panel h2 { font-size: min(10.4vw, 7.4svh); } .logo { font-size: 0; gap: 0; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 @media (min-width: 768px) and (max-width: 1150px) { #search .copy { max-width: 34vw; } }
+/* short narrow screens: tighter type, so the picture keeps a clear band between headline and text */
+@media (max-width: 500px) and (max-height: 740px) {
+  .panel :is(h1, h2), #light .panel h1, :is(#air, #coat, #shell, #search, #world, #city, #colour, #proof, #end) .panel h2 { font-size: min(7.9vw, 4.9svh, 31px); max-width: calc(100% - 2 * var(--pad) - 50px); } #light .panel h1 { font-size: min(7.9vw, 5.6svh, 34px); max-width: none; }
+  .copy { bottom: 16px; } .copy .lede { font-size: 15.5px; line-height: 1.3; } .copy .fine { line-height: 1.28; margin-top: 8px; } .acts { margin-top: 6px; gap: 0 18px; } #light .acts { margin-top: 12px; } #light .fine { margin-top: 8px; }
+  .tag { font-size: 14px; } .tag.pill { padding: 7px 11px; margin-top: -14px; font-size: 14px !important; } .tag.strong { font-size: 15px; } .tag.right { padding-left: 26px; } .tag.left { padding-right: 26px; } .tag::before { width: 18px; }
+  #world .copy::before { inset: -26px calc(-1 * var(--pad)) -30px; background: linear-gradient(rgb(4 20 58 / 0), rgb(4 20 58 / .82) 40px); } #proof .tag.right { padding-left: 16px; margin-left: -14px; } #proof .tag.right::before { left: 0; width: 11px; }
+}
+/* short wide windows: smaller headlines and closer text, so the two never meet */
+@media (min-aspect-ratio: 4/5) and (min-width: 801px) and (max-height: 720px) {
+  :is(#spectrum, #air, #coat, #shell, #search, #city, #colour, #proof, #end) .panel h2 { font-size: min(4.6vw, 8.6svh); } #world .panel h2 { font-size: min(4vw, 7.2svh); } #world .copy { width: min(560px, 38vw); } #world .copy .lede { max-width: 60ch; } #world .copy .fine { max-width: 70ch; } .panel.wide ul { margin-top: 10px; } .copy { bottom: 18px; } .copy .lede { font-size: 16px; line-height: 1.34; } .copy .fine { margin-top: 10px; line-height: 1.32; } .acts { margin-top: 10px; }
+}
+/* beside the open recipe the page has less width, so its words shrink with the picture */
+@media (min-width: 1021px) {
+  .sheet-open :is(#spectrum, #air, #coat, #shell, #search, #city, #colour, #proof, #end, #world) .panel h2 { font-size: min(4.3vw, 8.4svh); max-width: calc(100vw - var(--pad) - 430px); } .sheet-open #light .panel h1 { font-size: min(4.6vw, 8.8svh); }
+  .sheet-open .copy { width: min(340px, 24vw); } .sheet-open .panel.wide .copy { right: 420px; width: auto; } .sheet-open #light .copy { width: min(860px, 100vw - var(--pad) - 430px); }
+}
+@media (min-width: 1021px) { .sheet-open #coat .tag.left { opacity: 0; } }

@@ -68,7 +68,7 @@ const FOV = 26; export const GLOBE_FOV = FOV;
 /** Where the globe stands in the picture between page times 5.8 and 7. */
 export function globeShot(stage: Stage, m: Moment, t: number): GlobeShot {
   const band = stage.zone(6), tan = Math.tan(FOV * RAD / 2), size = (r: number) => 1 / Math.sin(Math.atan(tan * r)); // distance at which the ball's radius is `r` half-heights
-  const dive = glide(6.76, 7, t), near = glide(6, 6.24, t), r = m.tall ? clamp((band[1] - band[0]) * 1.16, .36, 1.02 * m.aspect) : mix(.70, .84, near) * Math.min(1, m.aspect / 1.25);
+  const dive = glide(6.76, 7, t), near = glide(6, 6.24, t), r = m.tall ? clamp((band[1] - band[0]) * 1.16, .36, 1.02 * m.aspect) : mix(.70, .84, near) * Math.min(1, m.aspect / 1.25) * (1 - m.side * 1.15);
   const k = 1 - dive; return { far: Math.exp(mix(Math.log(size(r)), Math.log(1.06), dive)), sx: (m.tall ? 0 : mix(.30, .42, near)) * k, sy: (m.tall ? 1 - band[0] - band[1] : mix(0, -.04, near)) * k };
 }
 const E = new Euler(), M = new Matrix4(), V = new Vector3(), W = new Vector3();
