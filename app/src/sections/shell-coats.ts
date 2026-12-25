@@ -50,8 +50,7 @@ export class CoatChart {
     const { l, t, w, h: H, wide } = this.box(), k = st.unit === 'F' ? 1.8 : 1, all = [...this.ours, ...this.white], { lo, hi, step } = plan(Math.min(...all) * k, (Math.max(...all) + NOON_GAP) * k);
     const X = (n: number) => l + w * (n - 1) / (MAX - 1), Y = (c: number) => t + H * (hi - c * k) / (hi - lo), p = (v: number) => v.toFixed(1);
     const line = (d: number[], up = 0) => d.map((v, i) => `${p(X(i + 1))},${p(Y(v + up))}`), area = (d: number[]) => `M${line(d).join('L')}L${line(d, NOON_GAP).reverse().join('L')}Z`;
-    const out: SVGElement[] = [s('defs', {}, s('pattern', { id: 'shell-hatch', width: 7, height: 7, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, s('path', { d: 'M0 0V7', class: 'hatch' }))),
-      s('rect', { x: l, y: t, width: w, height: Math.max(0, Y(0) - t), class: 'hot' })];
+    const out: SVGElement[] = [s('rect', { x: l, y: t, width: w, height: Math.max(0, Y(0) - t), class: 'hot' })];
     for (let v = lo; v <= hi + 1e-9; v += step) {
       const y = Y(v / k); if (Math.abs(v) > 1e-9) out.push(s('path', { d: `M${l} ${p(y)}H${p(l + w)}`, class: 'grid' }));
       const side = v < 0 ? 'colder' : 'hotter', num = `${Math.abs(v)}°`;

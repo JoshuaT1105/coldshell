@@ -14,7 +14,7 @@ function tin(r: Recipe, full: number, name: string) {
   const W = 116, H = 142, x0 = 8, x1 = W - 8, top = 30, base = H - 12, ry = 8, scale = (base - top - 10) / full, ps = parts(r), kids: SVGElement[] = [];
   let y = base;
   kids.push(s('path', { d: `M${x0 + 2} ${top}C${x0 + 6} -6 ${x1 - 6} -6 ${x1 - 2} ${top}`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2 }));
-  kids.push(s('path', { d: `M${x0} ${top}V${base}A${(x1 - x0) / 2} ${ry} 0 0 0 ${x1} ${base}V${top}Z`, fill: '#ffd566' }));
+  kids.push(s('path', { d: `M${x0} ${top}V${base}A${(x1 - x0) / 2} ${ry} 0 0 0 ${x1} ${base}V${top}Z`, fill: '#f3f6fb' }));
   for (const id of ORDER) {
     const p = ps.find(q => q.id === id); if (!p || p.share <= 0) continue;
     const d = p.share * solids(r) * scale, t = y - d, rx = (x1 - x0) / 2;

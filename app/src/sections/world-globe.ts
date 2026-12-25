@@ -8,7 +8,7 @@ import { NGRID, NLAT, NLON, vec, wrap } from './world-data.ts';
 import { COLD, GROUND, HOT, NODATA, OCEAN, RANGE, rgb, type MapView } from './world-map.ts';
 
 /** Camera distance in globe radii. */
-const D = 5, K = 1 / Math.sqrt(D * D - 1), RAD = Math.PI / 180;
+const D = 5, /** half the picture in globe radii: the rest is room for the glow */ MARGIN = 1.16, K = 1 / Math.sqrt(D * D - 1), RAD = Math.PI / 180;
 const v3 = (h: string) => `vec3(${rgb(h).map(c => (c / 255).toFixed(4)).join(',')})`;
 const ramp = (name: string, s: string[]) => `vec3 ${name}(float x){ x = clamp(x, 0.0, 1.0) * 4.0; vec3 c = ${v3(s[0])}; ${s.slice(1).map((q, i) => `c = mix(c, ${v3(q)}, clamp(x - ${i}.0, 0.0, 1.0));`).join(' ')} return c; }`;
 const VERT = `attribute vec2 aPosition; void main(void) { gl_Position = vec4(aPosition, 0.0, 1.0); }`;
@@ -68,9 +68,10 @@ void main(void) {
   float rim = pow(1.0 - n.z, 3.0), lit = mix(1.0, 0.25 + 0.75 * smoothstep(-0.3, 0.5, dot(n, uSunView)), uTurn.w);
   c = c * (1.0 - 0.28 * rim) + vec3(0.36, 0.62, 1.0) * rim * 0.34 * lit;
 
-  float h = max(r - 1.0, 0.0), sky = (0.5 * exp(-h * 26.0) + 0.17 * exp(-h * 7.0)) * smoothstep(0.09, 0.0, h);
+  float h = max(r - 1.0, 0.0), sky = (0.5 * exp(-h * 30.0) + 0.3 * exp(-h * 11.0)) * smoothstep(${(MARGIN - 1).toFixed(3)}, 0.0, h);
   float side = mix(1.0, 0.2 + 0.8 * smoothstep(-0.35, 0.5, dot(normalize(vec3(q, 0.05)), uSunView)), uTurn.w);
   vec3 air = ground + vec3(0.3, 0.58, 1.0) * sky * side;
+  air += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0 * step(0.002, sky); // hides the steps in the glow
   gl_FragColor = vec4(mix(c, air, smoothstep(1.0 - px, 1.0 + px, r)), 1.0);
 }`;
 
@@ -88,7 +89,7 @@ export async function globe(canvas: HTMLCanvasElement, coast: { w: number; h: nu
   let cx = 0, cy = 0, R = 1, W = 1, H = 1, ratio = 1;
   const view: MapView = {
     turn: 0,
-    resize(w, h, dpr) { W = w; H = h; ratio = dpr; device.setResolution(Math.round(w * dpr), Math.round(h * dpr)); R = Math.min(w, h) / 2 / 1.09; cx = w / 2; cy = h / 2; view.turn = 1 / R / RAD; },
+    resize(w, h, dpr) { W = w; H = h; ratio = dpr; device.setResolution(Math.round(w * dpr), Math.round(h * dpr)); R = Math.min(w, h) / 2 / MARGIN; cx = w / 2; cy = h / 2; view.turn = 1 / R / RAD; },
     draw(f) {
       const px = tField.lock() as Float32Array; for (let i = 0; i < NGRID; i++) { px[2 * i] = f.field[i]; px[2 * i + 1] = valid[i]; } tField.unlock();
       const s = vec(f.sun.lat, f.sun.lon), a = f.lat * RAD, b = wrap(f.lon) * RAD, x = s[0] * Math.cos(b) - s[2] * Math.sin(b), z = s[0] * Math.sin(b) + s[2] * Math.cos(b);

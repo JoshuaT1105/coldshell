@@ -1,4 +1,5 @@
-/** Two year-at-a-glance maps with one shared cursor: 365 days by 24 hours, wide on desktop, tall and side by side on phones. */
+/** Two year-at-a-glance maps with one shared cursor: 365 days by 24 hours, wide on desktop, tall and side by side on phones.
+ *  The calm pair on the page carries months and noon only; the full pair in the sheet adds the clock, month lines, and sunrise and sunset. */
 import { h, s } from '../ui/dom.ts';
 import { DAYS, HOURS, MONTH_START, monthOf } from './city-model.ts';
 
@@ -21,14 +22,15 @@ export class YearMaps {
   private cur = -1;
   private tall = false;
   private onPick: (cell: number) => void;
-  constructor(onPick: (cell: number) => void) {
-    this.onPick = onPick;
+  private calm: boolean;
+  constructor(onPick: (cell: number) => void, calm = false) {
+    this.onPick = onPick; this.calm = calm;
     this.maps = [0, 1].map(() => {
       const img = h('canvas', { width: DAYS, height: 24 }), cv = h('canvas', { 'aria-hidden': 'true' }), svg = s('svg', { 'aria-hidden': 'true' }), plot = h('div', { class: 'plot' });
       plot.append(cv, svg);
       return { cap: h('p', { class: 'cap' }), plot, cv, svg, img };
     });
-    this.el = h('div', { class: 'maps', tabindex: '0', role: 'group', 'aria-label': 'Every hour of the year. Arrow keys left and right change the day, up and down the hour, Page Up and Page Down the month.' }, ...this.maps.map(m => h('div', { class: 'map' }, m.cap, m.plot)));
+    this.el = h('div', { class: calm ? 'maps calm' : 'maps', tabindex: '0', role: 'group', 'aria-label': 'Every hour of the year. Arrow keys left and right change the day, up and down the hour, Page Up and Page Down the month.' }, ...this.maps.map(m => h('div', { class: 'map' }, m.cap, m.plot)));
     this.maps.forEach(m => {
       const move = (e: PointerEvent) => { const c = this.at(m.cv, e); if (c >= 0) this.onPick(c); };
       m.plot.addEventListener('pointermove', move); m.plot.addEventListener('pointerdown', move);
@@ -36,8 +38,8 @@ export class YearMaps {
     this.el.addEventListener('keydown', e => {
       const left = this.tall ? ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'] : ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
       const step: Record<string, number> = { [left[0]]: -24, [left[1]]: 24, [left[2]]: -1, [left[3]]: 1, PageUp: -24 * 30, PageDown: 24 * 30 };
-      const v = step[e.key]; if (v === undefined || this.cur < 0) return;
-      e.preventDefault(); this.onPick(((this.cur + v) % HOURS + HOURS) % HOURS);
+      const v = step[e.key]; if (v === undefined) return;
+      e.preventDefault(); this.onPick(this.cur < 0 ? 0 : ((this.cur + v) % HOURS + HOURS) % HOURS);
     });
     new ResizeObserver(() => this.layout()).observe(this.el);
   }
@@ -55,6 +57,7 @@ export class YearMaps {
   setSun(t: [number, number][]) { this.sun = t; this.layout(); }
   private box() {
     const w = this.maps[0].plot.clientWidth;
+    if (this.calm) return this.tall ? { l: 0, t: 26, w, h: Math.round(DAYS * 1.45), b: 0 } : { l: 56, t: 0, w: w - 56, h: Math.round(Math.max(130, (w - 56) * .147)), b: 0 };
     return this.tall ? { l: 0, t: 24, w, h: Math.round(DAYS * 1.72), b: 4 } : { l: 68, t: 2, w: w - 68, h: 24 * (w > 700 ? 7.5 : 7), b: 26 };
   }
   private paint(i: number) {
@@ -62,26 +65,28 @@ export class YearMaps {
     const W = Math.round(b.w * r), H = Math.round(b.h * r);
     if (m.cv.width !== W || m.cv.height !== H) { m.cv.width = W; m.cv.height = H; }
     m.cv.style.cssText = `left:${b.l}px;top:${b.t}px;width:${b.w}px;height:${b.h}px`;
-    const g = m.cv.getContext('2d')!; g.imageSmoothingEnabled = false; g.setTransform(1, 0, 0, 1, 0, 0);
+    const g = m.cv.getContext('2d')!; g.imageSmoothingEnabled = this.calm; g.imageSmoothingQuality = 'high'; g.setTransform(1, 0, 0, 1, 0, 0);
     if (this.tall) { g.setTransform(0, H / DAYS, W / 24, 0, 0, 0); g.drawImage(m.img, 0, 0); } else g.drawImage(m.img, 0, 0, W, H);
   }
   layout() {
     const w = this.el.clientWidth; if (!w) return;
     const tall = w < 600; this.tall = tall; this.el.classList.toggle('tall', tall);
     this.maps.forEach((m, i) => {
-      const b = this.box(), W = b.l + b.w, H = b.t + b.h + b.b;
+      const calm = this.calm, b = this.box(), months = tall ? i === 0 : !calm || i === 1; if (calm && months && !tall) b.b = 34;
+      const W = b.l + b.w, H = b.t + b.h + b.b;
       m.plot.style.height = `${H}px`; this.paint(i);
       const kids: Node[] = [], day = (d: number) => tall ? b.t + d / DAYS * b.h : b.l + d / DAYS * b.w, hr = (x: number) => tall ? b.l + x / 24 * b.w : b.t + x / 24 * b.h;
       for (let k = 0; k < 12; k++) {
-        const a = day(MONTH_START[k]), mid = day((MONTH_START[k] + MONTH_START[k + 1]) / 2), full = b.w > 900;
-        if (tall) { kids.push(s('line', { x1: 0, x2: W, y1: a, y2: a, class: 'mon' })); if (i === 0) kids.push(s('text', { x: -8, y: mid + 5, 'text-anchor': 'end' }, MONTHS[k].slice(0, 3))); }
-        else { kids.push(s('line', { x1: a, x2: a, y1: b.t, y2: b.t + b.h, class: 'mon' })); if (b.w > 520 || k % 2 === 0) kids.push(s('text', { x: mid, y: b.t + b.h + 19, 'text-anchor': 'middle' }, full ? MONTHS[k] : MONTHS[k].slice(0, 3))); }
+        const a = day(MONTH_START[k]), mid = day((MONTH_START[k] + MONTH_START[k + 1]) / 2), name = MONTHS[k].slice(0, 3);
+        if (!calm) kids.push(tall ? s('line', { x1: 0, x2: W, y1: a, y2: a, class: 'mon' }) : s('line', { x1: a, x2: a, y1: b.t, y2: b.t + b.h, class: 'mon' }));
+        if (!months) continue;
+        if (tall) kids.push(s('text', { x: -8, y: mid + 5, 'text-anchor': 'end' }, name)); else if (b.w > 520 || k % 2 === 0) kids.push(s('text', { x: mid, y: b.t + b.h + (calm ? 27 : 19), 'text-anchor': 'middle' }, name));
       }
-      for (const [x, t] of [[0, tall ? '' : 'midnight'], [6, '6 am'], [12, 'noon'], [18, '6 pm']] as [number, string][]) {
+      for (const [x, t] of (calm ? [[12, 'Noon']] : [[0, tall ? '' : 'midnight'], [6, '6 am'], [12, 'noon'], [18, '6 pm']]) as [number, string][]) {
         const p = hr(x);
-        if (tall) { if (t) kids.push(s('text', { x: p, y: 16, 'text-anchor': 'middle' }, t)); } else kids.push(s('text', { x: b.l - 8, y: Math.max(p + 5, b.t + 12), 'text-anchor': 'end' }, t));
+        if (tall) { if (t) kids.push(s('text', { x: p, y: 16, 'text-anchor': 'middle' }, t)); } else kids.push(s('text', { x: b.l - (calm ? 14 : 8), y: Math.max(p + 5, b.t + 12), 'text-anchor': 'end' }, t));
       }
-      for (const k of [0, 1]) {
+      if (!calm) for (const k of [0, 1]) {
         const pts = this.sun.map((q, d) => tall ? `${hr(q[k])},${day(d + .5)}` : `${day(d + .5)},${hr(q[k])}`).join(' ');
         kids.push(s('polyline', { points: pts, class: 'sun-under' }), s('polyline', { points: pts, class: 'sun' }));
       }
@@ -90,8 +95,13 @@ export class YearMaps {
     });
     this.cursor(this.cur);
   }
+  /** Where a cell sits inside the element, for a label beside it. */
+  spot(cell: number): [number, number] {
+    const b = this.box(), o = this.el.getBoundingClientRect(), m = this.maps[0].plot.getBoundingClientRect(), d = Math.floor(cell / 24) + .5, x = cell % 24 + .5;
+    return [m.left - o.left + (this.tall ? b.l + x / 24 * b.w : b.l + d / DAYS * b.w), m.top - o.top + (this.tall ? b.t + d / DAYS * b.h : b.t + x / 24 * b.h)];
+  }
   cursor(cell: number) {
-    this.cur = cell; if (cell < 0) return;
+    this.cur = cell; if (cell < 0) { this.maps.forEach(m => m.svg.querySelector('.cross')?.replaceChildren()); return; }
     const b = this.box(), d = Math.floor(cell / 24) + .5, x = cell % 24 + .5;
     this.maps.forEach(m => {
       const X = this.tall ? b.l + x / 24 * b.w : b.l + d / DAYS * b.w, Y = this.tall ? b.t + d / DAYS * b.h : b.t + x / 24 * b.h;

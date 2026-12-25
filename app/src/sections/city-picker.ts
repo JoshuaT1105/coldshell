@@ -9,7 +9,7 @@ const plain = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCa
 export function picker(cities: City[], countryName: (c: City) => string, value: string, on: (id: string) => void) {
   const list = h('div', { class: 'list', role: 'listbox', id: 'city-list', 'aria-label': 'Cities', hidden: true });
   const inp = h('input', { type: 'text', id: 'city-input', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'city-list', 'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false' });
-  const el = h('div', { class: 'pick' }, h('label', { for: 'city-input' }, 'City'), inp, list);
+  const el = h('div', { class: 'pick' }, h('label', { class: 'vh', for: 'city-input' }, 'City'), inp, list);
   let shown: HTMLElement[] = [], act = -1;
   const name = () => cities.find(c => c.id === value)!.name;
   const mark = (i: number) => { shown[act]?.classList.remove('on'); act = i; const o = shown[i]; if (o) { o.classList.add('on'); inp.setAttribute('aria-activedescendant', o.id); const a = o.offsetTop, b = a + o.offsetHeight; if (a < list.scrollTop + 34) list.scrollTop = a - 34; else if (b > list.scrollTop + list.clientHeight) list.scrollTop = b - list.clientHeight; } else inp.removeAttribute('aria-activedescendant'); };

@@ -1,51 +1,36 @@
-#colour { --bg: #b85c3c; --fg: #fff; background: var(--bg); color: var(--fg); transition: background-color .35s; }
-#colour h2 { max-width: 34ch; }
-#colour .lede { color: inherit; }
-#colour a { color: inherit; }
-#colour :focus-visible { outline-color: var(--fg); }
-#colour fieldset { border: 0; padding: 0; margin: 30px 0 0; }
-#colour legend { padding: 0; }
+/* The fan deck. Every length hangs off --r, the reach of a blade from the rivet, which follows the width of .show. */
+#colour .lede { max-width: 44ch; }
+#colour .show { container-type: inline-size; margin-top: clamp(28px, 2.6vw, 38px); }
+#colour .deck { --r: min(462px, 48cqw); --from: -60deg; --step: 9.23deg; --gap: 3deg; --w: calc(var(--r) * .19); --lift: calc(var(--r) * .07); --x: 50%; --y: calc(var(--w) / 2); position: relative; height: calc(var(--r) + var(--lift) + var(--y)); }
+#colour .blade { position: absolute; left: calc(var(--x) - var(--w) / 2); bottom: calc(var(--y) - var(--w) / 2); width: var(--w); height: calc(var(--r) + var(--w) / 2 + var(--up, 0px)); background: var(--c); border: 1.5px solid #fff; border-radius: 14px 14px calc(var(--w) / 2) calc(var(--w) / 2); transform-origin: 50% calc(100% - var(--w) / 2); transform: rotate(calc(var(--from) + var(--i) * var(--step) + var(--part, 0) * var(--gap))); transition: transform .7s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1); cursor: pointer; }
+#colour .blade:hover { --up: calc(var(--lift) * .3); }
+#colour .blade:has(:checked) { --up: var(--lift); z-index: 1; }
+#colour .blade:has(:focus-visible) { outline: 3px solid var(--zenith); outline-offset: 2px; z-index: 1; }
+#colour .shut .blade { --up: 0px; transform: rotate(var(--from)); }
+#colour .rivet { --d: calc(var(--w) * .34); position: absolute; left: calc(var(--x) - var(--d) / 2); bottom: calc(var(--y) - var(--d) / 2); width: var(--d); height: var(--d); border-radius: 50%; background: #fff; z-index: 2; pointer-events: none; }
 
-#colour .deck { --step: 10.2deg; --w: calc(var(--r) * .17); position: relative; height: calc(var(--r) + 44px); margin-top: 8px; }
-#colour .chip { position: absolute; left: calc(50% - var(--w) / 2); bottom: 0; width: var(--w); height: var(--r); background: var(--c); border: 1.5px solid #fff; border-radius: 9px 9px calc(var(--w) / 2) calc(var(--w) / 2); transform-origin: 50% calc(100% - var(--w) / 2); transform: rotate(calc(var(--i) * var(--step))) translateY(var(--up, 0px)); transition: transform .22s ease; cursor: pointer; box-shadow: -2px 0 5px rgb(0 0 0 / .22); }
-#colour .chip:hover { --up: -9px; }
-#colour .chip:has(:checked) { --up: -26px; }
-#colour .chip:has(:focus-visible) { outline: 3px solid var(--fg); outline-offset: 3px; z-index: 1; }
-#colour .tag { display: grid; justify-items: center; gap: 1px; padding: 9px 2px 10px; background: #fff; color: var(--ink); border-radius: 7px 7px 0 0; font-size: 14.5px; line-height: 1.2; white-space: nowrap; }
-#colour .tag b { font: 700 20px/1.1 var(--display); }
-#colour .tag b.word { font-size: 14px; font-weight: 600; line-height: 22px; }
-#colour .deck:not(.flat) .tag { padding-right: 9px; } /* the next chip covers this edge */
-#colour .rivet { position: absolute; left: calc(50% - 15px); bottom: calc(var(--w) / 2 - 15px); width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 8px solid var(--ink); z-index: 2; }
-#colour .deck.flat { height: auto; overflow: visible; display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 18px; }
-#colour .flat .chip { position: relative; left: auto; bottom: auto; width: auto; height: 124px; transform: translateY(var(--up, 0px)); border-radius: 0; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: none; }
-#colour .flat .chip:has(:checked) { --up: -8px; z-index: 1; box-shadow: 0 8px 16px rgb(0 0 0 / .3); }
-#colour .flat .tag { border-radius: 0; font-size: 14px; }
-#colour .flat .rivet { display: none; }
-
-#colour .own { position: absolute; left: 0; bottom: 0; display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 8px 12px; }
-#colour .flat .own { position: static; grid-column: 1 / -1; grid-template-columns: auto auto auto; margin-top: 18px; }
-#colour .own label { font-weight: 600; } #colour .deck:not(.flat) .own label { grid-column: 1 / -1; }
-#colour input[type=color] { width: 72px; height: 44px; padding: 3px; border: 2px solid var(--fg); border-radius: 10px; background: none; cursor: pointer; }
-#colour .status { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; align-items: center; max-width: 72ch; }
-#colour .status i { height: 64px; border: 2px solid var(--fg); }
-
-#colour .rows { margin-top: clamp(30px, 3.4vw, 44px); display: grid; gap: 20px; }
-#colour .row { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 8px 32px; }
-#colour .cap { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; }
-#colour .cap h3 { font-size: 22px; }
-#colour .strip { outline: 1.5px solid var(--fg); }
-#colour .deg p { line-height: 1.2; margin-top: 8px; }
-#colour .deg b { font: 700 30px/1 var(--display); display: block; }
-#colour .track { position: relative; height: 12px; }
-#colour .track::before { content: ''; position: absolute; left: var(--zero, 0); top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--fg); }
-#colour .track i { position: absolute; top: 0; bottom: 0; background: var(--fg); transition: left .3s, width .3s; }
-#colour .axis { overflow: visible; margin-top: 6px; }
-#colour .axis text { font: 14px var(--text); fill: currentColor; }
-#colour .axis path { stroke: currentColor; stroke-width: 1.5; fill: none; }
-#colour .read-me { max-width: 72ch; }
-#colour .limits { max-width: 72ch; margin-top: 14px; }
-@media (max-width: 620px) {
-  #colour .deck.flat { grid-template-columns: repeat(4, 1fr); } #colour .flat .chip { height: 104px; } #colour .flat .own { grid-column: 3 / -1; margin: 0 0 0 14px; grid-template-columns: auto auto; } #colour .flat .own label { grid-column: 1 / -1; line-height: 1.2; } #colour .flat .own input { width: 60px; }
-  #colour .row { grid-template-columns: minmax(0, 1fr); gap: 6px; } #colour .deg { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; margin-top: 4px; } #colour .deg p { margin: 0; text-align: right; } #colour .deg b { font-size: 26px; }
+#colour .pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 0 24px; max-width: 920px; margin: -80px auto 0; }
+#colour .pair p { margin: 0; } #colour .pair span { display: block; line-height: 1.35; }
+#colour .big { display: block; margin-bottom: 10px; } #colour .big + span { font-weight: 600; } #colour .big ~ span + span { color: var(--ink-2); }
+#colour .hot { color: var(--heat); } #colour .cold { color: var(--zenith); }
+#colour .hint { color: var(--ink-2); }
+@container (max-width: 760px) { #colour .pair { margin-top: 30px; } }
+@container (max-width: 560px) { /* a quarter fan, hinged in the corner, keeps every blade wide enough to tap */
+  #colour .deck { --r: calc(100cqw - 26px); --from: 0deg; --step: 7.5deg; --gap: 2deg; --w: calc(var(--r) * .143); --lift: 16px; --x: 32px; --y: calc(var(--r) * .24); margin: 0 -14px; }
+  #colour .blade { border-radius: 9px 9px calc(var(--w) / 2) calc(var(--w) / 2); }
+  #colour .pair { grid-template-columns: 1fr 1fr; gap: 26px 16px; align-items: start; margin-top: 14px; } #colour .hint { order: -1; grid-column: 1 / -1; }
 }
-@media (max-width: 360px) { #colour .flat .own output { display: none; } }
+@container (max-width: 320px) { #colour .pair { gap: 26px 8px; font-size: 16px; } }
+
+.colour-sheet .own { display: flex; align-items: center; gap: 14px; } .colour-sheet .own label { font-weight: 600; }
+.colour-sheet input[type=color] { width: 72px; height: 44px; padding: 3px; border: 2px solid var(--line); border-radius: 12px; background: none; cursor: pointer; }
+.colour-sheet .status { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 18px; align-items: center; } .colour-sheet .status i { height: 64px; border-radius: 12px; }
+.colour-sheet .rows { display: grid; gap: 28px; }
+.colour-sheet .row { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 8px 32px; }
+.colour-sheet .row p { margin: 0; } .colour-sheet .row span { color: var(--ink-2); }
+.colour-sheet .cap { grid-column: 1 / -1; max-width: none; display: flex; flex-wrap: wrap; gap: 0 12px; align-items: baseline; } .colour-sheet .cap b { font: 650 20px/1.3 var(--display); }
+.colour-sheet .deg { line-height: 1.3; } .colour-sheet .deg b { display: block; font: 650 28px/1 var(--display); margin-bottom: 3px; }
+.colour-sheet .strip { border-radius: 8px; }
+.colour-sheet .axis { overflow: visible; margin-top: 6px; } .colour-sheet .axis text { font: 14px var(--text); fill: var(--ink-2); } .colour-sheet .axis path { stroke: var(--ink-2); stroke-width: 1.5; fill: none; }
+.colour-sheet th { font-weight: 600; } .colour-sheet tbody th { font-weight: 400; position: relative; padding-left: 32px; } .colour-sheet th i { position: absolute; left: 0; top: 11px; width: 20px; height: 20px; border-radius: 50%; }
+@media (max-width: 620px) { .colour-sheet .row { grid-template-columns: minmax(0, 1fr); } .colour-sheet .deg { display: flex; align-items: baseline; gap: 10px; } }

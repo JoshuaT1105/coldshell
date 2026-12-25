@@ -5,7 +5,7 @@ import { NLAT, NLON, vec } from './world-data.ts';
 export const RANGE = 5;
 /** Colder than air: white to deep blue. Hotter: white to rose. Evenly spaced from 0 to RANGE. */
 export const COLD = ['#ffffff', '#c3e0ff', '#7fbbff', '#3d8fff', '#0f5cf0'], HOT = ['#ffffff', '#ffc9d8', '#fb87a8', '#e43c71', '#b30f49'];
-export const GROUND = '#07163d', OCEAN = '#0b1f50', NODATA = '#7f8aa8';
+export const GROUND = '#050d26', OCEAN = '#0a1c4a', NODATA = '#7f8aa8';
 export const rgb = (h: string) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
 const STOPS = { c: COLD.map(rgb), h: HOT.map(rgb) };
 export function colour(d: number): [number, number, number] {

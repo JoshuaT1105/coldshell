@@ -1,46 +1,60 @@
-#spectrum { background: #fff; }
-#spectrum h2 { max-width: 26ch; }
-#spectrum .plot { position: relative; margin-top: 30px; }
-#spectrum svg { overflow: visible; }
-#spectrum .plot > svg { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
-#spectrum .plot > svg:focus-visible { outline-offset: 8px; }
-#spectrum svg text { font: 15px var(--text); fill: var(--ink); }
-#spectrum svg .soft { fill: var(--ink-2); }
-#spectrum svg .idealt { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
-#spectrum svg .big { font: 700 21px var(--display); }
-#spectrum svg .sunt { fill: #3f2700; paint-order: stroke; stroke: var(--yolk); stroke-width: 5px; stroke-linejoin: round; }
-#spectrum svg .heatt { fill: #7a0c31; paint-order: stroke; stroke: var(--heat-soft); stroke-width: 3px; }
-#spectrum svg .esc { fill: #fff; font-weight: 600; paint-order: stroke; stroke: var(--heat); stroke-width: 4px; stroke-linejoin: round; }
-#spectrum svg .skyt { fill: var(--zenith-deep); font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
-#spectrum svg .lidt { fill: #fff; font-weight: 600; }
-#spectrum svg .youT { font: 700 18px var(--display); paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
-#spectrum svg .whiteT { fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+/* the picture on the page */
+#spectrum > h2 { max-width: 24ch; } #spectrum > h2 span { display: block; }
+#spectrum .show .bounce { paint-order: stroke; stroke: var(--mist); stroke-width: 6; }
+#spectrum .show svg { overflow: visible; }
+#spectrum .show text { font: 500 clamp(15px, 1.4vw, 19px) var(--text); fill: var(--ink-2); }
+#spectrum .show .what { font: 650 clamp(21px, 2.3vw, 30px) var(--display); letter-spacing: -.01em; fill: var(--ink); }
+#spectrum .show :is(.youT, .gap) { font: 650 clamp(17px, 1.6vw, 21px) var(--display); fill: var(--ink); }
+#spectrum .show .axis { stroke: rgb(13 27 61 / .16); stroke-width: 1; }
+#spectrum .show .you { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+#spectrum .show .night :is(.sun, .bounce) { opacity: .28; }
+@media (max-width: 370px) { #spectrum > h2 { font-size: 35px; } }
+@media (max-width: 620px) { #spectrum .show .you { stroke-width: 4.5; } }
+@media (prefers-reduced-motion: no-preference) {
+  #spectrum .show .you { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  #spectrum .show.seen .you { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(.4, 0, .2, 1); }
+}
+
+/* shared by the picture and the full chart */
 #spectrum .sun { fill: var(--yolk); }
-#spectrum .glow { fill: var(--heat-soft); }
 #spectrum .escape { fill: var(--heat); }
-#spectrum .ceiling { fill: var(--zenith); }
-#spectrum .rays { stroke: var(--heat); stroke-width: 1.4; stroke-dasharray: 1 5; stroke-linecap: round; fill: none; opacity: .75; }
-#spectrum .grid { stroke: rgb(13 27 61 / .13); stroke-width: 1; }
-#spectrum .axis { stroke: var(--ink); stroke-width: 1.5; fill: none; }
-#spectrum .ideal { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 1.5 5; stroke-linecap: round; }
-#spectrum .white { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-dasharray: 6 4; }
 #spectrum .halo { fill: none; stroke: #fff; stroke-width: 7; stroke-linejoin: round; }
 #spectrum .you { fill: none; stroke: var(--ink); stroke-width: 3.6; stroke-linejoin: round; }
+
+/* the full chart, in the sheet */
+#spectrum .plot { position: relative; }
+#spectrum .plot > svg { overflow: visible; cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+#spectrum .plot > svg:focus-visible { outline-offset: 8px; }
+#spectrum dialog svg text { font: 15px var(--text); fill: var(--ink); }
+#spectrum dialog svg .soft { fill: var(--ink-2); }
+#spectrum dialog svg .idealt { paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+#spectrum dialog svg .big { font: 700 21px var(--display); }
+#spectrum dialog svg .sunt { fill: #3f2700; paint-order: stroke; stroke: var(--yolk); stroke-width: 5px; stroke-linejoin: round; }
+#spectrum dialog svg .heatt { fill: #7a0c31; paint-order: stroke; stroke: var(--heat-soft); stroke-width: 3px; }
+#spectrum dialog svg .esc { fill: #fff; font-weight: 600; paint-order: stroke; stroke: var(--heat); stroke-width: 4px; stroke-linejoin: round; }
+#spectrum dialog svg .skyt { font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+#spectrum dialog svg .lidt { font-weight: 600; }
+#spectrum dialog svg .youT { font: 700 18px var(--display); paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+#spectrum dialog svg .whiteT { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+#spectrum .glow { fill: var(--heat-soft); }
+#spectrum .ceiling { fill: var(--horizon); }
+#spectrum .rays { stroke: var(--heat); stroke-width: 1.4; stroke-dasharray: 1 5; stroke-linecap: round; fill: none; opacity: .75; }
+#spectrum .grid { stroke: rgb(13 27 61 / .1); stroke-width: 1; }
+#spectrum .plot .axis, #spectrum .bars .axis { stroke: var(--ink); stroke-width: 1; fill: none; }
+#spectrum .ideal { fill: none; stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 1.5 5; stroke-linecap: round; }
+#spectrum .white { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-dasharray: 6 4; }
 #spectrum .cursor { stroke: var(--ink); stroke-width: 1; }
 #spectrum .dy { fill: var(--ink); stroke: #fff; stroke-width: 2.5; }
 #spectrum .dw { fill: #fff; stroke: var(--ink); stroke-width: 2; }
-#spectrum .readout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 40px; align-items: center; padding: 14px 0; margin-top: 14px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); min-height: 104px; }
-#spectrum .wave b { display: block; font: 700 32px/1.1 var(--display); }
+#spectrum .readout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 40px; align-items: center; min-height: 84px; }
+#spectrum .wave b { display: block; font: 650 32px/1.1 var(--display); }
 #spectrum .vals > div { display: grid; grid-template-columns: 34px auto 7em; gap: 12px; align-items: center; }
 #spectrum .vals > div[hidden] { display: none; }
 #spectrum .vals b { text-align: right; }
-#spectrum .hole { width: 34px; height: 12px; border: 3px solid var(--zenith); border-top-width: 3px; border-bottom: 0; }
-#spectrum .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; margin-top: clamp(40px, 5vw, 68px); }
-#spectrum .split h3 { font-size: 26px; margin-bottom: 14px; }
-#spectrum .bars { margin: 18px 0 14px; }
-#spectrum .val { font-weight: 700; }
-#spectrum .bars .val { font: 700 18px var(--display); }
-#spectrum .lead { stroke: var(--ink); stroke-width: 1; fill: none; }
-#spectrum .c-sun { fill: var(--yolk); } #spectrum .c-sky { fill: #8fbcf5; } #spectrum .c-air { fill: var(--shell-deep); } #spectrum .c-own { fill: var(--heat); }
-@media (max-width: 1240px) { #spectrum .split { grid-template-columns: minmax(0, 1fr); } #spectrum .balance { order: -1; } }
-@media (max-width: 620px) { #spectrum .readout { grid-template-columns: minmax(0, 1fr); min-height: 184px; align-content: start; } #spectrum svg text { font-size: 14px; } #spectrum svg .big { font-size: 18px; } #spectrum svg .heatt { stroke: #fff; stroke-width: 6px; } #spectrum svg .youT { font-size: 16px; } #spectrum .vals > div { grid-template-columns: 34px 1fr auto; } }
+#spectrum .hole { width: 34px; height: 12px; border: 3px solid var(--horizon); border-bottom: 0; }
+#spectrum .inside > div > h3 { margin: 56px 0 14px; }
+#spectrum .bars { max-width: 620px; }
+#spectrum dialog .bars .val { font: 650 18px var(--display); }
+#spectrum .lead { stroke: var(--ink-2); stroke-width: 1; fill: none; }
+#spectrum .c-sun { fill: var(--yolk); } #spectrum .c-sky { fill: var(--heat-soft); } #spectrum .c-air { fill: #b4bfd3; } #spectrum .c-own { fill: var(--heat); }
+@media (max-width: 620px) { #spectrum .readout { grid-template-columns: minmax(0, 1fr); min-height: 150px; align-content: start; } #spectrum dialog svg text { font-size: 14px; } #spectrum dialog svg .big { font-size: 18px; } #spectrum dialog svg .heatt { stroke: #fff; stroke-width: 6px; } #spectrum dialog svg .youT { font-size: 16px; } #spectrum .vals > div { grid-template-columns: 34px 1fr auto; } }

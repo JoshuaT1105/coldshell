@@ -18,7 +18,6 @@ export function lineariseHex(hex: string): V3 {
   const n = parseInt(hex.slice(1), 16), f = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
   return [f(n >> 16 & 255), f(n >> 8 & 255), f(n & 255)];
 }
-export const luminance = (hex: string) => { const [r, g, b] = lineariseHex(hex); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 /** X,Y,Z of a screen colour, scaled so that #ffffff is exactly the table's perfect white. */
 export function toXYZ(hex: string, t: Table): V3 {
   const sum = (a: number[]) => a.reduce((p, q) => p + q, 0), white: V3 = [sum(t.x), sum(t.y), sum(t.z)];

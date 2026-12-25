@@ -1,18 +1,17 @@
 import './colour.css';
 import { NS, type Film } from '../core/types.ts';
 import { NOON_GAP, type Store } from '../store.ts';
-import { h, s, whenVisible } from '../ui/dom.ts';
-import { coolest, luminance, ordinary, resample, sunlight, toXYZ, type Table } from './colour-solver.ts';
+import { closer, h, s, whenVisible } from '../ui/dom.ts';
+import { coolest, ordinary, resample, sunlight, toXYZ, type Table } from './colour-solver.ts';
 import { spectralColour } from './spectrum-physics.ts';
 
-const DECK: [string, string][] = [['Cream', '#efe3c8'], ['Sand', '#d8c29a'], ['Ochre', '#c98a2b'], ['Clay pink', '#c99383'], ['Terracotta', '#b85c3c'], ['Brick', '#8e3b2e'], ['Plum', '#5b3a4c'],
-  ['Sea blue', '#2f6c8f'], ['Slate', '#56616b'], ['Pewter', '#9a9ea0'], ['Sage', '#9dae92'], ['Olive', '#77773f'], ['Forest', '#2f4f3a'], ['Charcoal', '#33363a']];
+/** The fan, left to right. */
+const DECK: [string, string][] = [['Charcoal', '#33363a'], ['Slate', '#56616b'], ['Pewter', '#9a9ea0'], ['Sea blue', '#2f6c8f'], ['Forest green', '#2f4f3a'], ['Olive', '#77773f'], ['Sage', '#9dae92'],
+  ['Cream', '#efe3c8'], ['Sand', '#d8c29a'], ['Ochre', '#c98a2b'], ['Clay pink', '#c99383'], ['Terracotta', '#b85c3c'], ['Brick', '#8e3b2e'], ['Plum', '#5b3a4c']];
 interface Answer { exact: boolean; scale: number; ideal: Float64Array; plain: Float64Array; /** share of sunlight absorbed */ aIdeal: number; aPlain: number; /** degrees against the air */ dIdeal: number; dPlain: number }
-const INVISIBLE = '#e9edf5';
+/** Light we cannot see is drawn in grey. */
+const INVISIBLE = '#c5cddd';
 const pct = (v: number, d = 0) => `${(v * 100).toFixed(d)}%`;
-const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-/** Ink where it is readable, otherwise plain black or white: one of the two always reaches 4.5 to 1. */
-function textOn(hex: string) { const l = luminance(hex); return contrast(l, luminance('#0d1b3d')) >= 4.5 ? '#0d1b3d' : contrast(l, 1) >= 4.5 ? '#ffffff' : '#000000'; }
 const dimmed = (hex: string, k: number) => '#' + [1, 3, 5].map(i => { const v = parseInt(hex.slice(i, i + 2), 16) / 255, l = (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * k; return Math.round(255 * (l <= 0.0031308 ? 12.92 * l : 1.055 * l ** (1 / 2.4) - 0.055)).toString(16).padStart(2, '0'); }).join('');
 
 export async function mount(el: HTMLElement, st: Store) {
@@ -21,32 +20,45 @@ export async function mount(el: HTMLElement, st: Store) {
   const seen = t.sun.reduce((a, v, i) => t.nm[i] >= 380 && t.nm[i] <= 780 ? a + v : a, 0) / total;
   let hex = '#b85c3c', name: string | null = 'Terracotta', cap = new Float64Array(n), done = new Map<string, Answer>(), job = 0;
 
-  const title = h('h2'), lede = h('p', { class: 'lede' }), limits = h('p', { class: 'limits' }), status = h('p', { class: 'status', hidden: true });
-  const radios = new Map<string, HTMLInputElement>(), marks = new Map<string, HTMLElement>();
-  const chips = DECK.map(([label, c], i) => {
-    const input = h('input', { type: 'radio', name: 'roof-colour', value: c, class: 'vh', onchange: () => pick(c, label) }), mark = h('b', { class: 'num' }, '\u2007');
-    radios.set(c, input); marks.set(c, mark);
-    return h('label', { class: 'chip', style: `--c:${c};--i:${i - (DECK.length - 1) / 2}` }, input, h('span', { class: 'tag' }, h('span', {}, label), mark));
-  });
+  el.classList.add('mist');
+  const title = h('h2', {}, 'Prefer terracotta?'), lede = h('p', { class: 'lede' }, 'Colour costs coolness, but a smart paint could cost far less.'), fine = h('p', { class: 'fine' });
+  const radios = new Map<string, HTMLInputElement>(), says = new Map<string, HTMLElement>(), cells = new Map<string, [HTMLElement, HTMLElement]>();
+  const blades = DECK.map(([label, c], i) => {
+    const input = h('input', { type: 'radio', name: 'roof-colour', value: c, class: 'vh', onchange: () => pick(c, label) }), say = h('span');
+    radios.set(c, input); says.set(c, say);
+    return h('label', { class: 'blade', title: label, style: `--c:${c};--i:${i}` }, input, h('span', { class: 'vh' }, label, say));
+  }), deck = h('div', { class: 'deck shut', role: 'radiogroup', 'aria-label': 'Roof colour' }, ...blades, h('i', { class: 'rivet' }));
+  const figure = () => { const f = { big: h('b', { class: 'big' }, '\u2007'), name: h('span'), note: h('span') }; return { ...f, el: h('p', {}, f.big, f.name, f.note) }; };
+  const plain = figure(), smart = figure();
+
   const own = h('input', { type: 'color', id: 'own-colour', value: hex, oninput: () => pick(own.value, null) }), code = h('output', { for: 'own-colour', class: 'num' });
-  const deck = h('div', { class: 'deck' }, ...chips, h('i', { class: 'rivet' }), h('div', { class: 'own' }, h('label', { for: 'own-colour' }, 'Or pick any colour'), own, code));
-  type Row = { el: HTMLElement; name: HTMLElement; say: HTMLElement; deg: HTMLElement; note: HTMLElement; bar: HTMLElement; strip: SVGElement };
+  const status = h('p', { class: 'status', hidden: true }), limits = h('p'), when = h('p');
+  type Row = { el: HTMLElement; name: HTMLElement; say: HTMLElement; deg: HTMLElement; note: HTMLElement; strip: SVGElement };
   const row = (): Row => {
-    const r = { name: h('h3'), say: h('p'), deg: h('b', { class: 'num' }), note: h('span'), bar: h('i'), strip: s('svg', { class: 'strip', height: 48, role: 'img' }) } as unknown as Row;
-    r.el = h('div', { class: 'row' }, h('div', { class: 'cap' }, r.name, r.say), h('div', { class: 'film' }, r.strip), h('div', { class: 'deg' }, h('div', { class: 'track' }, r.bar), h('p', {}, r.deg, r.note)));
+    const r = { name: h('b'), say: h('span'), deg: h('b', { class: 'num' }), note: h('span'), strip: s('svg', { class: 'strip', height: 48, role: 'img' }) } as unknown as Row;
+    r.el = h('div', { class: 'row' }, h('p', { class: 'cap' }, r.name, r.say), h('div', { class: 'film' }, r.strip), h('p', { class: 'deg' }, r.deg, r.note));
     return r;
   };
   const best = row(), usual = row(), white = row(), rows = [best, usual, white], axis = s('svg', { class: 'axis', height: 46, 'aria-hidden': 'true' });
   white.strip.after(axis);
-  el.append(title, lede,
-    h('fieldset', {}, h('legend', {}, 'Choose a roof colour. Each number is the coolest it could be when built on your paint, against the air.'), deck), status,
+  const { button, sheet } = closer('Same colour, less heat', [
+    h('h3', {}, 'Where the sunlight goes'),
+    h('p', {}, `Each strip is all the sunlight that lands on the roof. The lit part is sent back and the dark part turns into heat. Light we cannot see is drawn in grey, and it carries ${pct(1 - seen)} of the energy.`),
+    h('div', { class: 'own' }, h('label', { for: 'own-colour' }, 'Try any colour'), own, code), status,
     h('div', { class: 'rows' }, best.el, usual.el, white.el),
-    h('p', { class: 'read-me' }, 'Each strip is all the sunlight that lands on the roof. The lit part is sent back, the dark part turns into heat, and invisible light is drawn in white. The percentages average light from straight above and from all angles, so they differ slightly from the recipe panel, which counts only light from straight above.'),
-    limits,
-    h('details', { class: 'read-me' }, h('summary', {}, 'How this is worked out'),
-      h('p', {}, 'Two paints look the same when three numbers match: the X, Y and Z of the CIE 1931 standard observer in average daylight (D65). We ask for the most reflected AM1.5 sunlight that keeps those three fixed, with reflectance between zero and your paint’s own at every 2 nm. This is a linear programme, so the answer is exact for that question, and its dual proves that nothing better exists. Colour tables come from ', h('a', { href: 'https://github.com/colour-science/colour', target: '_blank', rel: 'noopener' }, 'colour-science'), '. Fluorescent paints, which turn one colour of light into another, are left out.'),
-      h('p', {}, 'The ordinary version is the smoothest visible spectrum with your colour, with its average carried on, flat, through the ultraviolet and near infrared. Some real pigments already do better. Iron oxide is one: add it to the recipe and watch its curve climb past red in the spectrum chart.'),
-      h('p', {}, 'The strips are laid out so that equal widths carry equal energy. All three paints share your recipe’s heat glow and the weather you chose. Your screen may show the colour slightly differently.')));
+    h('h3', {}, 'Every colour in the deck'), when,
+    h('table', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Colour'), h('th', { class: 'n', scope: 'col' }, 'Coolest possible'), h('th', { class: 'n', scope: 'col' }, 'Ordinary paint'))),
+      h('tbody', {}, ...DECK.map(([label, c]) => { const pair: [HTMLElement, HTMLElement] = [h('td', { class: 'n' }), h('td', { class: 'n' })]; cells.set(c, pair); return h('tr', {}, h('th', { scope: 'row' }, h('i', { style: `background:${c}` }), label), ...pair); }))),
+    h('h3', {}, 'Read it as a limit'), limits,
+    h('p', {}, 'Some real pigments already beat the ordinary version. Iron oxide is one: add it to the recipe and watch its curve climb past red in the spectrum chart.'),
+    h('h3', {}, 'How it is worked out'),
+    h('p', {}, 'Two paints look the same when three numbers match: the X, Y and Z of the CIE 1931 standard observer in average daylight (D65). We ask for the most reflected AM1.5 sunlight that keeps those three fixed, with reflectance between zero and your paint’s own at every 2\u00a0nm. This is a linear programme, so the answer is exact for that question, and its dual proves that nothing better exists.'),
+    h('p', {}, 'The ordinary version is the smoothest visible spectrum with your colour, with its average carried on, flat, through the ultraviolet and near infrared.'),
+    h('p', {}, 'Equal widths of a strip carry equal energy. The percentages average light from straight above and from all angles, so they differ slightly from the recipe panel, which counts only light from straight above. All three paints share your recipe’s heat glow and the weather you chose.'),
+    h('p', {}, 'Fluorescent paints, which turn one colour of light into another, are left out. Your screen may show the colour slightly differently. Colour tables come from ', h('a', { href: 'https://github.com/colour-science/colour', target: '_blank', rel: 'noopener' }, 'colour-science'), '.'),
+  ], 'See how a smart colour works');
+  sheet.classList.add('colour-sheet');
+  el.append(title, lede, h('div', { class: 'show' }, deck, h('div', { class: 'pair' }, plain.el, h('p', { class: 'hint' }, 'Choose a colour'), smart.el)), fine, button, sheet);
 
   // strips: x runs with accumulated sunlight energy, so lit area is reflected energy
   const edge = new Float64Array(n + 1); for (let i = 0; i < n; i++) edge[i + 1] = edge[i] + t.sun[i] / total;
@@ -97,29 +109,40 @@ export async function mount(el: HTMLElement, st: Store) {
     hex = c; name = label; paint(); if (!done.has(c)) { cancelAnimationFrame(picking); picking = requestAnimationFrame(async () => { const f = st.film, into = done, a = solve(c, f, cap); await heat([a], f); into.set(c, a); if (hex === c) show(); }); } else show();
   }
   function paint() {
-    const fg = textOn(hex); el.style.setProperty('--bg', hex); el.style.setProperty('--fg', fg); own.value = hex; code.textContent = hex; radios.forEach((r, c) => { r.checked = name !== null && c === hex; });
+    const on = name === null ? -1 : DECK.findIndex(d => d[1] === hex); blades.forEach((b, i) => b.style.setProperty('--part', String(on < 0 ? 0 : Math.sign(i - on)))); // the fan parts around the chosen blade
+    own.value = hex; code.textContent = hex; radios.forEach((r, c) => { r.checked = name !== null && c === hex; });
   }
   const deg = (d: number, k = 0) => st.delta(Math.abs(d), k);
   const sign = (d: number, k = 0) => { const v = deg(d, k); return `${parseFloat(v) === 0 ? '' : d > 0 ? '+' : '\u2212'}${v}`; };
   const flat = (d: number) => Math.abs(st.unit === 'F' ? d * 1.8 : d) < 0.5;
   function show() {
     const a = done.get(hex); if (!a || !Number.isFinite(a.dIdeal)) return;
-    const d0 = st.result.surfaceC - st.scene.w.airC, sun = st.scene.w.sun > 0, noun = (name ?? 'match').toLowerCase();
-    const where = (d: number) => flat(d) ? 'level with the air' : `${deg(d)} ${d > 0 ? 'hotter' : 'colder'} than the air`;
-    title.textContent = sun ? `Want a roof painted ${name ? noun : 'this colour'}? ${a.exact ? `Built on this paint, the coolest it could be is ${where(a.dIdeal)}.` : `This paint is too dark for it. The closest shade could at best be ${where(a.dIdeal)}.`}`
-      : `At night a roof can be any colour. In the model, every one of these sits ${where(a.dIdeal)}.`;
-    lede.textContent = sun ? `Not everyone wants a white roof, but colour soaks up sunlight. An ordinary paint in this ${a.exact ? 'colour' : 'shade'} would be ${where(a.dPlain)}. There is room to do better: ${pct(1 - seen)} of sunlight is invisible, so a paint could send that part back and still look the same.`
-      : 'Not everyone wants a white roof, and colour only costs cooling while the sun is up. Switch the weather to summer noon to see what each one costs.';
-    limits.textContent = `${a.exact ? 'The coolest version switches each wavelength fully on or off. No pigment we know of does that, so read it as the limit on top of your paint.' : 'The coolest version is the limit on top of your paint.'} A better recipe moves that limit.${sun ? ` Real roofs could also run warmer than these figures: a cooling film tested outdoors at peak sun was ${st.delta(NOON_GAP)} warmer than this model.` : ''}`;
+    const w = st.scene.w, d0 = st.result.surfaceC - w.airC, sun = w.sun > 0, noun = name?.toLowerCase() ?? 'match', gain = a.dPlain - a.dIdeal;
+    const than = (d: number) => flat(d) ? 'level with the air' : d > 0 ? 'hotter than the air' : 'colder than the air', where = (d: number) => flat(d) ? than(d) : `${deg(d)} ${than(d)}`;
+    title.textContent = !sun ? 'At night, any colour works.' : a.exact ? `Prefer ${name ? noun : 'your own colour'}?` : `Your paint is too dark for ${name ? noun : 'that colour'}.`;
+    const smartly = flat(gain) ? 'would run no cooler than the ordinary kind' : `could run up to ${deg(gain)} cooler than the ordinary kind`;
+    const paint1 = `smart ${name ? `${noun} ` : ''}paint`;
+    lede.textContent = !sun ? `Colour only costs coolness while the sun is up. In the model, every one of these roofs sits ${where(a.dIdeal)} tonight.`
+      : !a.exact ? `It sends back too little light. The closest shade it can reach is ${Math.floor(a.scale * 100)}% as bright, and smart paint ${smartly}.`
+      : flat(gain) ? `Colour costs coolness. On this recipe, even ${paint1} ${smartly}.`
+      : `Colour costs coolness, but ${paint1} ${smartly}. Almost half of sunlight is invisible, so it could be sent back unseen.`;
+    fine.hidden = !sun; fine.textContent = `This is the model’s limit on top of your paint. No pigment we know of reaches it, and real roofs could run ${st.delta(NOON_GAP)} warmer.`;
+    limits.textContent = `The coolest version switches each wavelength fully on or off. No pigment we know of does that, so read it as the limit on top of your paint. A better recipe moves that limit.${sun ? ` Real roofs could also run warmer than these figures: a cooling film tested outdoors at peak sun was ${st.delta(NOON_GAP)} warmer than this model.` : ''}`;
+    when.textContent = `Roof temperature against the air, built on your paint, in the weather you chose: ${st.scene.name.toLowerCase()}.`;
+    const best1 = !a.exact ? `Closest ${noun}, coolest possible` : `Coolest possible ${noun}`, usual1 = !a.exact ? `Closest ${noun}, ordinary` : `Ordinary ${noun}`;
+    const tell = (f: typeof smart, head: string, d: number, cls: string) => { f.big.textContent = deg(flat(d) ? 0 : d); f.name.textContent = head; f.note.textContent = than(d); f.big.className = `big ${flat(d) ? '' : d < 0 ? 'cold' : cls}`; };
+    tell(plain, usual1, a.dPlain, 'hot'); tell(smart, best1, a.dIdeal, '');
     status.hidden = a.exact;
-    if (!a.exact) status.replaceChildren(h('i', { style: `background:${dimmed(hex, a.scale)}` }), h('span', {}, `Your paint does not reflect enough light to be this colour. Keeping the hue, it can send back ${Math.floor(a.scale * 100)}% as much light, which looks like this. The results below are for that shade.`));
-    const max = Math.max(a.dPlain, a.dIdeal, d0, 5), min = Math.min(a.dIdeal, d0, a.dPlain, 0), span = max - min;
+    if (!a.exact) status.replaceChildren(h('i', { style: `background:${dimmed(hex, a.scale)}` }), h('span', {}, `Your paint does not reflect enough light to be this colour. Keeping the hue, it can send back ${Math.floor(a.scale * 100)}% as much light, which looks like this. The results are for that shade.`));
     const fill = (r: Row, head: string, share: number, d: number, v: ArrayLike<number>) => {
-      r.name.textContent = head; r.say.textContent = `sends back ${pct(1 - share, 1)} of sunlight`; r.deg.textContent = sign(d, 1); r.note.textContent = flat(d) ? 'level with the air' : d > 0 ? 'hotter than the air' : 'colder than the air';
-      r.bar.style.cssText = `left:${100 * (Math.min(0, d) - min) / span}%;width:${100 * Math.abs(d) / span}%`; (r.bar.parentElement as HTMLElement).style.setProperty('--zero', `${100 * -min / span}%`); strip(r, v, `${head} ${r.say.textContent}. Lit wavelengths: ${bands(v)}.`);
+      r.name.textContent = head; r.say.textContent = `sends back ${pct(1 - share, 1)} of sunlight`; r.deg.textContent = sign(d, 1); r.note.textContent = than(d);
+      strip(r, v, `${head} ${r.say.textContent}. Lit wavelengths: ${bands(v)}.`);
     };
-    fill(best, a.exact ? `Coolest possible ${noun}` : `Closest ${noun}, coolest possible`, a.aIdeal, a.dIdeal, a.ideal); fill(usual, a.exact ? `Ordinary ${noun}` : `Closest ${noun}, ordinary`, a.aPlain, a.dPlain, a.plain); fill(white, 'Your paint as it is', st.film.solarAbs, d0, cap);
-    done.forEach((q, c) => { const m = marks.get(c); if (m && Number.isFinite(q.dIdeal)) { m.textContent = q.exact ? sign(q.dIdeal) : 'too bright'; m.classList.toggle('word', !q.exact); } });
+    fill(best, best1, a.aIdeal, a.dIdeal, a.ideal); fill(usual, usual1, a.aPlain, a.dPlain, a.plain); fill(white, 'Your paint as it is', st.film.solarAbs, d0, cap);
+    done.forEach((q, c) => {
+      const cell = cells.get(c); if (!cell || !Number.isFinite(q.dIdeal)) return;
+      says.get(c)!.textContent = q.exact ? `, at best ${where(q.dIdeal)}` : ', too bright for this paint'; cell[0].textContent = q.exact ? sign(q.dIdeal) : `too bright, closest ${sign(q.dIdeal)}`; cell[1].textContent = sign(q.dPlain);
+    });
   }
   /** Plain-text version of a strip for screen readers. */
   function bands(v: ArrayLike<number>) {
@@ -127,12 +150,12 @@ export async function mount(el: HTMLElement, st: Store) {
     for (let i = 0; i <= n; i++) { const on = i < n && v[i] > 0.5; if (on && from < 0) from = i; if (!on && from >= 0) { out.push(`${t.nm[from]} to ${t.nm[i - 1]} nanometres`); from = -1; } }
     return out.join(', ') || 'none above half';
   }
-  function layout() { deck.classList.toggle('flat', deck.parentElement!.clientWidth < 940); deck.style.setProperty('--r', `${Math.min(480, (deck.parentElement!.clientWidth - 50) / 2)}px`); ticks(); }
-
-  paint(); title.textContent = 'How cool could a coloured roof be?';
+  paint();
+  whenVisible(deck, () => deck.classList.remove('shut'), undefined, '-12%'); // the fan opens once
   whenVisible(el, () => {
-    ready = true; layout(); void refresh();
-    let w = 0, wait = 0; new ResizeObserver(() => { if (el.clientWidth === w) return; w = el.clientWidth; layout(); show(); }).observe(el);
+    ready = true; void refresh();
+    // the strips have no width until the sheet opens
+    let w = 0, wait = 0; new ResizeObserver(() => { const now = axis.parentElement!.clientWidth; if (!now || now === w) return; w = now; ticks(); show(); }).observe(axis.parentElement!);
     const soon = () => { clearTimeout(wait); wait = window.setTimeout(() => void refresh(), 120); };
     st.on('film', soon); st.on('scene', () => { job++; soon(); }); st.on('result', soon); st.on('unit', show);
   }, on => { near = on; if (on && stale) void refresh(); }, '900px');

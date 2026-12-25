@@ -27,6 +27,24 @@ export function responsive(label: string, draw: (w: number) => { height: number;
 const axis = (ticks: number[], X: (v: number) => number, y0: number, y1: number, f: (v: number) => string) => ticks.flatMap(t => [line(X(t), y0, X(t), y1, 'grid'), text(X(t), y1 + 18, f(t), 'tick', 'middle')]);
 const pc = (v: number, d = 1) => `${(v * 100).toFixed(d)}%`;
 
+/** The picture on the page: eight rows, thin coats to thick. The dots start where the textbook model puts them and slide to ours once. */
+export function eight(rows: Sample[]) {
+  return (w: number) => {
+    const wide = w >= 620, left = wide ? 130 : 6, right = wide ? 130 : 14, rh = wide ? 42 : 46, a = .5, b = 1, out: SVGElement[] = [], marks: SVGElement[] = [];
+    const X = (v: number) => left + (v - a) / (b - a) * (w - left - right); let y = wide ? 10 : 4, n = 0;
+    (['calcite', 'barite'] as const).forEach((p, g) => {
+      y += g ? 34 : 0; const name = p === 'calcite' ? 'Calcium carbonate' : 'Barium sulfate'; y += 20; marks.push(text(0, y, name, 'group')); y += wide ? 0 : 6;
+      for (const r of rows.filter(q => q.paint === p)) {
+        y += rh; const c = wide ? y - 12 : y - 4, x = X(r.predicted), d = dot(x, c), m = ring(X(r.measured), c); d.setAttribute('r', wide ? '7' : '6'); if (wide) m.setAttribute('r', '11'); d.setAttribute('style', `--from:${(X(r.textbook) - x).toFixed(1)}px;--n:${n++}`);
+        marks.push(text(0, wide ? c + 5 : c - 15, `${(r.thickness / 1000).toFixed(2)} mm coat`, 'coat'), line(left, c, w - right, c, 'rail'), cross(X(r.textbook), c), m, d);
+      }
+    });
+    const end = y + 14, ticks = wide ? [.5, .6, .7, .8, .9, 1] : [.5, .75, 1];
+    out.push(...ticks.map(t => text(X(t), end + 20, `${Math.round(t * 100)}%`, 'tick', t === 1 && !wide ? 'end' : t === .5 && !wide ? 'start' : 'middle')), text((left + w - right) / 2, end + 48, 'Sunlight sent back', 'name', 'middle'));
+    return { height: end + 54, nodes: [...marks, ...out] };
+  };
+}
+
 export function reflectance(rows: Sample[], live: () => number[], close: () => boolean) {
   return (w: number) => {
     const wide = w >= 620, left = wide ? 96 : 10, right = wide ? 170 : 12, rh = wide ? 31 : 50, [a, b] = close() ? [.86, 1] : [.4, 1];
@@ -76,7 +94,7 @@ export function field(rows: FieldTest[], quantity: 'drop' | 'power', fmt: (v: nu
       if (wide) marks.push(text(0, c - 2, what, 'lab'), text(0, c + 17, `${where}: ${when}`, 'tick'), text(w - right + 14, c + 5, said, 'val'), text(w, c + 5, v, r.consistent ? 'fit' : 'miss', 'end'));
       else marks.push(text(0, c - (tiny ? 54 : 36), `${what}, ${where}`, 'lab'), text(0, c - (tiny ? 35 : 17), when, 'tick'), text(tiny ? 0 : w - 2, c - 17, `${said}, ${v}`, r.consistent ? 'fit' : 'miss', tiny ? 'start' : 'end'));
       marks.push(line(left, c, w - right, c, 'row'), s('rect', { x: X(r.low), y: c - 6, width: Math.max(3, X(r.high) - X(r.low)), height: 12, rx: 6, class: 'm-range' }), line(X(r.predicted), c - 9, X(r.predicted), c + 9, 'mid'), ring(X(r.measured), c));
-      if (r.atLeast) marks.push(s('path', { d: `M${X(r.measured) + 9} ${c}h14m-5 -5l5 5l-5 5`, class: 'more' }));
+      if (r.atLeast) marks.push(s('path', { d: `M${X(r.measured) + 9} ${c}h14m-5 -5l5 5l-5 5`, class: 'm-more' }));
     }
     const end = y + 4; return { height: end + 44, nodes: [...ticks().flatMap(t => [line(X(t.v), 8, X(t.v), end, 'grid'), text(X(t.v), end + 18, t.t, 'tick', 'middle')]), ...marks, text(left, end + 38, unit(wide), 'tick')] };
   };
@@ -89,6 +107,6 @@ export function tornado(rows: Knob[], base: number, ticks: () => { v: number; t:
       y += rh; const c = y - 9, a = X(r.dT[0]), b = X(r.dT[1]), L = Math.min(a, b), R = Math.max(a, b), [lt, rt] = a <= b ? [r.low, r.high] : [r.high, r.low];
       marks.push(text(0, wide ? c + 5 : c - 15, r.input.replace(' um', ' µm').replace(/ \(order.*\)/, ''), 'lab'), s('rect', { x: L, y: c - 8, width: Math.max(2, R - L), height: 16, rx: 2, class: `g-${r.group}` }), text(L - 7, c + 5, lt, 'tick', 'end'), text(R + 7, c + 5, rt, 'tick'));
     }
-    const end = y + 6; return { height: end + 48, nodes: [...ticks().flatMap(t => [line(X(-t.v), 16, X(-t.v), end, 'grid'), text(X(-t.v), end + 18, t.t, 'tick', 'middle')]), line(X(base), 10, X(base), end, 'zero'), ...marks, text(X(-8), end + 40, 'colder than the air at summer noon', 'tick')] };
+    const end = y + 6; return { height: end + 48, nodes: [...ticks().flatMap(t => [line(X(-t.v), 16, X(-t.v), end, 'grid'), text(X(-t.v), end + 18, t.t, 'tick', 'middle')]), line(X(base), 10, X(base), end, 'zero'), ...marks, text(wide ? X(-8) : 0, end + 40, 'colder than the air at summer noon', 'tick')] };
   };
 }

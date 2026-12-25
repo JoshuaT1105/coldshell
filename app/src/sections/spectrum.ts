@@ -1,8 +1,9 @@
 import './spectrum.css';
 import { NS, NT, NW, type Film } from '../core/types.ts';
-import { encode, NOON_GAP, type Store } from '../store.ts';
-import { h, s, whenVisible } from '../ui/dom.ts';
+import { encode, NOON_GAP, SCENES, type Store } from '../store.ts';
+import { closer, h, s, segmented, whenVisible } from '../ui/dom.ts';
 import { fromPreset, PRESETS } from '../ui/recipe.ts';
+import { picture } from './spectrum-picture.ts';
 import { balance, glow, openness, readSky, soaked, spectralColour, type SkyTable } from './spectrum-physics.ts';
 
 const LO = 0.3, HI = 25, ROOF_K = 303.15; // the rose area is always drawn for a 30 degC surface, as the note under the chart says
@@ -24,24 +25,29 @@ export async function mount(el: HTMLElement, st: Store) {
   const [bin, meta] = await Promise.all([get('data/model.bin').then(r => r.arrayBuffer()), get('data/model.json').then(r => r.json())]);
   const sky: SkyTable = readSky(new Float64Array(bin), meta.layout);
 
-  const title = h('h2'), lede = h('p', { class: 'lede' });
+  const title = h('h2'), lede = h('p', { class: 'lede' }), show = h('div', { class: 'show' }), fine = h('p', { class: 'fine' });
   const box = h('div', { class: 'plot' });
   const rWave = h('b', { class: 'num' }), rKind = h('span'), vYou = h('b', { class: 'num' }), vWhite = h('b', { class: 'num' }), vSky = h('b', { class: 'num' }), skyRow = h('div', {}, h('i', { class: 'hole' }), h('span', {}, 'A clear sky'), vSky);
   const key = (cls: string) => { const k = s('svg', { width: 34, height: 12, 'aria-hidden': 'true' }); k.append(s('path', { d: 'M1 6H33', class: cls })); return k; };
   const whiteRow = h('div', {}, key('white'), h('span', {}, 'Ordinary white paint'), vWhite);
   const readout = h('div', { class: 'readout' }, h('p', { class: 'wave' }, rWave, rKind), h('div', { class: 'vals' }, h('div', {}, key('you'), h('span', {}, 'Your paint'), vYou), whiteRow, skyRow));
-  const hint = h('p', { class: 'note' }, 'Slide along the chart, or click it and use the arrow keys, to read any wavelength.');
-  const compare = h('p', { hidden: true }), whitePreset = fromPreset(PRESETS.find(p => p.id === 'white')!.r);
+  const hint = h('p', { class: 'note' }, 'Slide along the chart, or use the arrow keys, to read any wavelength.');
+  const whitePreset = fromPreset(PRESETS.find(p => p.id === 'white')!.r), compareText = h('p'), compare = h('div', { hidden: true }, h('h3', {}, 'Compared with ordinary white paint'), compareText);
+  const weather = segmented('Weather', SCENES.map(q => ({ id: q.id, name: q.name })), st.scene.id, id => st.setScene(SCENES.find(q => q.id === id)!));
   const bTitle = h('h3'), bText = h('p'), bBox = h('div', { class: 'bars' });
-  el.append(title, lede, box, readout, hint,
-    h('div', { class: 'split' },
-      h('div', { class: 'why' },
-        h('h3', {}, 'Why paint can beat the air'),
-        h('p', {}, 'Every roof does two jobs at once. It soaks up some sunlight, and it glows with invisible heat of its own. The two sit at different wavelengths, so one paint can be white to sunlight and black to heat.'),
-        compare,
-        h('p', {}, 'Water vapour and carbon dioxide catch most of the glow and send heat back down. Between about 8 and 13 µm dry air lets it through, all the way to space. Humid air narrows that gap: switch the weather to the humid tropics and watch it shrink.'),
-        h('p', { class: 'note' }, 'Sunlight and heat glow are drawn to separate scales, so compare where they sit and ignore their sizes. The glow is drawn for a roof at 30\u00a0°C (86\u00a0°F). Ordinary white paint here is ', `${pct(whitePreset.fillers.find(f => f.id === 'rutile')!.share)} titanium dioxide in a ${whitePreset.thickness / 1000}\u00a0mm coat. Sunlight is `, link('ASTM G173 AM1.5', 'https://doi.org/10.1520/G0173-03R20'), '. The sky is a cloudless ', link('LOWTRAN7', 'https://github.com/space-physics/lowtran'), ' atmosphere looking straight up. Both paint curves are predictions, and ', h('a', { href: '#proof' }, 'Proof'), ' shows how far off the model tends to be.')),
-      h('div', { class: 'balance' }, bTitle, bBox, bText)));
+  const { button, sheet } = closer('How a roof can beat the air', [
+    h('p', {}, 'Every roof soaks up some sunlight and gives off invisible heat of its own. The two sit at different wavelengths, so one paint can be white to sunlight and black to heat.'),
+    h('p', {}, 'Water vapour and carbon dioxide catch most of that heat and send it back down. Between about 8 and 13 µm, dry air lets it through, all the way to space. Humid air narrows that gap.'),
+    h('h3', {}, 'The full chart'),
+    weather.el, box, readout, hint,
+    compare, bTitle, bBox, bText,
+    h('h3', {}, 'About the charts'),
+    h('p', {}, 'Sunlight and heat are drawn to separate scales, so compare where they sit and ignore their sizes. The heat is drawn for a roof at 30\u00a0°C (86\u00a0°F). The picture on the page smooths the same data, squeezes the empty stretch between sunlight and heat, and shows only the heat that gets past both the paint and the sky.'),
+    h('p', {}, `Ordinary white paint here is ${pct(whitePreset.fillers.find(f => f.id === 'rutile')!.share)} titanium dioxide in a ${whitePreset.thickness / 1000}\u00a0mm coat. Both paint curves are predictions, and `, h('a', { href: '#proof' }, 'Proof'), ' shows how far off the model tends to be.'),
+    h('p', {}, 'Sunlight is ', link('ASTM G173 AM1.5', 'https://doi.org/10.1520/G0173-03R20'), '. The sky is a cloudless ', link('LOWTRAN7', 'https://github.com/space-physics/lowtran'), ' atmosphere, looking straight up.'),
+  ], 'See the full chart');
+  el.classList.add('mist'); el.append(title, lede, show, fine, button, sheet);
+  const pic = picture(show, lam, sun, ROOF_K);
 
   let shown = Float64Array.from(st.film.rNormal), white: Film | null = null, open = openness(sky, st.scene.w.waterMm), at = lam.findIndex(l => l >= 0.4), raf = 0, visible = false;
   let place: (() => void) | null = null, redraw: (() => void) | null = null;
@@ -136,17 +142,22 @@ export async function mount(el: HTMLElement, st: Store) {
   const whiteKey = encode(whitePreset), isWhite = () => encode(st.recipe) === whiteKey;
 
   function words() {
-    const f = st.film, r = f.rSolar;
-    title.textContent = `In the model, this paint sends back ${r < 0.8 ? 'only ' : ''}${pct(r)} of sunlight and sheds heat through a ${st.scene.w.waterMm > 35 ? 'narrow gap in the humid' : 'gap in the'} sky.`;
-    lede.textContent = `Cooling paint has to be white to sunlight and black to heat. This one would give off ${pct(f.window)} of the heat a perfectly black surface could, in the band where a clear sky is open.`;
+    const f = st.film, r = f.rSolar, humid = st.scene.w.waterMm > 35, black = f.window >= 0.8, night = st.scene.w.sun === 0;
+    title.replaceChildren(h('span', {}, `${r >= 0.9 ? 'White' : r >= 0.8 ? 'Nearly white' : 'Too dark'} ${r >= 0.8 ? 'to' : 'for'} the sun.`), ' ', h('span', {}, `${black ? 'Black to' : 'Weak at shedding'} heat.`));
+    lede.textContent = `In the model, this paint sends back ${r < 0.8 ? 'only ' : ''}${pct(r)} of sunlight${night ? ' by day' : ''}. It also gives off heat, and some of that escapes to space through a ${humid ? 'narrow gap in the humid' : 'gap in a clear'} sky.`;
+    fine.textContent = 'Humid air narrows the gap, and cloud can close it. The shapes have separate scales.';
+    pic.say({ sun: `${r < 0.8 ? 'Only ' : ''}${pct(r)} sent back${night ? ' by day' : ''}`, night, heat: black ? 'Some escapes to space' : 'Partly held back', gap: humid ? 'A narrow gap in the sky' : 'A gap in the sky', alt: `Sunlight and heat side by side, with the paint as a line. The line shows how much the paint sends back: ${pct(r)} of sunlight, and ${pct(1 - f.window)} of heat in the band where the sky is open. The sky is drawn as a lid over the heat, with a ${humid ? 'narrow ' : ''}gap where heat gets out to space.` });
     compare.hidden = !white || isWhite(); if (!white || compare.hidden) return;
     const mine = soaked(lam, sun, f), other = soaked(lam, sun, white), sum = (b: Record<string, number>) => Object.values(b).reduce((a, v) => a + v, 0), w = (v: number) => `${Math.round(v)}\u00a0W`;
     const [band, theirs] = Object.entries(other).sort((a, b) => Math.abs(b[1] - mine[b[0]]) - Math.abs(a[1] - mine[a[0]]))[0];
-    compare.textContent = `Out of every 1,000 W of sunlight, ordinary white paint would soak up ${w(sum(other))} and this one ${w(sum(mine))}. The biggest difference is in ${band}: ${w(theirs)} against ${w(mine[band])}. This counts light from every direction, so it is slightly more than the recipe panel suggests.`;
+    compareText.textContent = `Out of every 1,000 W of sunlight, ordinary white paint would soak up ${w(sum(other))} and this one ${w(sum(mine))}. The biggest difference is in ${band}: ${w(theirs)} against ${w(mine[band])}. This counts light from every direction, so it is slightly more than the recipe panel suggests.`;
   }
   function bars() {
     if (!Number.isFinite(st.result.surfaceC)) return;
     const b = balance(st.film, sky, lam, st.scene.w, st.result), hot = b.air < 0;
+    const d = st.result.surfaceC - st.scene.w.airC;
+    bTitle.textContent = `In the model, heat in equals heat out at ${st.temp(st.result.surfaceC)}`;
+    bText.textContent = `${b.bounced > 0.5 ? `Another ${Math.round(b.bounced)} W/m² of sunlight bounces off, so it is left out of the bars. ` : ''}${d < -0.05 ? `The paint settles ${st.delta(-d)} below the air, so the air keeps warming it.` : d > 0.05 ? `The paint settles ${st.delta(d)} above the air, so the wind carries heat away.` : 'The paint settles at the temperature of the air.'} Other published formulas for the heat of a clear sky run up to about 20 W/m² higher, which would leave it a little warmer.${st.scene.w.sun > 0 ? ` In an outdoor test at peak sun, a real cooling film ran ${st.delta(NOON_GAP)} warmer than this model.` : ''}`;
     type Part = { name: string; w: number; cls: string };
     const into: Part[] = [{ name: 'Heat from the sky', w: b.sky, cls: 'c-sky' }, { name: 'Warmth from the air', w: Math.max(0, b.air), cls: 'c-air' }, { name: 'Sunlight absorbed', w: b.sun, cls: 'c-sun' }].filter(p => p.w >= 0.5);
     const out: Part[] = [{ name: 'Its own heat glow', w: b.own, cls: 'c-own' }, { name: 'Carried off by the air', w: hot ? -b.air : 0, cls: 'c-air' }].filter(p => p.w >= 0.5);
@@ -166,26 +177,27 @@ export async function mount(el: HTMLElement, st: Store) {
       svg.append(s('text', { x: x + bw / 2, y: base + 22, 'text-anchor': 'middle', class: 'val' }, side < 0 ? 'In' : 'Out'));
     };
     pile(into, -1); pile(out, 1); svg.append(s('path', { class: 'axis', d: `M${mid - gap - bw - 6} ${base}H${mid + gap + bw + 6}` })); bBox.replaceChildren(svg as unknown as Node);
-    const d = st.result.surfaceC - st.scene.w.airC;
-    bTitle.textContent = `In the model, heat in equals heat out at ${st.temp(st.result.surfaceC)}`;
-    bText.textContent = `${b.bounced > 0.5 ? `Another ${Math.round(b.bounced)} W/m² of sunlight bounces off, so it is left out of the bars. ` : ''}${d < -0.05 ? `The paint settles ${st.delta(-d)} below the air, so the air keeps warming it.` : d > 0.05 ? `The paint settles ${st.delta(d)} above the air, so the wind carries heat away.` : 'The paint settles at the temperature of the air.'} Other published formulas for the heat of a clear sky run up to about 20 W/m² higher, which would leave it a little warmer.${st.scene.w.sun > 0 ? ` In an outdoor test at peak sun, a real cooling film ran ${st.delta(NOON_GAP)} warmer than this model.` : ''}`;
   }
+  const paint = () => { pic.draw(shown, st.film.rSolar); if (box.clientWidth) redraw?.(); };
   function film() {
     words(); bars(); cancelAnimationFrame(raf);
     const to = st.film.rNormal, from = shown;
-    if (st.coarse || !visible || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { shown = Float64Array.from(to); redraw?.(); return; }
+    if (st.coarse || !visible || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { shown = Float64Array.from(to); paint(); return; }
     const t0 = performance.now(), step = (t: number) => {
-      const f = Math.min(1, Math.max(0, (t - t0) / 360)), e = 1 - (1 - f) ** 3; shown = from.map((v, i) => v + (to[i] - v) * e); redraw?.(); if (f < 1) raf = requestAnimationFrame(step);
+      const f = Math.min(1, Math.max(0, (t - t0) / 360)), e = 1 - (1 - f) ** 3; shown = from.map((v, i) => v + (to[i] - v) * e); paint(); if (f < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
   }
+  const main = () => { pic.build(open); pic.draw(shown, st.film.rSolar); words(); };
   words();
-  let pending = 0; const later = (fn: () => void) => { cancelAnimationFrame(pending); pending = requestAnimationFrame(fn); };
   whenVisible(el, () => {
-    build(); bars(); void st.engine.solve(whitePreset, 1, true).then(f => { white = f; redraw?.(); words(); });
-    let w = 0; new ResizeObserver(() => { if (box.clientWidth !== w) { w = box.clientWidth; later(() => { build(); bars(); }); } }).observe(box);
+    void st.engine.solve(whitePreset, 1, true).then(f => { white = f; if (box.clientWidth) redraw?.(); words(); });
+    // the page's picture and the sheet's charts each follow their own width; the sheet has none until it opens
+    const follow = (node: HTMLElement, fn: () => void) => { let w = 0, id = 0; new ResizeObserver(() => { if (node.clientWidth === w) return; w = node.clientWidth; cancelAnimationFrame(id); id = requestAnimationFrame(fn); }).observe(node); };
+    follow(show, main); follow(box, () => { build(); bars(); });
     st.on('film', film); st.on('result', bars); st.on('unit', bars);
-    st.on('scene', () => { open = openness(sky, st.scene.w.waterMm); words(); build(); });
+    st.on('scene', () => { weather.set(st.scene.id); open = openness(sky, st.scene.w.waterMm); main(); build(); });
   }, on => { visible = on; });
+  whenVisible(show, () => show.classList.add('seen'), undefined, '-22% 0px');
   st.on('film', words);
 }
