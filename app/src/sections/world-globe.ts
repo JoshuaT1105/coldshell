@@ -1,9 +1,5 @@
 /** The globe: one full-canvas quad whose shader traces a ray to the sphere for every pixel, so the edge, the coast and the
- *  day line stay sharp at any size. Runs on PlayCanvas's graphics device; frames are drawn only when something changes. */
-import {
-  ADDRESS_CLAMP_TO_EDGE, ADDRESS_REPEAT, AppBase, AppOptions, DEVICETYPE_WEBGL2, FILTER_LINEAR, FILTER_NEAREST, PIXELFORMAT_R8, PIXELFORMAT_RG32F,
-  SEMANTIC_POSITION, ShaderUtils, Texture, createGraphicsDevice, drawQuadWithShader,
-} from 'playcanvas';
+ *  day line stay sharp at any size. Frames are drawn only when something changes. */
 import { NGRID, NLAT, NLON, vec, wrap } from './world-data.ts';
 import { COLD, GROUND, HOT, NODATA, OCEAN, RANGE, rgb, type MapView } from './world-map.ts';
 
@@ -11,8 +7,9 @@ import { COLD, GROUND, HOT, NODATA, OCEAN, RANGE, rgb, type MapView } from './wo
 const D = 5, /** half the picture in globe radii: the rest is room for the glow */ MARGIN = 1.16, K = 1 / Math.sqrt(D * D - 1), RAD = Math.PI / 180;
 const v3 = (h: string) => `vec3(${rgb(h).map(c => (c / 255).toFixed(4)).join(',')})`;
 const ramp = (name: string, s: string[]) => `vec3 ${name}(float x){ x = clamp(x, 0.0, 1.0) * 4.0; vec3 c = ${v3(s[0])}; ${s.slice(1).map((q, i) => `c = mix(c, ${v3(q)}, clamp(x - ${i}.0, 0.0, 1.0));`).join(' ')} return c; }`;
-const VERT = `attribute vec2 aPosition; void main(void) { gl_Position = vec4(aPosition, 0.0, 1.0); }`;
-const FRAG = `
+const VERT = `#version 300 es\nvoid main(void) { gl_Position = vec4(vec2(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0), 0.0, 1.0); }`;
+const FRAG = `#version 300 es
+precision highp float; precision highp int; out vec4 frag;
 uniform highp sampler2D uCoast; uniform highp sampler2D uField;
 uniform vec4 uGlobe; // centre x, y (from the bottom) and radius in device pixels, pixel ratio
 uniform vec4 uTurn;  // cos lat, sin lat, lon (radians), night strength
@@ -45,7 +42,7 @@ void main(void) {
   vec2 deg = vec2(lon, lat) * 180.0 / PI; deg.x = mod(deg.x + 180.0, 360.0) - 180.0;
   vec3 e = vec3(cos(lat) * sin(lon), y, cos(lat) * cos(lon));
 
-  float sd = (texture2D(uCoast, vec2(deg.x / 360.0 + 0.5, 0.5 - deg.y / 180.0)).r * 255.0 - 128.0) / 5.0;
+  float sd = (texture(uCoast, vec2(deg.x / 360.0 + 0.5, 0.5 - deg.y / 180.0)).r * 255.0 - 128.0) / 5.0;
   float aa = clamp(fwidth(sd), 0.02, 6.0), land = smoothstep(-0.6 * aa, 0.6 * aa, sd);
   vec3 sea = ${v3(OCEAN)} + vec3(0.05, 0.12, 0.22) * smoothstep(-13.0, 0.0, sd);
   float ln = deg.x / 30.0, la = deg.y / 30.0, seam = mod(ln + 6.5, 12.0);
@@ -72,30 +69,25 @@ void main(void) {
   float side = mix(1.0, 0.2 + 0.8 * smoothstep(-0.35, 0.5, dot(normalize(vec3(q, 0.05)), uSunView)), uTurn.w);
   vec3 air = ground + vec3(0.3, 0.58, 1.0) * sky * side;
   air += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0 * step(0.002, sky); // hides the steps in the glow
-  gl_FragColor = vec4(mix(c, air, smoothstep(1.0 - px, 1.0 + px, r)), 1.0);
+  frag = vec4(mix(c, air, smoothstep(1.0 - px, 1.0 + px, r)), 1.0);
 }`;
 
 export async function globe(canvas: HTMLCanvasElement, coast: { w: number; h: number; d: Uint8Array }, valid: Uint8Array): Promise<MapView> {
-  const device = await createGraphicsDevice(canvas, { deviceTypes: [DEVICETYPE_WEBGL2], antialias: false, alpha: false, depth: false, stencil: false });
-  if (!device.isWebGL2) throw new Error('WebGL 2 is not available');
-  // The app object is never started: it only supplies the shader library, and frames are drawn on request below.
-  const app = new AppBase(canvas), o = new AppOptions(); o.graphicsDevice = device; o.componentSystems = []; o.resourceHandlers = []; app.init(o);
-  const base = { mipmaps: false, addressV: ADDRESS_CLAMP_TO_EDGE };
-  const tCoast = new Texture(device, { ...base, name: 'coast', width: coast.w, height: coast.h, format: PIXELFORMAT_R8, addressU: ADDRESS_REPEAT, minFilter: FILTER_LINEAR, magFilter: FILTER_LINEAR, levels: [coast.d] });
-  const data = new Float32Array(2 * NGRID);
-  const tField = new Texture(device, { ...base, name: 'field', width: NLON, height: NLAT, format: PIXELFORMAT_RG32F, addressU: ADDRESS_CLAMP_TO_EDGE, minFilter: FILTER_NEAREST, magFilter: FILTER_NEAREST, levels: [data] });
-  const shader = ShaderUtils.createShader(device, { uniqueName: 'ColdshellGlobe', attributes: { aPosition: SEMANTIC_POSITION }, vertexGLSL: VERT, fragmentGLSL: FRAG });
-  const set = (n: string, v: unknown) => device.scope.resolve(n).setValue(v);
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false }); if (!gl) throw new Error('WebGL 2 is not available');
+  const part = (type: number, code: string) => { const q = gl.createShader(type)!; gl.shaderSource(q, code); gl.compileShader(q); return q; }, prog = gl.createProgram()!;
+  gl.attachShader(prog, part(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, part(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'globe'); gl.useProgram(prog);
+  const texture = (unit: number, w: number, h: number, inner: number, format: number, type: number, filter: number, wrapS: number, d: ArrayBufferView | null) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, format, type, d); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter], [gl.TEXTURE_WRAP_S, wrapS], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
+  const px = new Float32Array(2 * NGRID); texture(0, coast.w, coast.h, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR, gl.REPEAT, coast.d); texture(1, NLON, NLAT, gl.RG32F, gl.RG, gl.FLOAT, gl.NEAREST, gl.CLAMP_TO_EDGE, px);
+  const at = (n: string) => gl.getUniformLocation(prog, n); gl.uniform1i(at('uCoast'), 0); gl.uniform1i(at('uField'), 1); const L = { globe: at('uGlobe'), turn: at('uTurn'), shown: at('uShown'), sun: at('uSun'), view: at('uSunView') };
   let cx = 0, cy = 0, R = 1, W = 1, H = 1, ratio = 1;
   const view: MapView = {
     turn: 0,
-    resize(w, h, dpr) { W = w; H = h; ratio = dpr; device.setResolution(Math.round(w * dpr), Math.round(h * dpr)); R = Math.min(w, h) / 2 / MARGIN; cx = w / 2; cy = h / 2; view.turn = 1 / R / RAD; },
+    resize(w, h, dpr) { W = w; H = h; ratio = dpr; canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); gl.viewport(0, 0, canvas.width, canvas.height); R = Math.min(w, h) / 2 / MARGIN; cx = w / 2; cy = h / 2; view.turn = 1 / R / RAD; },
     draw(f) {
-      const px = tField.lock() as Float32Array; for (let i = 0; i < NGRID; i++) { px[2 * i] = f.field[i]; px[2 * i + 1] = valid[i]; } tField.unlock();
+      for (let i = 0; i < NGRID; i++) { px[2 * i] = f.field[i]; px[2 * i + 1] = valid[i]; } gl.activeTexture(gl.TEXTURE1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NLON, NLAT, gl.RG, gl.FLOAT, px);
       const s = vec(f.sun.lat, f.sun.lon), a = f.lat * RAD, b = wrap(f.lon) * RAD, x = s[0] * Math.cos(b) - s[2] * Math.sin(b), z = s[0] * Math.sin(b) + s[2] * Math.cos(b);
-      set('uCoast', tCoast); set('uField', tField); set('uGlobe', [cx * ratio, (H - cy) * ratio, R * ratio, ratio]);
-      set('uTurn', [Math.cos(a), Math.sin(a), b, f.night]); set('uShown', f.shown); set('uSun', s); set('uSunView', [x, s[1] * Math.cos(a) - z * Math.sin(a), z * Math.cos(a) + s[1] * Math.sin(a)]);
-      device.frameStart(); drawQuadWithShader(device, null, shader); device.frameEnd();
+      gl.uniform4f(L.globe, cx * ratio, (H - cy) * ratio, R * ratio, ratio); gl.uniform4f(L.turn, Math.cos(a), Math.sin(a), b, f.night); gl.uniform1f(L.shown, f.shown); gl.uniform3f(L.sun, s[0], s[1], s[2]); gl.uniform3f(L.view, x, s[1] * Math.cos(a) - z * Math.sin(a), z * Math.cos(a) + s[1] * Math.sin(a));
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     pick(x, y, f) {
       const qx = (x - cx) / R, qy = (cy - y) / R; if (Math.hypot(qx, qy) > 1 || W < 2) return null;

@@ -84,6 +84,8 @@ export class Stage {
   load(s: Slot): Promise<void> {
     return s.busy ??= s.make().then(async a => { a.resize?.(this.moment); try { await this.renderer.compileAsync(a.scene, a.camera); } catch { /* the first draw compiles it instead */ } s.act = a; this.wake(); }).catch(e => { console.error('scene', e); s.busy = undefined; throw e; });
   }
+  /** Resolves once the scene for page time `T` can be drawn. */
+  ready(T: number) { const s = this.slotAt(T); return s ? this.load(s) : Promise.resolve(); }
   /** Builds the scenes near this moment first, then the rest while the page is idle. */
   async warmUp() {
     if (this.warm) return; this.warm = true;

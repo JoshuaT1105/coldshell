@@ -1,19 +1,80 @@
 import './style.css';
 import { Engine } from './core/engine.ts';
 import { Store } from './store.ts';
-import { Stage } from './world/stage.ts';
+import { labels } from './page/labels.ts';
+import { places } from './page/places.ts';
+import { stills } from './page/stills.ts';
+import { lightWords, verdict } from './page/words.ts';
+import { h, s } from './ui/dom.ts';
+import { mountRecipe } from './ui/recipe.ts';
+import type { Act, Slot, Stage } from './world/stage.ts';
 import { Timeline } from './world/timeline.ts';
 
-async function start() {
-  const st = new Store(await Engine.start()); await st.full();
-  const q = new URLSearchParams(location.search), stage = new Stage(document.querySelector<HTMLCanvasElement>('#world')!, (q.get('q') as 'full') ?? 'full', false);
-  stage.manual = q.has('shot');
-  const { roof } = await import('./world/acts/roof.ts');
-  const { coat } = await import('./world/acts/coat.ts'), { grains } = await import('./world/acts/grains.ts'), { eggWall } = await import('./world/acts/eggs.ts');
-  stage.add({ from: 0, to: 2, make: () => roof(stage, st) }, { from: 2, to: 3, make: () => coat(stage, st) }, { from: 3, to: 4, make: () => grains(stage, st) }, { from: 4, to: 6, make: () => eggWall(stage, st) });
-  const tl = new Timeline(stage, [...document.querySelectorAll<HTMLElement>('main > section')], () => false);
-  stage.onframe = (_m, L) => tl.place(L.wordAt);
-  stage.resize(innerWidth, innerHeight); await stage.load((stage as any).slots[0]); await document.fonts.ready; tl.layout();
-  Object.assign(window, { coldshell: st, coldshellStage: { stage, tl, async ready(T: number) { const s = (stage as any).slotAt(T); await stage.load(s); }, seek(T: number, clock = 3) { const i = Math.floor(T); scrollTo({ top: tl.yAt(i, T - i), behavior: 'instant' }); tl.settle(); stage.moment.clock = clock; stage.step(0); stage.step(0); return tl.T; } }, ready: true });
+const $ = (id: string) => document.getElementById(id)!, query = new URLSearchParams(location.search), calm = matchMedia('(prefers-reduced-motion: reduce)');
+const sections = [...document.querySelectorAll<HTMLElement>('main > section')], index = (id: string) => sections.findIndex(q => q.id === id);
+/** A section that fails says so in place and leaves the rest of the page working. */
+async function section(id: string, load: () => Promise<{ mount(el: HTMLElement, st: Store): void | Promise<void> }>, st: Store) {
+  const el = $(id);
+  try { await (await load()).mount(el, st); } catch (e) { console.error(id, e); (el.querySelector('.copy') ?? el).append(h('p', { class: 'error' }, 'This part could not load in your browser. The rest of the page still works, and reloading may help.')); }
 }
-void start();
+/** The scenes, by page time. A scene that covers two sections carries the camera across the join. */
+const SCENES = (stage: Stage, st: Store): Slot[] => [
+  { from: 0, to: 2, make: async () => (await import('./world/acts/roof.ts')).roof(stage, st) },
+  { from: 2, to: 3, make: async () => (await import('./world/acts/coat.ts')).coat(stage, st) },
+  { from: 3, to: 4, make: async () => (await import('./world/acts/grains.ts')).grains(stage, st) },
+  { from: 4, to: 6, make: async () => (await import('./world/acts/eggs.ts')).eggWall(stage, st) },
+  { from: 6, to: 10, make: async () => (await import('./world/acts/after.ts')).adrift() },
+  { from: 10, to: 11, make: async () => (await import('./world/acts/after.ts')).rest() },
+];
+/** Dark words on light scenes. */
+const inked = (T: number) => T > 1.955 && T < 2.05 || T > 2.95 && T < 4.93 || T >= 7.985;
+
+async function makeStage(still: boolean): Promise<Stage | null> {
+  if (query.has('flat')) return null;
+  const small = Math.min(innerWidth, innerHeight) < 600 || matchMedia('(pointer: coarse)').matches, tier = (query.get('q') ?? (small ? 'light' : 'full')) as 'full' | 'light';
+  try { const { Stage } = await import('./world/stage.ts'), c = $('world-canvas') as HTMLCanvasElement, stage = new Stage(c, tier, still); stage.manual = still || query.has('shot'); stage.resize(innerWidth, c.clientHeight || innerHeight); return stage; } catch (e) { console.info('No 3D here, showing pictures instead.', e); return null; }
+}
+async function start() {
+  const st = new Store(await Engine.start()), nav = places(); Object.assign(window, { coldshell: st }); // handy for demos and tests
+  st.on('result', () => verdict(st)); st.on('unit', () => verdict(st)); const openRecipe = mountRecipe($('recipe'), st);
+  const still = calm.matches, first = makeStage(still); await st.full(); const restoreAir = lightWords(st), stage = await first; if (stage) stage.add(...SCENES(stage, st));
+  addEventListener('hashchange', () => st.followLink());
+
+  const target = location.hash.slice(1); let tl: Timeline | null = null;
+  const parts = { shell: () => import('./sections/shell.ts'), spectrum: () => import('./sections/spectrum.ts'), search: () => import('./sections/search.ts'), world: () => import('./sections/world.ts'), city: () => import('./sections/city.ts'), colour: () => import('./sections/colour.ts'), proof: () => import('./sections/proof.ts') };
+  const loaded = Promise.all(Object.entries(parts).map(([id, load]) => section(id, load, st)));
+  /** Goes to the moment in a section where its first words stand. */
+  const go = (id: string, instant = false) => { const i = index(id), at = +(sections[i].querySelector<HTMLElement>('.panel')?.dataset.at ?? 0); if (tl) tl.go(i, id === 'light' ? 0 : at, instant || Math.abs(tl.T - i) > 1.5); else sections[i].scrollIntoView(); };
+  document.addEventListener('click', e => {
+    if ((e.target as Element).closest?.('[data-design]')) { openRecipe(); return; }
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]'), id = a?.hash.slice(1); if (!id || index(id) < 0) return;
+    e.preventDefault(); document.querySelectorAll('dialog').forEach(d => d.close()); history.replaceState(null, '', a!.hash); go(id); if (!a!.closest('.top, #index, #ruler')) return; sections[index(id)].tabIndex = -1; sections[index(id)].focus({ preventScroll: true });
+  });
+  const tone = (ink: boolean) => document.body.classList.toggle('tone-ink', ink);
+
+  if (!stage || still) {
+    const pics = stills(sections, stage); if (stage) { const fit = () => { stage.resize(innerWidth, innerHeight); pics.redraw(); }; addEventListener('resize', fit); for (const e of ['film', 'scene', 'result'] as const) st.on(e, pics.redraw); fit(); }
+    new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = sections.indexOf(e.target as HTMLElement); nav.current(sections[i].id); if (i > 3) restoreAir(); } }), { rootMargin: '-45% 0px -50%' }).observe(sections[0]);
+    if (index(target) > 0) go(target); return;
+  }
+
+  // ---------- the moving page
+  tl = new Timeline(stage, sections, () => false); const time = tl, name = labels(st), pin = () => time.words(); let wide = innerWidth;
+  const resize = () => { const h2 = $('backdrop').clientHeight; if (innerWidth === wide && Math.abs(h2 - stage.moment.h) < 2) return; wide = innerWidth; stage.resize(innerWidth, h2); time.layout(); }; addEventListener('resize', resize);
+  new MutationObserver(pin).observe(document.querySelector('main')!, { subtree: true, childList: true, characterData: true });
+  stage.onframe = (m, L, act) => { time.place(L.wordAt); name(m.T, m.w, m.h, act.camera, (act as Act & { labels?: Parameters<typeof name>[4] }).labels); nav.metres(m.T >= 5 && m.T < 6 || m.T >= 8 ? null : L.metres); if (!document.body.classList.contains('drawn')) document.body.classList.add('drawn'); };
+  time.ontime = T => tone(inked(T)); time.onsection = i => { nav.current(sections[i].id); if (i > 3) restoreAir(); };
+  window.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; aimX = e.clientX / innerWidth * 2 - 1; aimY = e.clientY / innerHeight * 2 - 1; if (!drift) drift = requestAnimationFrame(follow); }, { passive: true }); let aimX = 0, aimY = 0, drift = 0;
+  const follow = () => { const m = stage.moment; m.mx += (aimX - m.mx) * .06; m.my += (aimY - m.my) * .06; stage.wake(); drift = Math.abs(aimX - m.mx) + Math.abs(aimY - m.my) > .002 ? requestAnimationFrame(follow) : 0; };
+  document.addEventListener('visibilitychange', () => { stage.hidden = document.hidden; if (!document.hidden) stage.wake(); });
+
+  const pause = $('pause') as HTMLButtonElement, bars = s('path', { fill: 'currentColor' }); pause.append(s('svg', { viewBox: '0 0 20 20', width: 18, height: 18, 'aria-hidden': 'true' }, bars)); pause.hidden = false;
+  const hush = (on: boolean) => { stage.paused = on; bars.setAttribute('d', on ? 'M5 2.5v15l13-7.5z' : 'M4 3h4.5v14H4zM11.5 3H16v14h-4.5z'); pause.setAttribute('aria-label', on ? 'Play the background motion' : 'Pause the background motion'); stage.wake(); }; hush(false); pause.addEventListener('click', () => hush(!stage.paused));
+  calm.addEventListener('change', () => location.reload());
+
+  if (index(target) > 0) go(target, true); const hold = index(target) > 4; // sections above a link's target grow while they load
+  await document.fonts.ready; time.layout(); await stage.ready(time.T); stage.wake();
+  Object.assign(window, { coldshellStage: { stage, tl: time, ready: (T: number) => stage.ready(T), seek(T: number, clock = 3) { const i = Math.floor(T); scrollTo({ top: time.yAt(i, T - i), behavior: 'instant' }); time.settle(); stage.moment.clock = clock; stage.step(0); stage.step(0); return time.T; } }, ready: true });
+  if (!query.has('shot')) void stage.warmUp(); await loaded; if (hold && Math.abs(time.T - index(target)) < 1.5) { time.layout(); go(target, true); }
+}
+start().catch(e => { console.error(e); document.body.classList.add('failed'); $('verdict').textContent = 'The solver could not start.'; $('verdict-sub').textContent = e instanceof TypeError || /^Could not load/.test(e?.message) ? 'A data file did not load. Check your connection and reload the page.' : 'Coldshell needs WebAssembly and web workers. Try a recent version of Chrome, Edge, Firefox or Safari.'; });

@@ -5,13 +5,13 @@ import type { Store } from '../../store.ts';
 import { heat, hundred, type Heat } from '../../sections/light-photons.ts';
 import { openness, readSky, type SkyTable } from '../../sections/spectrum-physics.ts';
 import { NS } from '../../core/types.ts';
-import { clamp, dome, dress, env, glide, lin, lit, mix, rng, seeded, track, v3 } from '../kit.ts';
+import { clamp, dome, dress, env, glide, lin, lit, mix, rng, seeded, track, v3, PAPER } from '../kit.ts';
 import { Ribbons, type Line } from '../ribbon.ts';
 import { barrel, crowd, egg, gable, TILE } from '../shapes.ts';
 import { shoot, type Act, type Stage } from '../stage.ts';
 import { skySlab } from './sky-slab.ts';
 
-const EGG_AT = [.636, .126, 1.86];
+const EGG_AT = [.632, .122, 1.74];
 const SAMPLE = { cols: 8, rows: 5, row0: 5 }, COLS = 34, ROWS = 14, W = COLS * TILE.step, DECK = .062, GROUND = -5;
 /** Where tile (c, r) lies on the slope: x across, y off the boards, z down the slope from the ridge. */
 const place = (c: number, r: number, pan: boolean) => ({ x: (c - (COLS - 1) / 2) * TILE.step + (pan ? TILE.step / 2 : 0), y: pan ? .1 : .072, z: .16 + r * TILE.show });
@@ -19,7 +19,7 @@ const inSample = (c: number, r: number) => { const a = Math.floor((COLS - SAMPLE
 
 export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { name: string; at: Vector3 }[] }> {
   const e = env(), scene = new Scene(), camera = new PerspectiveCamera(40, 1, .05, 120), full = stage.tier === 'full', rand = rng(7);
-  const u = e.uniforms, sun = (u.uSun.value as Vector3).set(.66, .70, .16).normalize(); u.uFog.value = .012; (u.uSunCol.value as Color).setRGB(1.62, 1.50, 1.30); (u.uHorizon.value as Color).set('#dcebf6');
+  const u = e.uniforms, sun = (u.uSun.value as Vector3).set(.66, .70, .16).normalize(); const noon = sun.clone(), front_ = v3(-.30, .74, .60).normalize(); u.uFog.value = .012; (u.uSunCol.value as Color).setRGB(1.62, 1.50, 1.30); (u.uHorizon.value as Color).set('#dcebf6');
   const slope = new Group(); slope.rotation.x = TILE.pitch; scene.add(slope); slope.updateMatrixWorld();
   const uStars = { value: 0 }, uDisc = { value: 1 }; scene.add(dome(e, { uStars, uDisc }));
 
@@ -58,7 +58,7 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
   const ground = lit(e, { cast: false, surface: `float g=fbm3(vP*vec3(.12,1.,.12)); s.albedo=mix(vec3(.50,.45,.36),vec3(.36,.38,.24),smoothstep(.3,.6,g)); s.ao=.8;` });
   const roofs = lit(e, { surface: `float ro=sin(vO.x*180.)*.5+.5; s.albedo=mix(vec3(.50,.20,.11),vec3(.15,.14,.15),step(.62,vSeed.x))*(.75+.35*ro)*(.8+.4*vSeed.y); s.ao=.9;` }), leaf = lit(e, { surface: `float g=fbm3(vO*9.+vSeed.x*9.); s.albedo=mix(vec3(.06,.13,.05),vec3(.17,.25,.09),g); s.n=bump(s.n,vP,g*.25,1.); s.ao=.5+.5*smoothstep(-.4,.4,vO.y); s.wrap=.3;` });
   const slab = (w: number, h: number, d: number) => seeded(new BoxGeometry(w, h, d));
-  const run = ROWS * TILE.show * Math.cos(TILE.pitch), under = new Mesh(slab(W + .1, .03, ROWS * TILE.show + .1)); under.position.set(0, -.02, ROWS * TILE.show / 2 + .05); slope.add(dress(under, wood)); const under2 = under.clone(); back.add(dress(under2, wood));
+  const run = ROWS * TILE.show * Math.cos(TILE.pitch), under = new Mesh(slab(W + .1, .03, ROWS * TILE.show + .1)); under.position.set(0, -.02, ROWS * TILE.show / 2 + .05); slope.add(dress(under, wood)); const under2 = new Mesh(under.geometry); under2.position.copy(under.position); back.add(dress(under2, wood));
   const walls = new Mesh(slab(W - .5, 3, run * 2 - .7)); walls.position.set(0, -1.93 - 1.62, 0); scene.add(dress(walls, plaster));
   const field = new Mesh(seeded(new PlaneGeometry(300, 300))); field.rotation.x = -Math.PI / 2; field.position.y = GROUND; scene.add(dress(field, ground));
   // the town around it, under ordinary dark and clay roofs, sinking into the haze
@@ -71,7 +71,7 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
 
   // ---------- one egg, resting between two tiles
   const shell = lit(e, { surface: SHELL('vO', 'vec3(.80,.52,.33)') }); const eg = new Mesh(seeded(egg(full ? 48 : 24, full ? 64 : 32), .37)); eg.scale.setScalar(.058); dress(eg, shell);
-  { eg.position.set(EGG_AT[0], EGG_AT[1], EGG_AT[2]); eg.rotation.set(.5, .2, 1.25); slope.add(eg); }
+  { eg.position.set(EGG_AT[0], EGG_AT[1], EGG_AT[2]); eg.rotation.set(.1, .35, 1.5); slope.add(eg); }
 
   // ---------- the piece that lifts out
   const lift = new Group(), layers = { deck: new Group(), clay: new Group(), paint: new Group(), sky: new Group() }; lift.add(...Object.values(layers)); scene.add(lift);
@@ -100,7 +100,7 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
     const n = hundred(st.film), r = rng(31), out: Line[] = [], day = st.scene.w.sun > 0; if (!day) { rays.set([]); raysFront.set([]); return; }
     const M = new Matrix4(), P = new Vector3(), N = new Vector3(), D = new Vector3(), near = cover.filter(t => { const e = t.m.elements; return e[14] < 2.6 && Math.abs(e[12]) < 2.4; });
     for (let i = 0; i < 100; i++) { const t = near[Math.floor(r() * near.length)], a = r() * 1.2 - .1, z = (r() - .1) * .3; M.multiplyMatrices(slope.matrixWorld, t.m); P.set(Math.sin(a) * TILE.r0, Math.cos(a) * TILE.r0 * .92, z).applyMatrix4(M); N.set(Math.sin(a), Math.cos(a), 0).transformDirection(M);
-      const start = P.clone().addScaledVector(sun, 5); if (i < n.leave) { do { D.set(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1); } while (D.lengthSq() > 1 || D.lengthSq() < .01); D.normalize().add(N).normalize(); const L = .7 + r() * 1.5, end = P.clone().addScaledVector(D, L); out.push({ pts: [...start.toArray(), ...P.toArray(), ...end.toArray()], color: GOLD, id: r(), tag: 1 }); } else out.push({ pts: [...start.toArray(), ...P.toArray()], color: GOLD, id: r(), tag: 0 }); }
+      const start = P.clone().addScaledVector(noon, 5); if (i < n.leave) { do { D.set(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1); } while (D.lengthSq() > 1 || D.lengthSq() < .01); D.normalize().add(N).normalize(); const L = .7 + r() * 1.5, end = P.clone().addScaledVector(D, L); out.push({ pts: [...start.toArray(), ...P.toArray(), ...end.toArray()], color: GOLD, id: r(), tag: 1 }); } else out.push({ pts: [...start.toArray(), ...P.toArray()], color: GOLD, id: r(), tag: 0 }); }
     rays.set(out); raysFront.set(out);
   };
   const TOP = 3.5;
@@ -121,8 +121,8 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
   void Promise.all([fetch(new URL('data/model.bin', document.baseURI)).then(r => r.arrayBuffer()), fetch(new URL('data/model.json', document.baseURI)).then(r => r.json())]).then(([b, m]) => { sky = readSky(new Float64Array(b), m.layout); aimStack(); stage.wake(); });
 
   // ---------- the shot. Page time: 0 to 1 is the roof, 1 to 2 the pieces.
-  const eye = track([[0, .42, -.80, 2.98], [.3, .40, -.76, 2.94], [.72, 2.5, 1.5, 5.3], [1.0, 3.4, 2.05, 5.7], [1.18, 3.1, 2.5, 5.7], [1.42, .5, 3.9, 6.3], [1.5, .3, 3.95, 6.3], [1.74, -2.7, 4.3, 5.4], [1.82, -2.8, 4.3, 5.3], [1.96, -.5, 3.42, 1.9], [2, 0, 3.03, .52]]);
-  const look = track([[0, .10, .36, 0], [.3, .08, .40, 0], [.72, 0, -.2, .9], [1.0, 0, 3.0, .4], [1.18, 0, 3.15, .4], [1.42, 0, 3.32, .3], [1.5, 0, 3.32, .3], [1.74, 0, 3.55, .3], [1.82, 0, 3.55, .3], [1.96, 0, 3.05, .3], [2, 0, 2.85, .3]]);
+  const eye = track([[0, .42, -.80, 2.98], [.3, .40, -.76, 2.94], [.72, 2.5, 1.5, 5.3], [1.0, 3.4, 2.05, 5.9], [1.18, 3.2, 3.3, 6.5], [1.42, .9, 4.3, 7.0], [1.5, .5, 4.3, 6.9], [1.74, -2.7, 4.3, 5.4], [1.82, -2.8, 4.3, 5.3], [1.96, -.5, 3.42, 1.9], [2, 0, 3.03, .52]]);
+  const look = track([[0, .10, .45, 0], [.3, .08, .48, 0], [.72, 0, -.2, .9], [1.0, 0, 3.0, .4], [1.18, 0, 3.35, .4], [1.42, 0, 3.42, .3], [1.5, 0, 3.42, .3], [1.74, 0, 3.55, .3], [1.82, 0, 3.55, .3], [1.96, 0, 3.05, .3], [2, 0, 2.85, .3]]);
   const tmp: number[] = [], A = new Vector3(), B = new Vector3(), home = new Vector3(), quat = new Quaternion(), flatQ = new Quaternion(), up = new Vector3(0, 2.4, .3);
   slope.localToWorld(home.set(mid.x, 0, mid.z)); const slopeQ = slope.quaternion.clone(); const labels = [{ name: 'deck', at: new Vector3() }, { name: 'clay', at: new Vector3() }, { name: 'paint', at: new Vector3() }, { name: 'sky', at: new Vector3() }, { name: 'gap', at: new Vector3() }];
   let was = -1;
@@ -132,23 +132,23 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
     alive: () => true,
     resize(m) { for (const r of [rays, raysFront, beams, warm]) (r.uniforms.uView.value as { set(x: number, y: number): void }).set(m.w, m.h); const k = stage.renderer.getPixelRatio(); raysFront.uniforms.uRes.value = { x: m.w * k, y: m.h * k }; },
     update(m, L) {
-      const t = m.T, open = glide(.52, 1.05, t), apart = glide(.8, 1.2, t), space = glide(.72, 1.12, t), tall = m.tall;
+      const t = m.T, open = glide(.52, 1.05, t), apart = glide(.8, 1.2, t), space = glide(.80, 1.02, t), tall = m.tall;
       // the piece rises out of the roof, levels off and opens
       lift.position.lerpVectors(home, up, open); quat.slerpQuaternions(slopeQ, flatQ, glide(.6, 1.1, t)); lift.quaternion.copy(quat);
       layers.deck.position.y = mix(-.02, Y.deck, apart); layers.clay.position.y = mix(DECK - .062, Y.clay, apart); layers.paint.position.y = mix(DECK - .062, Y.paint, glide(.86, 1.26, t)); layers.sky.position.y = Y.sky; layers.deck.visible = apart > 0;
       if (Math.abs(t - was) > 1e-5 && (t > .5 || was > .5)) e.sun.dirty = true; was = t;
       e.sun.aimIfNeeded(t < .55 ? [0, -.6, 1.4, 3.2] : [lift.position.x, lift.position.y - .6, lift.position.z, 4.4], sun);
       eye(t, tmp); A.set(tmp[0], tmp[1], tmp[2]); look(t, tmp); B.set(tmp[0], tmp[1], tmp[2]);
-      if (tall) { const c = glide(.5, 1.1, t); A.sub(B).multiplyScalar(mix(1, 1.55, c)).add(B); }
+      if (tall) { const c = glide(.5, 1.1, t); A.sub(B).multiplyScalar(mix(1, 1.78, c)).add(B); }
       const sway = 1 - glide(1.8, 2, t); A.x += (m.mx * .10 + Math.sin(m.clock * .11) * .03) * sway; A.y += (m.my * -.05) * sway;
-      const side = glide(.9, 1.2, t) * (1 - glide(1.82, 2, t)); shoot(camera, m, A, B, tall ? mix(52, 40, glide(.4, 1, t)) : 34, tall ? 0 : side * .30, tall ? mix(0, -.24, side) : 0);
-      u.uSpace.value = space * .985; uStars.value = glide(.8, 1.4, t); uDisc.value = 1; u.uFog.value = mix(.02, .24, glide(.84, 1.02, t)); u.uAmb.value = mix(.85, 1.9, space); (u.uSunCol.value as Color).setRGB(1.62, 1.50, 1.30).multiplyScalar(mix(1, 1.25, space));
-      const old = 1 - glide(.95, 1.1, t); slope.visible = back.visible = walls.visible = town.visible = field.visible = pot.visible = lip.visible = old > .01; scene.children.forEach(c => { if ((c as InstancedMesh).isInstancedMesh) c.visible = old > .01; });
+      const side = glide(.9, 1.2, t) * (1 - glide(1.82, 2, t)); shoot(camera, m, A, B, tall ? mix(52, 40, glide(.4, 1, t)) : 34, tall ? 0 : side * .30, tall ? mix(0, .16, side) : 0);
+      sun.copy(noon).lerp(front_, glide(.86, .98, t)).normalize(); u.uSpace.value = space * .985; uStars.value = glide(.8, 1.4, t); uDisc.value = 1; u.uFog.value = mix(.02, .20, glide(.84, 1.0, t)) * (1 - glide(.945, .96, t)); u.uAmb.value = mix(.85, 1.9, space); (u.uSunCol.value as Color).setRGB(1.62, 1.50, 1.30).multiplyScalar(mix(1, 1.25, space));
+      const old = 1 - glide(.93, .96, t); slope.visible = back.visible = walls.visible = town.visible = field.visible = pot.visible = lip.visible = old > .01; scene.children.forEach(c => { if ((c as InstancedMesh).isInstancedMesh) c.visible = old > .01; });
       rays.uniforms.uShow.value = (1 - glide(.55, .85, t)) * (st.scene.w.sun > 0 ? 1 : 0); front.visible = rays.uniforms.uShow.value > .01 && stage.words.children.some(c => c.visible); raysFront.uniforms.uNear.value = 3;
-      const fade = 1 - glide(1.84, 1.95, t); beams.uniforms.uShow.value = glide(1.1, 1.3, t) * fade; warm.uniforms.uShow.value = glide(1.42, 1.6, t) * fade * 1.3 + glide(1.1, 1.3, t) * fade * .12; slabSky.uShow.value = glide(1.12, 1.36, t) * fade;
+      const fade = 1 - glide(1.84, 1.95, t); beams.uniforms.uShow.value = glide(1.1, 1.3, t) * fade * mix(1, .16, glide(1.40, 1.54, t)); warm.uniforms.uShow.value = glide(1.42, 1.6, t) * fade * 1.3 + glide(1.1, 1.3, t) * fade * .12; slabSky.uShow.value = glide(1.12, 1.36, t) * fade;
       const at = (i: number, x: number, y: number, z: number) => lift.localToWorld(labels[i].at.set(x, y, z)); at(0, SW / 2, Y.deck, SD / 2); at(1, SW / 2, Y.clay + .1, SD / 2); at(2, SW / 2, Y.paint + .1, SD / 2); at(3, SW * .56, Y.sky, SD / 2); at(4, slabSky.gap(), Y.sky + .05, SD * .56);
       L.exposure = mix(1.0, 1.0, space); L.glow = mix(.35, .75, space); L.focus = mix(1.3, A.distanceTo(B), open); L.blur = mix(.55, .0, glide(.1, .7, t)); L.wordAt = t < .6 ? 3.6 : 30; L.metres = 10 ** scaleAt(t, tmp)[0]; L.vignette = .22;
-      L.veil.set('#f1ece2'); L.veilBy = glide(1.93, 2, t);
+      if (t < 1.2) { L.veil.setRGB(.70, .84, 1.0); L.veilBy = .9 * glide(.86, .945, t) * (1 - glide(.945, 1.06, t)); } else { L.veil.copy(PAPER); L.veilBy = glide(1.93, 2, t); }
     },
   };
 }

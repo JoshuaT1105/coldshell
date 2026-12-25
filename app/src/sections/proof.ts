@@ -176,7 +176,7 @@ export async function mount(el: HTMLElement, st: Store) {
     h('div', { class: 'show' }, h('div', { class: 'legend' }, key(['ring', 'Measured'], ['dot', 'Our model'], ['cross', 'Textbook'])), pic.el),
     h('p', { class: 'fine' }, `None of the eight used eggshell. In outdoor tests by other groups, ${num[ok(drops)]} of ${num[drops.length]} temperatures fit our predictions, but only ${num[ok(pw)]} of ${num[pw.length]} cooling powers did.`),
     test.button, test.sheet,
-    h('div', { class: 'honest' }, h('h3', {}, 'We have not made this paint.'), ours,
+    h('div', { class: 'honest' }, h('h3', {}, 'Three main ways it could be wrong'), ours,
       h('ul', {}, wrong('Real shell may be darker', shellP), wrong('Air content is a guess', 'A real coat may dry denser, with less trapped air, and that is worse.'), wrong('Roofs get dirty', 'Dirt, algae and rain are left out of these checks. In the model, a few years of dirt cost our five-coat paint about a third of its saving in Phoenix.'))),
     limits.button, limits.sheet);
   show();

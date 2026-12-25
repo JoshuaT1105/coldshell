@@ -3,7 +3,7 @@ import { NS, NT, NW, type Film } from '../core/types.ts';
 import { encode, NOON_GAP, SCENES, type Store } from '../store.ts';
 import { closer, h, s, segmented, whenVisible } from '../ui/dom.ts';
 import { fromPreset, PRESETS } from '../ui/recipe.ts';
-import { picture } from './spectrum-picture.ts';
+import { slot } from '../page/words.ts';
 import { balance, glow, openness, readSky, soaked, spectralColour, type SkyTable } from './spectrum-physics.ts';
 
 const LO = 0.3, HI = 25, ROOF_K = 303.15; // the rose area is always drawn for a 30 degC surface, as the note under the chart says
@@ -25,7 +25,7 @@ export async function mount(el: HTMLElement, st: Store) {
   const [bin, meta] = await Promise.all([get('data/model.bin').then(r => r.arrayBuffer()), get('data/model.json').then(r => r.json())]);
   const sky: SkyTable = readSky(new Float64Array(bin), meta.layout);
 
-  const title = h('h2'), lede = h('p', { class: 'lede' }), show = h('div', { class: 'show' }), fine = h('p', { class: 'fine' });
+  const white_ = slot('spectrum', 'white'), whiteText = slot('spectrum', 'white-text'), black_ = slot('spectrum', 'black'), blackText = slot('spectrum', 'black-text'), fine = slot('spectrum', 'fine');
   const box = h('div', { class: 'plot' });
   const rWave = h('b', { class: 'num' }), rKind = h('span'), vYou = h('b', { class: 'num' }), vWhite = h('b', { class: 'num' }), vSky = h('b', { class: 'num' }), skyRow = h('div', {}, h('i', { class: 'hole' }), h('span', {}, 'A clear sky'), vSky);
   const key = (cls: string) => { const k = s('svg', { width: 34, height: 12, 'aria-hidden': 'true' }); k.append(s('path', { d: 'M1 6H33', class: cls })); return k; };
@@ -42,12 +42,11 @@ export async function mount(el: HTMLElement, st: Store) {
     weather.el, box, readout, hint,
     compare, bTitle, bBox, bText,
     h('h3', {}, 'About the charts'),
-    h('p', {}, 'Sunlight and heat are drawn to separate scales, so compare where they sit and ignore their sizes. The heat is drawn for a roof at 30\u00a0°C (86\u00a0°F). The picture on the page smooths the same data, squeezes the empty stretch between sunlight and heat, and shows only the heat that gets past both the paint and the sky.'),
+    h('p', {}, 'Sunlight and heat are drawn to separate scales, so compare where they sit and ignore their sizes. The heat is drawn for a roof at 30\u00a0°C (86\u00a0°F). The floating slab of sky on the page is the same sky data: the more heat it stops at a wavelength, the thicker the slab.'),
     h('p', {}, `Ordinary white paint here is ${pct(whitePreset.fillers.find(f => f.id === 'rutile')!.share)} titanium dioxide in a ${whitePreset.thickness / 1000}\u00a0mm coat. Both paint curves are predictions, and `, h('a', { href: '#proof' }, 'Proof'), ' shows how far off the model tends to be.'),
     h('p', {}, 'Sunlight is ', link('ASTM G173 AM1.5', 'https://doi.org/10.1520/G0173-03R20'), '. The sky is a cloudless ', link('LOWTRAN7', 'https://github.com/space-physics/lowtran'), ' atmosphere, looking straight up.'),
   ], 'See the full chart');
-  el.classList.add('mist'); el.append(title, lede, show, fine, button, sheet);
-  const pic = picture(show, lam, sun, ROOF_K);
+  slot('spectrum', 'acts').append(button); el.append(sheet);
 
   let shown = Float64Array.from(st.film.rNormal), white: Film | null = null, open = openness(sky, st.scene.w.waterMm), at = lam.findIndex(l => l >= 0.4), raf = 0, visible = false;
   let place: (() => void) | null = null, redraw: (() => void) | null = null;
@@ -143,10 +142,11 @@ export async function mount(el: HTMLElement, st: Store) {
 
   function words() {
     const f = st.film, r = f.rSolar, humid = st.scene.w.waterMm > 35, black = f.window >= 0.8, night = st.scene.w.sun === 0;
-    title.replaceChildren(h('span', {}, `${r >= 0.9 ? 'White' : r >= 0.8 ? 'Nearly white' : 'Too dark'} ${r >= 0.8 ? 'to' : 'for'} the sun.`), ' ', h('span', {}, `${black ? 'Black to' : 'Weak at shedding'} heat.`));
-    lede.textContent = `In the model, this paint sends back ${r < 0.8 ? 'only ' : ''}${pct(r)} of sunlight${night ? ' by day' : ''}. It also gives off heat, and some of that escapes to space through a ${humid ? 'narrow gap in the humid' : 'gap in a clear'} sky.`;
-    fine.textContent = 'Humid air narrows the gap, and cloud can close it. The shapes have separate scales.';
-    pic.say({ sun: `${r < 0.8 ? 'Only ' : ''}${pct(r)} sent back${night ? ' by day' : ''}`, night, heat: black ? 'Some escapes to space' : 'Partly held back', gap: humid ? 'A narrow gap in the sky' : 'A gap in the sky', alt: `Sunlight and heat side by side, with the paint as a line. The line shows how much the paint sends back: ${pct(r)} of sunlight, and ${pct(1 - f.window)} of heat in the band where the sky is open. The sky is drawn as a lid over the heat, with a ${humid ? 'narrow ' : ''}gap where heat gets out to space.` });
+    white_.textContent = `${r >= 0.9 ? 'White' : r >= 0.8 ? 'Nearly white' : 'Too dark'} ${r >= 0.8 ? 'to' : 'for'} the sun.`;
+    whiteText.textContent = `In the model, this paint sends back ${r < 0.8 ? 'only ' : ''}${pct(r)} of sunlight${night ? ' by day' : ''}. What it soaks up turns into heat.`;
+    black_.textContent = `${black ? 'Black to' : 'Weak at shedding'} heat.`;
+    blackText.textContent = `The paint also gives off heat, which we cannot see. ${black ? 'Most of the sky' : 'It holds part of it back, and most of the sky'} blocks it, but some escapes to space through a ${humid ? 'narrow gap in the humid' : 'gap in a clear'} sky.`;
+    fine.textContent = 'The pieces are not to scale. Humid air narrows the gap, and cloud can close it.';
     compare.hidden = !white || isWhite(); if (!white || compare.hidden) return;
     const mine = soaked(lam, sun, f), other = soaked(lam, sun, white), sum = (b: Record<string, number>) => Object.values(b).reduce((a, v) => a + v, 0), w = (v: number) => `${Math.round(v)}\u00a0W`;
     const [band, theirs] = Object.entries(other).sort((a, b) => Math.abs(b[1] - mine[b[0]]) - Math.abs(a[1] - mine[a[0]]))[0];
@@ -178,7 +178,7 @@ export async function mount(el: HTMLElement, st: Store) {
     };
     pile(into, -1); pile(out, 1); svg.append(s('path', { class: 'axis', d: `M${mid - gap - bw - 6} ${base}H${mid + gap + bw + 6}` })); bBox.replaceChildren(svg as unknown as Node);
   }
-  const paint = () => { pic.draw(shown, st.film.rSolar); if (box.clientWidth) redraw?.(); };
+  const paint = () => { if (box.clientWidth) redraw?.(); };
   function film() {
     words(); bars(); cancelAnimationFrame(raf);
     const to = st.film.rNormal, from = shown;
@@ -188,16 +188,14 @@ export async function mount(el: HTMLElement, st: Store) {
     };
     raf = requestAnimationFrame(step);
   }
-  const main = () => { pic.build(open); pic.draw(shown, st.film.rSolar); words(); };
   words();
   whenVisible(el, () => {
     void st.engine.solve(whitePreset, 1, true).then(f => { white = f; if (box.clientWidth) redraw?.(); words(); });
     // the page's picture and the sheet's charts each follow their own width; the sheet has none until it opens
     const follow = (node: HTMLElement, fn: () => void) => { let w = 0, id = 0; new ResizeObserver(() => { if (node.clientWidth === w) return; w = node.clientWidth; cancelAnimationFrame(id); id = requestAnimationFrame(fn); }).observe(node); };
-    follow(show, main); follow(box, () => { build(); bars(); });
+    follow(box, () => { build(); bars(); });
     st.on('film', film); st.on('result', bars); st.on('unit', bars);
-    st.on('scene', () => { weather.set(st.scene.id); open = openness(sky, st.scene.w.waterMm); main(); build(); });
+    st.on('scene', () => { weather.set(st.scene.id); open = openness(sky, st.scene.w.waterMm); words(); build(); });
   }, on => { visible = on; });
-  whenVisible(show, () => show.classList.add('seen'), undefined, '-22% 0px');
   st.on('film', words);
 }

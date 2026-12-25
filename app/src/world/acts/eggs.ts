@@ -4,20 +4,21 @@ import { Color, Group, Matrix4, Mesh, PerspectiveCamera, PlaneGeometry, Quaterni
 import type { Store } from '../../store.ts';
 import { DEFAULT } from '../../store.ts';
 import { EGG, eggs as count, fitWall, TRAY } from '../../sections/shell-model.ts';
-import { clamp, dome, dress, env, glide, lin, lit, mix, rng, seeded, track, v3 } from '../kit.ts';
+import { clamp, dome, dress, env, glide, lit, mix, rng, seeded, track, v3, PAPER } from '../kit.ts';
 import { figure } from '../figure.ts';
 import { crowd, egg } from '../shapes.ts';
 import { shoot, type Act, type Stage } from '../stage.ts';
 
-const PAPER = '#f1ece2', H = EGG.h;
+const H = EGG.h;
+/** A hen's egg: cream to brown, mottled, speckled, finely pitted. Seed: x pattern, y colour. */
+export const EGGSHELL = /* glsl */`vec3 q=vO; float mot=fbm3(q*6.+vSeed.x*37.), pit=vn3(q*120.), n1=vn3(q*21.+vSeed.x*53.), n2=vn3(q*52.+vSeed.y*41.); vec3 cream=vec3(.87,.76,.62), buff=vec3(.80,.60,.42), brown=vec3(.62,.37,.22); float tone=vSeed.y; vec3 base=tone<.6?mix(cream,buff,tone/.6):mix(buff,brown,(tone-.6)/.4);
+  s.albedo=base*(.90+.18*mot); float sp=smoothstep(.79,.86,n1)*.45+smoothstep(.83,.90,n2)*.55; s.albedo=mix(s.albedo,base*vec3(.46,.34,.27),clamp(sp,0.,1.)*.75); s.albedo=mix(s.albedo,vec3(.90,.84,.75)*(.93+.07*mot),uBare); s.wrap=.35; s.gloss=.20*(1.-uBare);
+  float near=smoothstep(.9,.1,distance(vP,uEye)); if(near>0.) s.n=bump(s.n,vP,(pit*.00007+mot*.0002)*near,1.);`;
 export async function eggWall(stage: Stage, st: Store): Promise<Act & { labels: { name: string; at: Vector3 }[] }> {
-  const e = env(), u = e.uniforms, scene = new Scene(), camera = new PerspectiveCamera(30, 1, .02, 80), full = stage.tier === 'full'; const sky = dome(e, { uDisc: { value: 0 }, uStars: { value: 0 } }), flat = u.uFlat.value as Vector4, paper = lin(PAPER); scene.add(sky);
+  const e = env(), u = e.uniforms, scene = new Scene(), camera = new PerspectiveCamera(30, 1, .02, 80), full = stage.tier === 'full'; const sky = dome(e, { uDisc: { value: 0 }, uStars: { value: 0 } }), flat = u.uFlat.value as Vector4, paper = PAPER; scene.add(sky);
   (u.uSun.value as Vector3).set(-.42, .72, .62).normalize(); (u.uSunCol.value as Color).setRGB(1.5, 1.38, 1.2); for (const [k, v] of [['uZenith', '#dfe7f2'], ['uMid', '#e6eaf0'], ['uHorizon', '#efece6'], ['uGroundCol', '#d9c8b4']]) (u[k].value as Color).set(v); u.uAmb.value = .62;
 
   const uFill = { value: 1 }, uLift = { value: 0 }, uNight = { value: 0 }, uBare = { value: 0 }, uMid2 = { value: new Vector3() };
-  const EGGSHELL = /* glsl */`vec3 q=vO; float mot=fbm3(q*6.+vSeed.x*37.), pit=vn3(q*120.), n1=vn3(q*21.+vSeed.x*53.), n2=vn3(q*52.+vSeed.y*41.); vec3 cream=vec3(.87,.76,.62), buff=vec3(.80,.60,.42), brown=vec3(.62,.37,.22); float tone=vSeed.y; vec3 base=tone<.6?mix(cream,buff,tone/.6):mix(buff,brown,(tone-.6)/.4);
-    s.albedo=base*(.90+.18*mot); float sp=smoothstep(.79,.86,n1)*.45+smoothstep(.83,.90,n2)*.55; s.albedo=mix(s.albedo,base*vec3(.46,.34,.27),clamp(sp,0.,1.)*.75); s.albedo=mix(s.albedo,vec3(.90,.84,.75)*(.93+.07*mot),uBare); s.wrap=.35; s.gloss=.20*(1.-uBare);
-    float near=smoothstep(.9,.1,distance(vP,uEye)); if(near>0.) s.n=bump(s.n,vP,(pit*.00007+mot*.0002)*near,1.);`;
   const MOVE = /* glsl */`vec3 c=(M*vec4(0.,0.,0.,1.)).xyz; float r1=fract(aSeed.x*17.31+aSeed.w*3.7), r2=fract(aSeed.x*71.7), r3=fract(aSeed.x*133.1+aSeed.y);
     float a=clamp(uFill*3.4-aSeed.w*2.3-r1*.1,0.,1.); a=a*a*(3.-2.*a); vec3 to=c; to.z+=(1.-a)*(1.-a)*(.35+.8*r1); to.y+=(1.-a)*(1.-a)*(.5+.5*r2); float size=smoothstep(0.,.5,a);
     if(uLift>0.){ float b=clamp(uLift*1.7-r1*.7,0.,1.); b=b*b*(3.-2.*b); vec3 cloud=uMidst+vec3(mix(-7.,7.,r1),mix(-3.6,4.2,r2),mix(-6.,4.,r3))+vec3(sin(uTime*.12+r2*40.),cos(uTime*.10+r1*40.),sin(uTime*.09+r3*40.))*.22; to=mix(to,cloud,b); size*=mix(1.,.8+1.1*r3,b); float g=b*(r2*6.+uTime*.12*(r1-.5)); mat2 R=mat2(cos(g),sin(g),-sin(g),cos(g)); float w=b*(r3-.5)*.9; mat2 Y=mat2(cos(w),sin(w),-sin(w),cos(w)); vec3 l=p-c; l.xz=Y*l.xz; l.xy=R*l.xy; n.xz=Y*n.xz; n.xy=R*n.xy; p=c+l; }
@@ -54,10 +55,10 @@ export async function eggWall(stage: Stage, st: Store): Promise<Act & { labels: 
   const back = track([[4, Math.log(H * 1.9375)], [4.05, Math.log(H * 1.9375)], [4.2, Math.log(.52)], [4.5, 0], [4.76, .06], [5, .02], [6, -.16]]), out: number[] = [], A = new Vector3(), B = new Vector3(), mid = new Vector3(); const labels = [{ name: 'wall', at: new Vector3() }];
   return { scene, camera, env: e, labels, alive: () => true, resize: build,
     update(m, L) {
-      const t = m.T, tall = m.tall, near = Math.exp(back(Math.min(t, 4.2), out)[0]), wide = glide(4.12, 4.5, t), fov = 30, room = W + 1.5, fit = Math.max((T + (tall ? 1.1 : 1.75)) / (2 * Math.tan(fov * Math.PI / 360)), room / (2 * Math.tan(fov * Math.PI / 360) * m.aspect) * (tall ? 1.02 : 1.08)), lift = glide(4.78, 5.18, t);
-      const dist = Math.exp(mix(Math.log(near), Math.log(fit), wide)) * (1 - lift * .16); mid.set(.45, T * .5 + (tall ? .1 : .36), 0); B.lerpVectors(heroAt, mid, glide(4.16, 4.5, t)); const drop = (.02 / 1.858) * H * (1 - glide(4.05, 4.2, t)); if (t < 4.2) B.y += 0;
+      const t = m.T, tall = m.tall, near = Math.exp(back(Math.min(t, 4.2), out)[0]), wide = glide(4.12, 4.5, t), fov = 30, room = W + 1.5, fit = Math.max((T + (tall ? 1.1 : 1.75)) / (2 * Math.tan(fov * Math.PI / 360)), room / (2 * Math.tan(fov * Math.PI / 360) * m.aspect) * (tall ? 1.02 : 1.72)), lift = glide(4.78, 5.18, t);
+      const dist = Math.exp(mix(Math.log(near), Math.log(fit), wide)) * (1 - lift * .16); mid.set(.5, T * .5 + (tall ? .1 : .34), 0); B.lerpVectors(heroAt, mid, glide(4.16, 4.5, t)); const drop = (.02 / 1.858) * H * (1 - glide(4.05, 4.2, t)); if (t < 4.2) B.y += 0;
       const yaw = -.42 * glide(4.06, 4.26, t) * (1 - glide(4.26, 4.6, t)) + .10 * glide(4.4, 5, t) - .10 + .10 * (1 - glide(4.05, 4.2, t)) + m.mx * .03 * wide + lift * .2, pitch = .02 * wide - m.my * .012 * wide; A.set(Math.sin(yaw) * dist, drop + Math.sin(pitch) * dist, Math.cos(yaw) * dist).add(B); A.y = Math.max(A.y, .25);
-      camera.near = Math.max(.02, dist * .08); camera.far = 60; shoot(camera, m, A, B, fov, 0, tall ? -.18 * wide : 0);
+      camera.near = Math.max(.02, dist * .08); camera.far = 60; shoot(camera, m, A, B, fov, tall ? 0 : .33 * wide * (1 - lift), tall ? .14 * wide : 0);
       uFill.value = lin2(4.05, 4.5, t); uLift.value = lift; uBareHero.value = 1 - glide(4.02, 4.14, t); hero.visible = n > 0 && lift < .02; person.visible = t > 4.12 && lift < .6; person.position.y = -lift * 3; ground.visible = t > 4.12;
       const dark = glide(4.8, 5.1, t); uNight.value = dark; u.uSpace.value = dark * .985; flat.set(paper.r, paper.g, paper.b, 1 - dark); u.uFog.value = mix(.0001, .045, dark); (u.uFog as { value: number }).value = Math.max(u.uFog.value, .004); u.uAmb.value = mix(.62, 1.3, dark);
       e.sun.aimIfNeeded(t < 4.12 ? [heroAt.x, heroAt.y, 0, .2] : [.4, T / 2, 0, Math.hypot(W + 2.4, T + 1) / 2 + .3], u.uSun.value); if (t > 4.08 && t < 5.2) e.sun.dirty = e.sun.dirty || Math.abs(t - was) > 1e-5; was = t; void mix;

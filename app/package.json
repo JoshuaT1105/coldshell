@@ -12,10 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/anybody": "^5.3.1",
-    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
-    "@fontsource-variable/gabarito": "^5.3.1",
     "@fontsource-variable/mona-sans": "^5.3.1",
-    "playcanvas": "^2.25.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

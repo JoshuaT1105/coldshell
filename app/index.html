@@ -15,19 +15,56 @@
 <meta property="og:image:alt" content="A 3D slice of eggshell paint on a roof, with sunlight scattering inside it">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b57d0'/%3E%3Cpath d='M16 5c5 0 9 7 9 13a9 9 0 0 1-18 0c0-6 4-13 9-13z' fill='%23fff'/%3E%3Ccircle cx='16' cy='18' r='4.5' fill='%23ffb800'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123f9c'/%3E%3Cpath d='M16 5c5 0 9 7 9 13a9 9 0 0 1-18 0c0-6 4-13 9-13z' fill='%23fff'/%3E%3Ccircle cx='16' cy='18' r='4.5' fill='%23ffb800'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
-<canvas id="world" aria-hidden="true"></canvas>
+<a class="skip" href="#light">Skip to the page</a>
+<a class="skip" href="#recipe">Skip to the paint recipe</a>
+<div id="backdrop" aria-hidden="true"><canvas id="world-canvas"></canvas></div>
+<header class="top">
+  <a class="logo" href="#light" aria-label="Coldshell, back to the top"><svg viewBox="0 0 22 28" width="19" height="24" aria-hidden="true"><path d="M11 1c5.6 0 10 8 10 15a10 10 0 0 1-20 0C1 9 5.4 1 11 1z" fill="currentColor"/></svg>Coldshell</a>
+  <button type="button" class="chip" id="contents" aria-expanded="false" aria-controls="index">Contents</button>
+  <button type="button" class="chip solid" data-design>Design your paint</button>
+</header>
+<nav id="index" aria-label="Sections" hidden></nav>
+<nav id="ruler" aria-label="Scale of the picture"></nav>
 <main>
-  <section id="light" style="--len:2.6"><div class="pin"><div class="panel" data-span="0 0 .34 .56"><h1 class="sky-type" id="verdict">Eggshell paint could stay 2 to 5&nbsp;°C colder than the air.</h1></div></div></section>
-  <section id="spectrum" style="--len:4"><div class="pin"></div></section>
-  <section id="coat" style="--len:4"><div class="pin"></div></section>
-  <section id="air" style="--len:4"><div class="pin"></div></section>
-  <section id="shell" style="--len:4"><div class="pin"></div></section>
-  <section id="search" style="--len:4"><div class="pin"></div></section>
+  <section id="light" aria-labelledby="verdict" style="--len:2.6"><div class="pin">
+    <div class="panel" data-span="0 0 .3 .5" data-at=".02">
+      <h1 class="sky-type" id="verdict" aria-live="polite">Eggshell paint could stay colder than the air.</h1>
+      <div class="copy"><p id="verdict-sub" class="lede">In full noon sun. Made from waste shell, and tested in a simulator that runs right here.</p><div class="acts"><button type="button" class="btn solid" data-design>Design your paint</button><p id="verdict-note" class="fine"></p></div></div>
+    </div>
+  </div></section>
+  <section id="spectrum" style="--len:4.4"><div class="pin">
+    <div class="panel" data-span=".14 .24 .37 .45" data-at=".3"><h2 class="sky-type" data-slot="white"></h2><div class="copy"><p class="lede" data-slot="white-text"></p></div></div>
+    <div class="panel" data-span=".45 .54 .67 .76" data-at=".6"><h2 class="sky-type" data-slot="black"></h2><div class="copy"><p class="lede" data-slot="black-text"></p><div class="acts" data-slot="acts"></div><p class="fine" data-slot="fine"></p></div></div>
+    <div class="labels" aria-hidden="true"></div>
+  </div></section>
+  <section id="coat" style="--len:4"><div class="pin">
+    <div class="panel" data-span=".14 .26 .6 .73" data-at=".42"><h2 class="sky-type" data-slot="title"></h2><div class="copy"><p class="lede" data-slot="lede"></p><div class="acts" data-slot="acts"></div></div></div>
+    <div class="labels" aria-hidden="true"></div>
+  </div></section>
+  <section id="air" style="--len:4"><div class="pin">
+    <div class="panel" data-span=".1 .2 .6 .74" data-at=".4" data-tone="ink"><h2 class="sky-type" data-slot="title" aria-live="polite"></h2><div class="copy"><p class="lede" data-slot="lede"></p><div class="acts" data-slot="acts"></div></div></div>
+    <div class="labels" aria-hidden="true"></div>
+  </div></section>
+  <section id="shell" style="--len:4"><div class="pin">
+    <div class="panel" data-span=".36 .47 .66 .75" data-at=".56" data-tone="ink"><h2 class="sky-type" data-slot="title"></h2><div class="copy"><p class="lede" data-slot="lede"></p><div class="acts" data-slot="acts"></div><p class="fine" data-slot="fine"></p></div></div>
+  </div></section>
+  <section id="search" class="plain"></section>
+  <section id="world" class="plain"></section>
+  <section id="city" class="plain"></section>
+  <section id="colour" class="plain paper"></section>
+  <section id="proof" class="plain paper"></section>
+  <section id="end" style="--len:2"><div class="pin">
+    <div class="panel" data-span=".04 .2 2 3" data-at=".5" data-tone="ink"><h2 class="sky-type">We have not made this paint.</h2><div class="copy"><p class="lede">Everything here is a prediction, and it could be wrong. Someone still has to grind the shell, brush it on a roof and measure it.</p><div class="acts"><button type="button" class="btn solid" data-design>Design your paint</button><a class="more" href="#proof">See the three main ways it could be wrong</a></div></div></div>
+  </div></section>
 </main>
+<footer id="footer"><p>Coldshell is a simulation built for the Future Materials Innovation Challenge 2026. No paint was made or tested. Built with AI assistance, disclosed in the repository. <a href="https://github.com/JoshuaT1105/coldshell">Code, sources and checks on GitHub</a></p></footer>
+<button type="button" id="pause" hidden></button>
+<aside id="recipe" tabindex="-1" aria-label="Paint recipe"></aside>
+<noscript><p class="noscript">Coldshell runs its physics in your browser, so it needs JavaScript.</p></noscript>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ export class Timeline {
     this.stage = stage; this.sections = sections; this.still = still;
     sections.forEach((s, i) => s.querySelectorAll<HTMLElement>('.panel').forEach(el => {
       const span = el.dataset.span!.split(' ').map(Number) as Panel['span'], head = el.querySelector<HTMLElement>('.sky-type');
-      this.panels.push({ el, section: i, span, head, word: stage && head ? new Word(stage, head) : null, ink: el.dataset.ink ?? '#fff', over: +(el.dataset.over ?? 0), on: false, seen: false });
+      this.panels.push({ el, section: i, span, head, word: stage && head ? new Word(stage, head) : null, ink: el.dataset.tone === 'ink' ? '#14213f' : '#fff', over: +(el.dataset.over ?? 0), on: false, seen: false });
       // tabbing to something in a panel that is not on screen scrolls to the moment that shows it
       el.addEventListener('focusin', () => { const p = this.panels.find(q => q.el === el)!; if (!p.on) this.go(i, (p.span[1] + p.span[2]) / 2, true); });
     }));

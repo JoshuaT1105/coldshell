@@ -11,7 +11,7 @@ export interface View {
   axis: Axis; scene: number; xMax: number; yMin: number; yMax: number; cands: Cand[]; front: Cand[]; marks: Mark[];
   weather: string; shown: Cand | null; /** model range of the shown paint, W/m2 */ band: [number, number] | null; match: { from: Cand; to: Cand; text: string; /** what the matching paint is called */ name: string } | null; running: boolean;
 }
-const INK = '#0d1b3d', SOFT = '#55627f', LINE = '#dbe2ee', FAINT = '#b9c4d6', SHELL = '#d9ab85', FONT = 'Atkinson, Verdana, sans-serif', DISPLAY = 'Gabarito, sans-serif';
+const INK = '#0d1b3d', SOFT = '#55627f', LINE = '#dbe2ee', FAINT = '#b9c4d6', SHELL = '#d9ab85', FONT = 'Mona Sans, Verdana, sans-serif', DISPLAY = 'Mona Sans, sans-serif';
 /** Egg 1 unit tall, centred on the origin, pointed end up. */
 const EGG = new Path2D('M0-.5C.24-.5.39-.12.39.11A.39.39 0 0 1-.39.11C-.39-.12-.24-.5 0-.5Z');
 const still = matchMedia('(prefers-reduced-motion: reduce)');

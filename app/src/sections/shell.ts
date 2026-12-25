@@ -1,11 +1,11 @@
 /** Why eggshell, how much, at what cost, how many coats, and is real shell white enough? */
-import { DEFAULT, NOON_GAP, SCENES, type Store } from '../store.ts';
+import { NOON_GAP, SCENES, type Store } from '../store.ts';
 import type { Recipe } from '../core/types.ts';
 import { closer, h, whenVisible } from '../ui/dom.ts';
 import { fromPreset, PRESETS } from '../ui/recipe.ts';
 import { CoatChart } from './shell-coats.ts';
 import { about, bill, COATS, COAT_UM, DARKNESS, eggs, matchShade, roofsPerYear, shellKg, type Shade } from './shell-model.ts';
-import { EggWall } from './shell-wall.ts';
+import { slot } from '../page/words.ts';
 import './shell.css';
 
 const NOON = SCENES[0].w, WHITE = fromPreset(PRESETS.find(p => p.id === 'white')!.r);
@@ -20,8 +20,8 @@ const a = (t: string, href: string) => h('a', { href, rel: 'noopener' }, t);
 const million = (v: number) => v >= 1e9 ? `${about(v / 1e9)} billion` : v >= 1e6 ? `${about(v / 1e6)} million` : about(v);
 
 export function mount(el: HTMLElement, st: Store) {
-  const wall = new EggWall(eggs(DEFAULT)), chart = new CoatChart(st);
-  const title = h('h2'), sum = h('p', { class: 'lede' }), risk = h('p', { class: 'fine' }), sums = h('p'), carbon = h('p'), rows = h('tbody'), realIntro = h('p'), tail = h('p', { class: 'note' });
+  const chart = new CoatChart(st);
+  const title = slot('shell', 'title'), sum = slot('shell', 'lede'), risk = slot('shell', 'fine'), sums = h('p'), carbon = h('p'), rows = h('tbody'), realIntro = h('p'), tail = h('p', { class: 'note' });
   const real = REAL.map(q => {
     const out = h('p', { class: 'would num' }), more = h('span', {}, q.more);
     return { q, out, more, el: h('li', {}, h('b', { class: 'big' }, pct(q.r)), h('h4', {}, q.what), out, h('p', { class: 'note' }, a(q.who, q.url), '. ', more)) };
@@ -34,16 +34,14 @@ export function mount(el: HTMLElement, st: Store) {
       h('table', {}, h('caption', {}, 'White powder for one 100 m² roof'), h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Powder'), h('th', { scope: 'col' }, 'Cost'), h('th', { scope: 'col' }, 'Carbon (CO₂e)'))), rows), carbon,
       h('p', { class: 'note' }, 'Rough guides only. ', a('Limestone prices', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/'), ' are from 2005. The ', a('titanium dioxide price', 'https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-titanium-minerals.pdf'), ' is a 2025 US import estimate, and that and the ', a('limestone carbon figure', 'https://calcium-carbonate.org.uk/media/v2ppjdv5/epd-ultra-fine-gcc-dry.pdf'), ' were seen second-hand. Carbon for shell counts grinding, but no washing, drying or extra-fine milling.')),
     h('div', { class: 'part' }, h('h3', {}, 'How we counted the eggs'), sums)], 'Whiteness, coats and cost');
-  el.append(title, sum, h('div', { class: 'show wall' }, wall.canvas), risk, more.button, more.sheet);
+  slot('shell', 'acts').append(more.button); el.append(more.sheet);
 
   /** Everything that is plain arithmetic, so it follows a drag without waiting for the solver. */
   const count = () => {
     const r = st.recipe, n = eggs(r), b = bill(r, WHITE), shell = shellKg(r);
     title.textContent = n ? `One roof. ${about(n)} ${n === 1 ? 'egg' : 'eggs'}.` : 'This recipe has no eggshell in it.';
-    sum.textContent = n ? `The paint would use the shells, which are waste. Egg\u2011processing plants threw out about 2.3 million tonnes in 2018. All of it could cover about ${million(roofsPerYear(r))} roofs of 100\u00a0m².` : 'Add some in the recipe and the trays fill up. One egg gives about 6\u00a0g of shell.';
+    sum.textContent = n ? `The paint would use the shells, which are waste. Egg\u2011processing plants threw out about 2.3 million tonnes in 2018. All of it could cover about ${million(roofsPerYear(r))} roofs of 100\u00a0m².` : 'Add some in the recipe and the trays fill up again. One egg gives about 6\u00a0g of shell.';
     risk.hidden = !n; risk.textContent = `The biggest risk is dull shell. Egg and oyster shell coatings reflected ${Math.round(LOW * 100)} to ${pct(HIGH)} of sunlight. At ${pct(LOW)}, the model’s roof is hotter than noon air.`;
-    wall.canvas.setAttribute('aria-label', n ? `A wall of egg trays beside a person, drawn to scale: about ${about(n)} eggs.` : 'A person beside an empty space, holding one egg.');
-    wall.set(n);
     sums.replaceChildren(n ? `A 100 m² roof would take about ${about(shell, 3)}\u00a0kg of ground shell. ` : '', 'An egg weighs about 60 g and a tenth of that is shell, so each one gives 6\u00a0g. The picture shows every egg, 30 to a tray, at the same scale as the person. Egg-processing plants threw out about ', a('2.3 million tonnes of shell', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8291997/'), ' in 2018.', n ? ` Collected and cleaned, all of it would cover about ${million(roofsPerYear(r))} roofs like this one.` : '');
     const known = Number.isFinite(b.coat.ours);
     carbon.textContent = known ? `With the acrylic binder counted too, this whole dry coat comes to about ${kg(b.coat.ours)} of CO₂e, against ${kg(b.coat.white)} for ordinary white paint 200\u00a0µm thick.` : 'We found no trustworthy carbon figure for one of the powders in this recipe, so we give no total for the coat.';
@@ -87,8 +85,6 @@ export function mount(el: HTMLElement, st: Store) {
   st.on('film', later);
   st.on('unit', () => { chart.draw(); words(); });
   count(); words();
-  whenVisible(wall.canvas, () => {}, on => wall.awake(on), '100px');
-  whenVisible(wall.canvas, () => wall.reveal(), undefined, '-12%');
   whenVisible(more.sheet, () => {}, on => { open = on; if (on) later(); });
   whenVisible(el, () => {}, on => { near = on; if (on) later(); });
 }

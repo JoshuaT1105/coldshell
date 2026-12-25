@@ -4,17 +4,17 @@ import { Color, DynamicDrawUsage, GLSL3, IcosahedronGeometry, InstancedBufferAtt
 import type { Store } from '../../store.ts';
 import { airOf } from '../../core/types.ts';
 import { grainKey } from '../../sections/light-photons.ts';
-import { clamp, dress, env, glide, lin, lit, mix, NOISE, rng, seeded, track } from '../kit.ts';
+import { clamp, dress, env, glide, lin, lit, mix, NOISE, rng, seeded, track, PAPER } from '../kit.ts';
 import { BOX, HERO, tunnel, type PackJob, type Packed } from '../pack.ts';
 import PackWorker from '../pack.ts?worker';
 import { Ribbons } from '../ribbon.ts';
 import { egg } from '../shapes.ts';
 import { shoot, type Act, type Stage } from '../stage.ts';
 
-const WHITE = '#f1ece2', TINTS = ['#efe6d6', '#e9e9ec', '#ffffff', '#cfe6dd', '#a8371c'].map(lin); // by filler id: calcite, barite, rutile, glass, iron
+const TINTS = ['#f3ede2', '#e9e9ec', '#ffffff', '#cfe6dd', '#a8371c'].map(lin); // by filler id: calcite, barite, rutile, glass, iron
 export async function grains(stage: Stage, st: Store): Promise<Act & { labels: { name: string; at: Vector3 }[] }> {
   const e = env(), u = e.uniforms, scene = new Scene(), camera = new PerspectiveCamera(52, 1, .04, 40), full = stage.tier === 'full', flat = u.uFlat.value as Vector4;
-  (u.uSun.value as Vector3).set(-.12, .97, .2).normalize(); (u.uSunCol.value as Color).setRGB(2.5, 2.12, 1.5); for (const [k, v] of [['uZenith', '#fff4e2'], ['uMid', '#f4ece0'], ['uHorizon', '#efe7da'], ['uGroundCol', '#e9dccb']]) (u[k].value as Color).set(v); u.uAmb.value = 1.02;
+  (u.uSun.value as Vector3).set(-.12, .97, .2).normalize(); (u.uSunCol.value as Color).setRGB(3.3, 2.95, 2.4); for (const [k, v] of [['uZenith', '#eef1f8'], ['uMid', '#dfe5f2'], ['uHorizon', '#d5dcec'], ['uGroundCol', '#c4c6d6']]) (u[k].value as Color).set(v); u.uAmb.value = .78;
   const uFront = { value: -9 }, uWet = { value: 0 }, uShell = { value: new Color(1, 1, 1) };
   const GLASS = /* glsl */`float edge=.10*sin(vP.x*1.7+uTime*.6)+.08*sin(vP.z*2.3-uTime*.5), wet=1.-smoothstep(uFront+edge-.05,uFront+edge+.05,vP.y);
     if(wet>0.){ vec3 r=refract(-v,s.n,.93), m=reflect(-v,s.n); float f=.03+.97*pow(1.-max(dot(s.n,v),0.),4.); vec3 below=vec3(.60,.20,.085), above=vec3(1.05,.83,.55); vec3 through=mix(below,above,smoothstep(-.75,.65,r.y+vP.y*.05))*(.72+.28*s.ao); through*=mix(vec3(1.),s.albedo,.55); vec3 glass=mix(through,vec3(1.1,.95,.75)*(.35+.65*smoothstep(-.2,.9,m.y)),f)+vec3(1.6,1.2,.7)*pow(max(dot(reflect(-v,normalize(vN)),uSun),0.),60.); s.albedo=mix(s.albedo,vec3(.02),wet); s.emit+=glass*wet*.92; s.gloss*=1.-wet; }
@@ -23,7 +23,7 @@ export async function grains(stage: Stage, st: Store): Promise<Act & { labels: {
     // chips of a broken crystal: a ball with a few flat cuts
     shape: /* glsl */`vOpen=aOpen; vKind=aKind.rgb; vec3 c=(M*vec4(0.,0.,0.,1.)).xyz; float R=length(p-c); vR=R; vec3 d=(p-c)/R; float cut=1.; for(int i=0;i<9;i++){ vec3 k=normalize(h33(vec3(aSeed.x*91.+float(i)*7.3,aSeed.y*57.,float(i)*3.1))*2.-1.); float q=dot(d,k); if(q>0.) cut=min(cut,(.58+.30*h11(aSeed.x*33.+float(i)*5.))/q); } cut*=.97+.06*vn3(d*3.+aSeed.x*30.); p=c+d*R*cut; vO=d;`,
     surface: /* glsl */`vec3 fl=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(fl,v)<0.) fl=-fl; float near=smoothstep(6.,1.2,distance(vP,uEye)); s.n=normalize(mix(s.n,fl,.86));
-      float g=fbm3(vO*5.+vSeed.x*30.), f=vn3(vO*19.+vSeed.y*9.); if(near>0.) s.n=bump(s.n,vP,(g*.10+f*.016)*near*vR,.8); s.albedo=vKind*uShell*(.90+.14*g+.05*f); float o=clamp(vOpen.w*.75+dot(vOpen.xyz,normalize(vN))*.62+.10,0.,1.); s.ao=mix(.05,1.,o*o*(3.-2.*o)); s.wrap=.35; s.gloss=.10; s.emit=vec3(.34,.25,.18)*(1.-s.ao)*.5; ${GLASS}` });
+      float g=fbm3(vO*5.+vSeed.x*30.), f=vn3(vO*19.+vSeed.y*9.); if(near>0.) s.n=bump(s.n,vP,(g*.10+f*.016)*near*vR,.8); s.albedo=vKind*uShell*(.90+.14*g+.05*f); float o=clamp(vOpen.w*.75+dot(vOpen.xyz,normalize(vN))*.62+.10,0.,1.); s.ao=mix(.05,1.,o*o*(3.-2.*o)); s.wrap=.35; s.gloss=.10; s.emit=vec3(.12,.12,.16)*(1.-s.ao)*.5; ${GLASS}` });
   let meshes: InstancedMesh[] = []; const make = (g: BufferGeometry, n: number) => { const m = new InstancedMesh(g, grain.material, n); m.instanceMatrix.setUsage(DynamicDrawUsage); for (const [k, d] of [['aSeed', 4], ['aOpen', 4], ['aKind', 4]] as const) g.setAttribute(k, new InstancedBufferAttribute(new Float32Array(n * d), d)); m.frustumCulled = false; dress(m, grain); scene.add(m); return m; };
 
   // the one grain that will turn into an egg
@@ -36,7 +36,7 @@ export async function grains(stage: Stage, st: Store): Promise<Act & { labels: {
   const film = new Mesh(new PlaneGeometry(2 * BOX.x + 6, 24), new ShaderMaterial({ glslVersion: GLSL3, transparent: true, depthWrite: false, side: 2, uniforms: { ...u, uWet }, vertexShader: 'out vec3 vP; void main(){ vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }', fragmentShader: `in vec3 vP; out vec4 frag; uniform vec3 uEye; uniform float uTime, uWet; ${NOISE} void main(){ vec3 v=normalize(uEye-vP); float w=vn2(vP.xz*3.+uTime*.4); vec3 n=normalize(vec3(.12*(w-.5),1.,.12*(vn2(vP.zx*3.-uTime*.3)-.5))); float f=pow(1.-abs(dot(v,n)),3.); float a=(.16+.5*f)*smoothstep(0.,.04,uWet)*smoothstep(1.,.93,uWet)*exp(-distance(vP,uEye)*.10); frag=vec4(mix(vec3(.85,.42,.18),vec3(1.2,1.,.75),f),a); }` })); film.rotation.x = -Math.PI / 2; film.position.z = -4; film.renderOrder = 6; scene.add(film);
 
   // ---------- light
-  const LIGHT = (dry: boolean) => `float wet=1.-smoothstep(uFront-.1,uFront+.1,P.y); float on=${dry ? '1.-wet' : 'wet'}; if(on<=0.) return 0.; float a=fract((s-uTime*1.7+id*31.)/7.5), far=exp(-distance(P,uEye)*.14); return uShow*on*far*(${dry ? '.42' : '.5'}+1.6*pow(a,9.)*smoothstep(1.,.97,a))*smoothstep(0.,.8,s)*smoothstep(len,len-1.2,s);`;
+  const LIGHT = (dry: boolean) => `float wet=1.-smoothstep(uFront-.1,uFront+.1,P.y); float on=${dry ? '1.-wet' : 'wet'}; if(on<=0.) return 0.; float a=fract((s-uTime*1.7+id*31.)/7.5), ed=distance(P,uEye), far=exp(-ed*.14)*smoothstep(.55,1.7,ed); return uShow*on*far*(${dry ? '.42' : '.5'}+1.6*pow(a,9.)*smoothstep(1.,.97,a))*smoothstep(0.,.8,s)*smoothstep(len,len-1.2,s);`;
   const uShow = { value: 1 }, GOLD = new Color(1.5, .78, .03), rays = [true, false].map(dry => { const r = new Ribbons({ additive: false, decl: 'uniform float uFront, uShow; uniform vec3 uEye;', shared: { uTime: u.uTime, uEye: u.uEye }, uniforms: { uFront, uShow }, light: LIGHT(dry) }); r.uniforms.uWidth.value = dry ? .0085 : .012; r.uniforms.uGain.value = 1.; r.uniforms.uCap.value = 1; scene.add(r.mesh); return r; });
 
   // ---------- packing, in a worker; the newest recipe wins
@@ -54,18 +54,18 @@ export async function grains(stage: Stage, st: Store): Promise<Act & { labels: {
 
   // ---------- the shot, page time 3 to 4
   let wet = airOf(st.recipe) < .02 ? 1 : 0; const fly = track([[3, 5.6], [3.12, 3.9], [3.62, 1.55], [3.72, 1.3], [3.9, -1.9], [4, -1.9]]), out: number[] = [], A = new Vector3(), B = new Vector3(), D = new Vector3(), labels = ['grain', 'air'].map(name => ({ name, at: new Vector3() })), night = () => st.scene.w.sun <= 0;
-  scene.background = new Color(WHITE); const amber = lin('#a5532a'), paper = lin(WHITE);
+  scene.background = PAPER.clone(); const amber = lin('#a5532a'), paper = PAPER;
   return { scene, camera, env: e, labels, alive: () => true,
     resize(m) { for (const r of rays) r.uniforms.uView.value.set(m.w, m.h); },
     update(m, L) {
       const goal = airOf(st.recipe) < .02 ? 1 : 0, step = m.dt / 2.4; wet = stage.manual || m.still ? goal : wet < goal ? Math.min(goal, wet + step) : Math.max(goal, wet - step); const w = glide(0, 1, wet); uWet.value = w; uFront.value = mix(BOX.y0 - .3, BOX.y1 + .4, w); film.position.y = uFront.value; film.visible = wet > 0 && wet < 1;
-      flat.set(mix(paper.r, amber.r, w), mix(paper.g, amber.g, w), mix(paper.b, amber.b, w), 1); u.uFog.value = mix(.10, .075, w);
+      flat.set(mix(paper.r, amber.r, w), mix(paper.g, amber.g, w), mix(paper.b, amber.b, w), 1); u.uFog.value = mix(.088, .07, w);
       const t = m.T, z = fly(t, out)[0], q = tunnel(z), a = tunnel(z - 2.6), late = glide(3.72, 3.93, t); A.set(q[0], q[1], q[2]); B.set(a[0], a[1], a[2]); A.x += (m.mx * .16 + Math.sin(m.clock * .23) * .05) * (1 - late); A.y += (-m.my * .10 + Math.sin(m.clock * .19) * .04) * (1 - late); D.set(HERO[0], HERO[1], HERO[2]); B.lerp(D, late); A.lerp(P.set(0, .02, HERO[2] + 3.6), late);
-      shoot(camera, m, A, B, mix(m.tall ? 68 : 52, 30, late), 0, m.tall ? -.16 * (1 - late) : 0, Math.sin(z * .3) * .08 * (1 - late)); uMorph.value = glide(3.8, 3.97, t); hero.rotation.set(0, 0, mix(.5, 0, uMorph.value));
+      shoot(camera, m, A, B, mix(m.tall ? 68 : 52, 30, late), 0, m.tall ? .06 * (1 - late) : 0, Math.sin(z * .3) * .08 * (1 - late)); uMorph.value = glide(3.8, 3.97, t); hero.rotation.set(0, 0, mix(.5, 0, uMorph.value));
       u.uFog.value *= mix(1, 1.0, late); if (late > 0) { flat.x = mix(flat.x, paper.r, glide(3.84, 3.97, t)); flat.y = mix(flat.y, paper.g, glide(3.84, 3.97, t)); flat.z = mix(flat.z, paper.b, glide(3.84, 3.97, t)); u.uFog.value = mix(u.uFog.value, .0, glide(3.93, 4, t)); const lone = 1 - glide(3.86, 3.98, t); for (const g of meshes) g.visible = lone > .02; }  else for (const g of meshes) g.visible = true;
       (scene.background as Color).setRGB(flat.x, flat.y, flat.z);
       uShow.value = night() ? 0 : (1 - glide(3.78, 3.88, t)); e.sun.aimIfNeeded([0, 0, -2.5, 8.6], u.uSun.value); if (wet !== goal) stage.wake();
       labels[0].at.set(HERO[0] + .6, HERO[1] - .5, HERO[2]); labels[1].at.set(B.x, B.y, B.z);
-      L.exposure = night() ? .72 : 1; L.glow = .45; L.focus = late > 0 ? mix(2.6, 3.4, late) : 2.6; L.blur = full ? .55 * (1 - late) : 0; L.vignette = mix(.12, .32, w) * (1 - late); L.wordAt = 1.9; L.metres = 10 ** mix(-5.3, -5.7, late); L.veil.set(WHITE); L.veilBy = Math.max(1 - glide(3, 3.09, t), 0);
+      L.exposure = (night() ? .72 : 1) * mix(mix(full ? 1.13 : 1.02, 1, w), 1, late); L.glow = .45; L.focus = late > 0 ? mix(2.6, 3.4, late) : 2.6; L.blur = full ? .55 * (1 - late) : 0; L.vignette = mix(.12, .32, w) * (1 - late); L.wordAt = .8; L.metres = 10 ** mix(-5.3, -5.7, late); L.veil.copy(PAPER); L.veilBy = Math.max(1 - glide(3, 3.09, t), 0);
     } };
 }
