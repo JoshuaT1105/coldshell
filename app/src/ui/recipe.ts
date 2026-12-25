@@ -31,12 +31,11 @@ export function mountRecipe(el: HTMLElement, st: Store) {
   const get = (id: FillerId, r = st.recipe) => r.fillers.find(f => f.id === id)!;
   const sync: (() => void)[] = [];
 
-  const barName = h('span'), barVal = h('b', { class: 'num' }), barBtn = h('i', {}, 'Edit recipe');
   // the drawer is not modal: the page behind it stays live, so each change can be watched
-  const open = (o: boolean) => { el.classList.toggle('open', o); document.body.classList.toggle('sheet-open', o); bar.setAttribute('aria-expanded', String(o)); barBtn.textContent = o ? 'Done' : 'Edit recipe'; body.inert = !o; };
-  const bar = h('button', { type: 'button', class: 'sheet-bar', 'aria-expanded': 'false', onclick: () => open(!el.classList.contains('open')) }, h('div', {}, barVal, barName), barBtn);
-  const body = h('div', { class: 'drawer' });
-  el.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('open')) { open(false); bar.focus(); } });
+  let opener: HTMLElement | null = null;
+  const open = (o: boolean) => { el.classList.toggle('open', o); document.body.classList.toggle('sheet-open', o); el.inert = !o; if (!o) { opener?.focus({ preventScroll: true }); opener = null; } };
+  const now = h('b', { class: 'now num' }), done = h('button', { type: 'button', class: 'btn solid small', onclick: () => open(false) }, 'Done');
+  el.addEventListener('keydown', e => { if (e.key === 'Escape') open(false); });
 
   const preset = h('select', { id: 'preset', 'aria-label': 'Start from a recipe', onchange: () => { const p = PRESETS.find(q => q.id === preset.value); if (p) st.setRecipe(fromPreset(p.r)); } }, h('option', { value: '' }, 'Your own recipe'), ...PRESETS.map(p => h('option', { value: p.id }, p.name)));
   sync.push(() => { const k = encode(st.recipe); preset.value = PRESETS.find(p => encode(fromPreset(p.r)) === k)?.id ?? ''; });
@@ -69,18 +68,20 @@ export function mountRecipe(el: HTMLElement, st: Store) {
   sync.push(() => { badLink.hidden = !st.badLink; badLink.textContent = st.badLink ? 'That recipe link is damaged, so it was not used.' : ''; if (!first) st.badLink = false; first = false; });
   const share_ = h('button', { type: 'button', class: 'btn', onclick: async () => { const u = `${location.href.split('#')[0]}#r-${encode(st.recipe)}`; try { await navigator.clipboard.writeText(u); share_.textContent = 'Link copied'; } catch { history.replaceState(null, '', u); share_.textContent = 'Link is in the address bar'; } setTimeout(() => { share_.textContent = 'Copy link to this recipe'; }, 2500); } }, 'Copy link to this recipe');
 
-  body.append(h('h2', {}, 'Your paint'), badLink, preset, read, share('calcite'), size('calcite'), thick.el, h('div', { class: 'weather' }, h('b', { 'aria-hidden': 'true' }, 'Weather'), scene.el),
+  el.append(h('div', { class: 'head' }, h('h2', {}, 'Your paint'), now, done), badLink, preset, read, share('calcite'), size('calcite'), thick.el, h('div', { class: 'weather' }, h('b', { 'aria-hidden': 'true' }, 'Weather'), scene.el),
     h('details', {}, h('summary', {}, 'Mix in something else'), share('glass'), size('glass'), share('barite'), size('barite'), share('rutile'), size('rutile'), share('iron'), size('iron'), binder),
     h('details', {}, h('summary', {}, 'Air, shell colour and roof'), air.el, imp.el, roof.el),
     h('div', { class: 'ends' }, unit.el, share_));
-  el.append(bar, body); open(false); if (st.badLink) open(true);
+  open(false); if (st.badLink) open(true);
   const show = () => {
     const d = st.result.surfaceC - st.scene.w.airC, z = +(Math.abs(d) * (st.unit === 'F' ? 1.8 : 1)).toFixed(1) === 0, t = `${z ? '' : d > 0 ? '+' : '\u2212'}${st.delta(Math.abs(d))}`;
     val.d.textContent = t; const w = Math.round(st.result.power); val.p.textContent = `${Math.abs(w)}\u00a0W/m²`; powerName.textContent = w < 0 ? 'heating power' : 'cooling power';
     if (st.film) { val.r.textContent = `${(st.film.rSolar * 100).toFixed(1)}%`; val.e.textContent = st.film.window.toFixed(2); }
-    barVal.textContent = `${t} against air`; barName.textContent = st.film ? `${(st.film.rSolar * 100).toFixed(1)}% of sunlight sent back` : '';
+now.textContent = t;
+    // once the recipe has been changed, the button in the top bar carries its result
+    const top = document.querySelector<HTMLElement>('.top [data-design]'); if (top) top.textContent = encode(st.recipe) === encode(DEFAULT) ? 'Design your paint' : `Your paint, ${t}`;
   };
   const all = () => sync.forEach(f => f());
   st.on('recipe', all); st.on('result', show); st.on('film', show); st.on('unit', () => { unit.set(st.unit); show(); }); st.on('scene', () => scene.set(st.scene.id)); all();
-  return () => { open(true); preset.focus({ preventScroll: true }); };
+  return () => { if (el.classList.contains('open')) { open(false); return; } opener = document.activeElement as HTMLElement; open(true); preset.focus({ preventScroll: true }); };
 }

@@ -41,7 +41,7 @@ function layout(el: HTMLElement, st: Store) {
   let otherName = 'ordinary white paint';
   function fresh(recipe: Recipe, step: number): Run { return { recipe, step, day: [], power: [] }; }
   // ---------- page ----------
-  const title = h('h2', {}, 'Tested in the whole world\u2019s weather.');
+  const title = h('h2', {}, 'Simulated across the whole world.');
   const lede = h('p', { class: 'lede' }, 'With NASA weather, the model tries this roof everywhere on land, on an average afternoon in each place\u2019s hottest month.');
   // one switch with its two answers on it: pressing a number puts that case on the globe
   const answer = (id: boolean, name: string) => { const b = h('b', { class: 'big' }, '\u2026'); return { b, el: h('button', { type: 'button', 'aria-pressed': String(id === low), onclick: () => setLow(id) }, b, h('span', {}, name)) }; };

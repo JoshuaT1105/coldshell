@@ -146,8 +146,8 @@ export function mount(el: HTMLElement, st: Store) {
   function go(v: ViewName, instant = false) { wanted = v; stage?.view(v, instant); }
   /** The picture is pinned while the section scrolls. Each screen of scrolling is one step. */
   const scroll = () => {
-    const r = hero.getBoundingClientRect(), n = Math.min(steps.length - 1, Math.max(0, Math.floor(-r.top / innerHeight + .55))); if (r.bottom < 0 && taken) { air('in'); step = -1; }
-    if (n === step) return; step = n; steps.forEach((q, i) => { q.classList.toggle('on', i === n); q.inert = i !== n; }); document.body.classList.toggle('past-title', n > 0);
+    const r = hero.getBoundingClientRect(), n = Math.min(steps.length - 1, Math.max(0, Math.floor(-r.top / innerHeight + .55))); if (r.bottom < innerHeight * .6 && taken) air('in'); // the rest of the page is about the paint as designed
+    if (n === step) return; step = n; steps.forEach((q, i) => { q.classList.toggle('on', i === n); q.inert = i !== n; });
     go(n === 2 && noAir() ? 'coat' : VIEWS[n]); layout();
   };
   addEventListener('scroll', scroll, { passive: true });
