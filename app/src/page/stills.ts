@@ -12,7 +12,7 @@ export function stills(sections: HTMLElement[], stage: Stage | null, st: Store) 
   if (!stage) owned(sections, st);
   const draw = async () => {
     if (!stage) return; if (busy) { again = true; return; } busy = true;
-    do { again = false; stage.zones = zones(sections); for (const c of [...seen]) { const T = at.get(c)!; try { await stage.ready(T); } catch { continue; } stage.moment.T = T; stage.step(0); stage.step(0); const src = stage.renderer.domElement; c.width = src.width; c.height = src.height; c.getContext('2d')!.drawImage(src, 0, 0); c.classList.add('on'); name?.(names.get(c)!, T, stage.moment.w, stage.moment.h, stage.act!.camera, stage.act!.labels, stage.zone(Math.floor(T), pick(T))); } } while (again); busy = false;
+    do { again = false; stage.zones = zones(sections); for (const c of [...seen]) { const T = at.get(c)!; try { await stage.ready(T); } catch { continue; } stage.moment.T = T; stage.step(0); stage.step(0); if (T > 3 && T < 3.43) { const p = c.closest<HTMLElement>('.panel')!; if (stage.floodedBy > .5) delete p.dataset.tone; else p.dataset.tone = 'ink'; } const src = stage.renderer.domElement; c.width = src.width; c.height = src.height; c.getContext('2d')!.drawImage(src, 0, 0); c.classList.add('on'); name?.(names.get(c)!, T, stage.moment.w, stage.moment.h, stage.act!.camera, stage.act!.labels, stage.zone(Math.floor(T), pick(T))); } } while (again); busy = false;
   };
   const io = new IntersectionObserver(es => { for (const e of es) { const c = e.target as HTMLCanvasElement; if (e.isIntersecting) seen.add(c); else seen.delete(c); } void draw(); }, { rootMargin: '30%' }); at.forEach((_, c) => io.observe(c));
   let timer = 0; const redraw = () => { clearTimeout(timer); timer = window.setTimeout(() => void draw(), 260); };

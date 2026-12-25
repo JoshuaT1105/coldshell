@@ -31,6 +31,8 @@ export class Timeline {
   }
   /** Call after a heading's text changes. */
   words() { if (this.stage) this.stage.zones = zones(this.sections); for (const p of this.panels) if (p.word) p.word.measure(p.el.closest('.pin')!.getBoundingClientRect()); this.lay(); this.stage?.wake(); }
+  /** Words over clear binder turn pale, and get the dark ground that goes with it. */
+  drown(el: HTMLElement, wet: boolean) { if (wet === !el.dataset.tone) return; if (wet) delete el.dataset.tone; else el.dataset.tone = 'ink'; const p = this.panels.find(q => q.el === el); if (p) p.ink = wet ? '#fff' : '#14213f'; this.lay(); }
   place(at: number) { for (const p of this.panels) if (p.on) p.word?.place(at); }
   timeAt(y: number) { let i = this.tops.length - 1; while (i > 0 && y < this.tops[i]) i--; return i + clamp((y - this.tops[i]) / this.lens[i], 0, .99999); }
   yAt(section: number, p: number) { return this.tops[section] + p * this.lens[section]; }
