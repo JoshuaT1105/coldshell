@@ -54,5 +54,5 @@ export async function studio(stage: Stage): Promise<Act> {
     B.set(x, y, 0); A.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch) - m.my * .02, Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(far).add(B); const midBand = along(middle, t); shoot(camera, m, A, B, 24, tall ? 0 : sh[0], tall ? midBand : mix(fr[2], midBand, wide));
     pMeasured.y = lastAt.m * TALL + (tall ? .30 : .16); pOurs.y = lastAt.o * TALL - (tall ? .06 : .05); pBook.y = Math.min(pOurs.y - (tall ? .40 : .20), lastAt.b * TALL);
     const st = x < (S1 + S2) / 2 ? S1 : x < (S2 + S3) / 2 ? S2 : x < (S3 + S4) / 2 ? S3 : S4; e.sun.aimIfNeeded([st, .8, 0, st === S3 ? 5 : st === S4 ? 1.8 : 3.4], u.uSun.value);
-    beams.uniforms.uTime.value = m.clock; L.glow = .08; L.vignette = .05; L.wordAt = far + 3; L.metres = .12; L.veil.copy(PAPER); L.veilBy = 1 - glide(8.0, 8.12, t); } };
+    beams.uniforms.uTime.value = m.clock; L.glow = .08; L.vignette = .05; L.wordAt = far + 3; L.metres = .12; L.veil.copy(PAPER); L.veilBy = .3 * (1 - glide(8.0, 8.12, t)); } };
 }

@@ -26,10 +26,11 @@ export class Timeline {
   }
   layout() {
     const y = scrollY; this.sections.forEach((s, i) => { const r = s.getBoundingClientRect(); this.tops[i] = r.top + y; this.lens[i] = Math.max(1, r.height); });
+    for (let i = 0; i + 1 < this.tops.length; i++) this.lens[i] = Math.max(1, this.tops[i + 1] - this.tops[i]); // a section lies under the end of the one before it, so words never have to leave early
     this.words(); this.run(); if (this.snap || this.still()) this.y = this.target;
   }
   /** Call after a heading's text changes. */
-  words() { if (this.stage) this.stage.zones = zones(this.sections); for (const p of this.panels) if (p.word) p.word.measure(p.el.closest('.pin')!.getBoundingClientRect()); this.stage?.wake(); }
+  words() { if (this.stage) this.stage.zones = zones(this.sections); for (const p of this.panels) if (p.word) p.word.measure(p.el.closest('.pin')!.getBoundingClientRect()); this.lay(); this.stage?.wake(); }
   place(at: number) { for (const p of this.panels) if (p.on) p.word?.place(at); }
   timeAt(y: number) { let i = this.tops.length - 1; while (i > 0 && y < this.tops[i]) i--; return i + clamp((y - this.tops[i]) / this.lens[i], 0, .99999); }
   yAt(section: number, p: number) { return this.tops[section] + p * this.lens[section]; }
@@ -42,10 +43,17 @@ export class Timeline {
     if (this.snap || this.still() || far) { this.y = this.target; this.v = 0; this.snap = false; } else { const e = Math.exp(-w * dt), k = (this.v + w * d) * dt; this.y = this.target + (d + k) * e; this.v = (this.v - w * k) * e; }
     this.apply(); if (Math.abs(this.y - this.target) > .15 || Math.abs(this.v) > 2) this.raf = requestAnimationFrame(this.tick);
   };
+  /** A new window size gives every section a new height. This stays at the same moment of the shot. */
+  hold(T: number) { this.layout(); const i = Math.floor(T); scrollTo({ top: this.yAt(i, T - i), behavior: 'instant' }); this.settle(); }
   /** Jump for tests and links: exact, with no easing left over. */
   settle() { cancelAnimationFrame(this.raf); this.raf = 0; this.target = this.y = scrollY; this.v = 0; this.apply(); }
   private apply() {
-    this.T = this.timeAt(this.y); const i = Math.floor(this.T), p = this.T - i; if (this.stage) { this.stage.moment.T = this.T; this.stage.wake(); }
+    this.T = this.timeAt(this.y); if (this.stage) { this.stage.moment.T = this.T; this.stage.wake(); }
+    this.lay(); this.ontime(this.T); const now = clamp(Math.floor(this.T + .02), 0, this.sections.length - 1); if (now !== this.at) { this.at = now; this.onsection(now); }
+  }
+  /** Puts every panel, and its headline in the picture, where the current moment wants it. Also needed when only the words changed. */
+  private lay() {
+    const i = Math.floor(this.T), p = this.T - i;
     for (const q of this.panels) {
       const local = q.section === i ? p : q.section < i ? 9 : -9, [a, b, c, d] = q.span, inn = b > a ? glide(a, b, local) : 1, out = d > c ? glide(c, d, local) : 0, on = local >= a && local < d;
       const alpha = on ? inn * (1 - out) ** 2 : 0; if (on !== q.on) { q.on = on; q.el.classList.toggle('on', on); }
@@ -55,6 +63,5 @@ export class Timeline {
       if (q.word && this.stage) q.word.set(Math.min(1, alpha * 1.25), s, dy, q.ink, 1.12 - .12 * inn - .5 * out, q.over);
       else if (q.head) q.head.style.transform = `translateY(${dy.toFixed(1)}px) scale(${s.toFixed(3)})`;
     }
-    this.ontime(this.T); const now = clamp(Math.floor(this.T + .02), 0, this.sections.length - 1); if (now !== this.at) { this.at = now; this.onsection(now); }
   }
 }

@@ -20,15 +20,15 @@ async function section(id: string, load: () => Promise<{ mount(el: HTMLElement, 
 /** The scenes, by page time. A scene that covers two sections carries the camera across the join. */
 const SCENES = (stage: Stage, st: Store): Slot[] => [
   { from: 0, to: 2, make: async () => (await import('./world/acts/roof.ts')).roof(stage, st) },
-  { from: 2, to: 3, make: async () => (await import('./world/acts/coat.ts')).coat(stage, st) },
-  { from: 3, to: 4, make: async () => (await import('./world/acts/grains.ts')).grains(stage, st) },
+  { from: 2, to: 3, melt: .07, dive: .8, make: async () => (await import('./world/acts/coat.ts')).coat(stage, st) },
+  { from: 3, to: 4, melt: .06, dive: .9, make: async () => (await import('./world/acts/grains.ts')).grains(stage, st) },
   { from: 4, to: 6, make: async () => (await import('./world/acts/eggs.ts')).eggWall(stage, st) },
   { from: 6, to: 7, make: async () => (await import('./world/acts/world.ts')).world(stage) },
-  { from: 7, to: 8, make: async () => (await import('./world/acts/city.ts')).city(stage) },
-  { from: 8, to: 11, make: async () => (await import('./world/acts/studio.ts')).studio(stage) },
+  { from: 7, to: 8, melt: .07, dive: .7, make: async () => (await import('./world/acts/city.ts')).city(stage) },
+  { from: 8, to: 11, melt: .09, dive: .12, make: async () => (await import('./world/acts/studio.ts')).studio(stage) },
 ];
 /** Dark words on light scenes. */
-const inked = (T: number) => T > 1.955 && T < 2.05 || T > 2.95 && T < 4.8 || T >= 6.94;
+const inked = (T: number, flood = 0) => T > 1.965 && T < 2.03 || T > 2.93 && T < 4.8 && (T > 4 || flood < .55) || T >= 6.985;
 
 async function makeStage(still: boolean): Promise<Stage | null> {
   if (query.has('flat') || !document.createElement('canvas').getContext('webgl2')) return null;
@@ -63,10 +63,10 @@ async function start() {
   let roomy = false; const makeRoom = () => { const on = innerWidth > 1020 && document.body.classList.contains('sheet-open'); if (on !== roomy) { roomy = on; later(); } stage.side = on ? Math.min(.32, 350 / innerWidth) : 0; stage.wake(); }; new MutationObserver(makeRoom).observe(document.body, { attributeFilter: ['class'] });
   const [{ Timeline }, { labels, panelAt }] = await Promise.all([import('./world/timeline.ts'), import('./page/labels.ts')]);
   tl = new Timeline(stage, sections, () => false); const time = tl, name = labels(st), pin = () => time.words(); let wide = innerWidth;
-  const resize = () => { const h2 = $('backdrop').clientHeight; if (innerWidth === wide && Math.abs(h2 - stage.moment.h) < 2) return; wide = innerWidth; stage.resize(innerWidth, h2); time.layout(); }; addEventListener('resize', resize);
+  const resize = () => { const h2 = $('backdrop').clientHeight; if (innerWidth === wide && Math.abs(h2 - stage.moment.h) < 2) return; const T = time.T; wide = innerWidth; stage.resize(innerWidth, h2); time.hold(T); }; addEventListener('resize', resize);
   let due = 0; const later = () => { due ||= requestAnimationFrame(() => { due = 0; pin(); }); }; for (const q of document.querySelectorAll('main .sky-type, main .copy')) new MutationObserver(later).observe(q, { subtree: true, childList: true, characterData: true });
-  stage.onframe = (m, L, act) => { time.place(L.wordAt); name(m.T, m.w, m.h, act.camera, act.labels, stage.zone(Math.floor(m.T), panelAt(m.T))); nav.metres(m.T >= 4.9 && m.T < 5.99 || m.T >= 7.1 ? null : L.metres); if (!document.body.classList.contains('drawn')) document.body.classList.add('drawn'); };
-  time.ontime = T => tone(inked(T)); time.onsection = i => { document.body.classList.toggle('covered', i > 9); nav.current(sections[i].id); if (i > 3) restoreAir(); };
+  stage.onframe = (m, L, act) => { time.place(L.wordAt); if (m.T > 3 && m.T < 4) tone(inked(m.T, stage.floodedBy)); name(m.T, m.w, m.h, act.camera, act.labels, stage.zone(Math.floor(m.T), panelAt(m.T))); nav.metres(m.T >= 4.9 && m.T < 5.99 || m.T >= 7.1 ? null : L.metres); if (!document.body.classList.contains('drawn')) document.body.classList.add('drawn'); };
+  time.ontime = T => tone(inked(T, stage.floodedBy)); time.onsection = i => { document.body.dataset.at = sections[i].id; if (i >= 2) window.dispatchEvent(new Event('coldshell-warm')); document.body.classList.toggle('covered', i > 9); nav.current(sections[i].id); if (i > 3) restoreAir(); };
   window.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; aimX = e.clientX / innerWidth * 2 - 1; aimY = e.clientY / innerHeight * 2 - 1; if (!drift) drift = requestAnimationFrame(follow); }, { passive: true }); let aimX = 0, aimY = 0, drift = 0;
   const follow = () => { const m = stage.moment; m.mx += (aimX - m.mx) * .06; m.my += (aimY - m.my) * .06; stage.wake(); drift = Math.abs(aimX - m.mx) + Math.abs(aimY - m.my) > .002 ? requestAnimationFrame(follow) : 0; };
   // a press or a pointer over an egg or an hour of the year says what it is

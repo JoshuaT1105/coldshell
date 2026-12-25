@@ -41,6 +41,7 @@ void main(){
   float far=acos(clamp(dot(e,uFace),-1.,1.)), ok=smoothstep(.35,.6,q.y)*step(-60.,deg.y)*smoothstep(0.,.3,uShown*uSpread*2.6-far); vec3 bare=${col(NODATA)}*.62;
   float front=smoothstep(.22,0.,abs(uShown*uSpread*2.6-far-.10))*step(uSpread,.999);
   c=mix(bare,c,ok)+vec3(.5,.7,1.)*front*.8; c*=1.+edge*.20; c=mix(sea,c,land);
+  float cell=length(fwidth(e))*57.3/2.5; vec2 cq=abs(fract(vec2(deg.x,deg.y)/2.5)-.5); c+=vec3(.16,.22,.34)*(1.-smoothstep(.6,1.6,(.5-max(cq.x,cq.y))/max(cell,1e-5)))*smoothstep(.05,.012,cell)*(.35+.65*land);
   float k=max(dot(n,uKey),0.), rim=pow(clamp(1.-dot(n,v),0.,1.),3.2);
   c*=mix(.70,1.06,smoothstep(-.25,.85,dot(n,normalize(uKey)))); vec3 h=normalize(v+uKey); c+=vec3(.55,.75,1.)*pow(max(dot(n,h),0.),300.)*.05*(1.-land);
   c=c*(1.-.30*rim)+vec3(.12,.34,.95)*rim*(.35+.75*k); frag=vec4(c+.02,1.);
@@ -69,7 +70,7 @@ const FOV = 26; export const GLOBE_FOV = FOV;
 export function globeShot(stage: Stage, m: Moment, t: number): GlobeShot {
   const band = stage.zone(6), tan = Math.tan(FOV * RAD / 2), size = (r: number) => 1 / Math.sin(Math.atan(tan * r)); // distance at which the ball's radius is `r` half-heights
   const dive = glide(6.76, 7, t), near = glide(6, 6.24, t), r = m.tall ? clamp((band[1] - band[0]) * 1.16, .36, 1.02 * m.aspect) : mix(.70, .84, near) * Math.min(1, m.aspect / 1.25) * (1 - m.side * 1.15);
-  const k = 1 - dive; return { far: Math.exp(mix(Math.log(size(r)), Math.log(1.06), dive)), sx: (m.tall ? 0 : mix(.30, .42, near)) * k, sy: (m.tall ? 1 - band[0] - band[1] : mix(0, -.04, near)) * k };
+  const k = 1 - dive; return { far: Math.exp(mix(Math.log(size(r)), Math.log(1.15), dive)), sx: (m.tall ? 0 : mix(.30, .42, near)) * k, sy: (m.tall ? 1 - band[0] - band[1] : mix(0, -.04, near)) * k };
 }
 const E = new Euler(), M = new Matrix4(), V = new Vector3(), W = new Vector3();
 /** Lets the page's own controls press and turn a globe drawn by the stage. */

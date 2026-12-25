@@ -43,7 +43,7 @@ float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)
 const LIGHT = /* glsl */`
 uniform vec3 uSun, uSunCol, uZenith, uMid, uHorizon, uGroundCol, uEye;
 uniform float uVoid, uSpace, uFog, uFogLow, uTime, uShadowOn, uShadowTexel, uShadowWorld, uAmb;
-uniform highp sampler2D uShadow; uniform mat4 uShadowMat; uniform vec4 uFlat; // rgb + amount: one even fog colour instead of the sky
+uniform highp sampler2D uShadow; uniform mat4 uShadowMat; uniform vec3 uMist; /* below this height, over this depth, things sink this far into the sky behind them */ uniform vec4 uFlat; // rgb + amount: one even fog colour instead of the sky
 vec3 skyAt(vec3 d){
   float y=max(d.y,0.); vec3 c=mix(uMid,uZenith,1.-exp(-3.1*y)); c=mix(c,uHorizon,exp(-6.*y));
   c=mix(c,uGroundCol,smoothstep(0.,-.16,d.y));
@@ -60,14 +60,14 @@ float shadowAt(vec3 p, vec3 n){
   for(int j=0;j<4;j++) for(int i=0;i<4;i++) l+=wx[i]*wy[j]*step(z,texelFetch(uShadow,k+ivec2(i-1,j-1),0).r);
   return l/9.;
 }
-vec3 fogged(vec3 c, vec3 p){ vec3 v=p-uEye; float d=length(v), f=1.-exp(-uFog*d); vec3 dir=v/d; dir.y=max(dir.y,uFogLow); return mix(c, mix(skyAt(normalize(dir)),uFlat.rgb,uFlat.a), f); }
+vec3 fogged(vec3 c, vec3 p){ vec3 v=p-uEye; float d=length(v), f=1.-exp(-uFog*d); vec3 dir=v/d; dir.y=max(dir.y,uFogLow); c=mix(c, mix(skyAt(normalize(dir)),uFlat.rgb,uFlat.a), f); if(uMist.z>0.){ float k=uMist.z*(1.-smoothstep(uMist.x-uMist.y,uMist.x,p.y)); c=mix(c,skyAt(v/d),k); } return c; }
 `;
 export interface Env { uniforms: Record<string, IUniform>; sun: Shadow }
 export function env(): Env {
   const sun = new Shadow();
   return { sun, uniforms: {
     uSun: { value: new Vector3(.4, .8, .35).normalize() }, uSunCol: { value: new Color(3.2, 2.95, 2.55) }, uZenith: { value: lin('#0b2f78') }, uMid: { value: lin('#2f74c4') }, uHorizon: { value: lin('#bcd9ee') }, uGroundCol: { value: lin('#b9a68d') },
-    uEye: { value: new Vector3() }, uVoid: { value: 0 }, uSpace: { value: 0 }, uFog: { value: 0 }, uFogLow: { value: .02 }, uTime: { value: 0 }, uAmb: { value: 1 }, uFlat: { value: new Vector4(1, 1, 1, 0) },
+    uEye: { value: new Vector3() }, uVoid: { value: 0 }, uSpace: { value: 0 }, uFog: { value: 0 }, uFogLow: { value: .02 }, uTime: { value: 0 }, uAmb: { value: 1 }, uFlat: { value: new Vector4(1, 1, 1, 0) }, uMist: { value: new Vector3(0, 1, 0) },
     uShadow: { value: sun.target.depthTexture }, uShadowMat: { value: sun.matrix }, uShadowOn: { value: 1 }, uShadowTexel: { value: 1 / sun.size }, uShadowWorld: sun.world,
   } };
 }

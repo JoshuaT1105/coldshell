@@ -18,7 +18,7 @@
 * { box-sizing: border-box; min-width: 0; }
 html { background: var(--deep); }
 body { margin: 0; color: var(--ink); font: 17px/1.5 var(--text); overflow-x: clip; -webkit-text-size-adjust: 100%; }
-body.sheet-over { overflow: hidden; }
+body.sheet-over { overflow: hidden; } dialog { pointer-events: auto; }
 h1, h2, h3 { margin: 0; text-wrap: balance; }
 h1, h2 { font-family: var(--display); font-stretch: 125%; font-weight: 540; line-height: 1; letter-spacing: -.025em; }
 h3 { font: 680 clamp(21px, 1.8vw, 25px)/1.22 var(--text); letter-spacing: -.01em; }
@@ -36,7 +36,8 @@ img, svg, canvas { display: block; max-width: 100%; }
 #backdrop { position: fixed; inset: 0; height: 100lvh; background: #0d3c94 url('/stills/light.webp') center / cover; } @media (max-aspect-ratio: 4/5) { #backdrop { background-image: url('/stills/light-tall.webp'); } }
 #world-canvas { width: 100%; height: 100%; opacity: 0; transition: opacity .5s; } .drawn #world-canvas { opacity: 1; }
 main { position: relative; }
-main > section[style] { position: relative; height: calc(var(--len) * 100svh); }
+/* `--len` is how many screens of scrolling a section lasts. It is one screen taller and the next one starts under that last screen, so nothing slides away and no screen is empty by layout */
+main > section[style] { position: relative; height: calc((var(--len) + 1) * 100svh); margin-bottom: -100svh; pointer-events: none; } main > section:last-child { margin-bottom: 0; } .still main > section[style] { pointer-events: auto; }
 .pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .panel { position: absolute; inset: 0; color: #fff; opacity: 0; pointer-events: none; } /* never hidden outright, so the keyboard and screen readers can reach it */
 .panel.on, #light .panel:not(.placed) { opacity: 1; } .panel[data-tone=ink] { color: var(--ink); }
@@ -96,7 +97,7 @@ main > section[style] { position: relative; height: calc(var(--len) * 100svh); }
 #footer { position: relative; padding: 30px var(--pad) 40px; font-size: 15px; color: var(--ink); } .still #footer { background: var(--paper); } /* clear, because Chromium drops a strip of the picture when something solid covers part of it */
 
 /* ---------- a still page: every scene is a picture in the flow, for calm motion settings and for browsers without 3D */
-.still #backdrop { display: none; } .still main > section[style] { height: auto; } .still .pin { position: static; height: auto; } .still .pin > .labels { display: none; }
+.still #backdrop { display: none; } .still main > section[style] { height: auto; margin-bottom: 0; } .still .pin { position: static; height: auto; } .still .pin > .labels { display: none; }
 .still .panel { position: relative; inset: auto; min-height: 100svh; opacity: 1; isolation: isolate; overflow: clip; pointer-events: auto; } .still .panel .plate { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; z-index: -1; } .still .copy { opacity: 1; transform: none; }
 body.still { background: var(--night); } .still :is(#colour, #proof, #end) { background: var(--paper); }
 .still main > section { display: flow-root; } .still .figure.globe, .plates .figure { display: block; } .still .figure { position: relative; width: min(var(--wide), 100vw - 2 * var(--pad)); margin: clamp(28px, 5svh, 64px) auto clamp(56px, 9svh, 110px); color: var(--ink); } .still :is(#search, #city) .figure { background: #fff; border-radius: 28px; padding: clamp(14px, 2.4vw, 32px); } .still #city .figure { padding-left: clamp(66px, 7vw, 92px); }

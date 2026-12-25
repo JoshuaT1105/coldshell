@@ -53,19 +53,19 @@ export async function grains(stage: Stage, st: Store): Promise<Act & { labels: {
   const stain = () => { const k = clamp((Math.log10(st.recipe.impurityK) + 6.2) / 2); uShell.value.setRGB(1, 1 - .20 * k, 1 - .38 * k); stage.wake(); }; st.on('recipe', stain); stain(); st.on('film', () => stage.wake());
 
   // ---------- the shot, page time 3 to 4
-  let wet = airOf(st.recipe) < .02 ? 1 : 0; const fly = track([[3, 5.6], [3.12, 3.9], [3.62, 1.55], [3.72, 1.3], [3.9, -1.9], [4, -1.9]]), out: number[] = [], A = new Vector3(), B = new Vector3(), D = new Vector3(), labels = ['grain', 'air'].map(name => ({ name, at: new Vector3() })), night = () => st.scene.w.sun <= 0;
+  let wet = airOf(st.recipe) < .02 ? 1 : 0; const fly = track([[3, 5.6], [3.12, 3.9], [3.62, 1.55], [3.76, 1.2], [3.92, -1.9], [4, -1.9]]), out: number[] = [], A = new Vector3(), B = new Vector3(), D = new Vector3(), labels = ['grain', 'air'].map(name => ({ name, at: new Vector3() })), night = () => st.scene.w.sun <= 0;
   scene.background = PAPER.clone(); const amber = lin('#a5532a'), paper = PAPER;
   return { scene, camera, env: e, labels, alive: () => true,
     resize(m) { for (const r of rays) r.uniforms.uView.value.set(m.w, m.h); },
     update(m, L) {
-      const goal = airOf(st.recipe) < .02 ? 1 : 0, step = m.dt / 2.4; wet = stage.manual || m.still ? goal : wet < goal ? Math.min(goal, wet + step) : Math.max(goal, wet - step); const w = glide(0, 1, wet); uWet.value = w; uFront.value = mix(BOX.y0 - .3, BOX.y1 + .4, w); film.position.y = uFront.value; film.visible = wet > 0 && wet < 1;
+      const goal = airOf(st.recipe) < .02 ? 1 : 0, step = m.dt / 2.4; wet = stage.manual || m.still ? goal : wet < goal ? Math.min(goal, wet + step) : Math.max(goal, wet - step); const poured = glide(3.40, 3.56, m.T) * (1 - glide(3.72, 3.82, m.T)), w = Math.max(glide(0, 1, wet), poured); uWet.value = w; uFront.value = mix(BOX.y0 - .3, BOX.y1 + .4, w); film.position.y = uFront.value; film.visible = w > 0 && w < 1; stage.floodedBy = w;
       flat.set(mix(paper.r, amber.r, w), mix(paper.g, amber.g, w), mix(paper.b, amber.b, w), 1); u.uFog.value = mix(.088, .07, w);
-      const t = m.T, z = fly(t, out)[0], q = tunnel(z), a = tunnel(z - 2.6), late = glide(3.72, 3.93, t); A.set(q[0], q[1], q[2]); B.set(a[0], a[1], a[2]); A.x += (m.mx * .16 + Math.sin(m.clock * .23) * .05) * (1 - late); A.y += (-m.my * .10 + Math.sin(m.clock * .19) * .04) * (1 - late); D.set(HERO[0], HERO[1], HERO[2]); B.lerp(D, late); A.lerp(P.set(0, .02, HERO[2] + 3.6), late);
-      shoot(camera, m, A, B, mix(m.tall ? 68 : 52, 30, late), 0, m.tall ? .06 * (1 - late) : 0, Math.sin(z * .3) * .08 * (1 - late)); uMorph.value = glide(3.8, 3.97, t); hero.rotation.set(0, 0, mix(.5, 0, uMorph.value));
+      const t = m.T, z = fly(t, out)[0], q = tunnel(z), a = tunnel(z - 2.6), late = glide(3.76, 3.94, t); A.set(q[0], q[1], q[2]); B.set(a[0], a[1], a[2]); A.x += (m.mx * .16 + Math.sin(m.clock * .23) * .05) * (1 - late); A.y += (-m.my * .10 + Math.sin(m.clock * .19) * .04) * (1 - late); D.set(HERO[0], HERO[1], HERO[2]); B.lerp(D, late); A.lerp(P.set(0, .02, HERO[2] + 3.6), late);
+      shoot(camera, m, A, B, mix(m.tall ? 68 : 52, 30, late), 0, m.tall ? .06 * (1 - late) : 0, Math.sin(z * .3) * .08 * (1 - late)); uMorph.value = glide(3.84, 3.98, t); hero.rotation.set(0, 0, mix(.5, 0, uMorph.value));
       u.uFog.value *= mix(1, 1.0, late); if (late > 0) { flat.x = mix(flat.x, paper.r, glide(3.84, 3.97, t)); flat.y = mix(flat.y, paper.g, glide(3.84, 3.97, t)); flat.z = mix(flat.z, paper.b, glide(3.84, 3.97, t)); u.uFog.value = mix(u.uFog.value, .0, glide(3.93, 4, t)); const lone = 1 - glide(3.86, 3.98, t); for (const g of meshes) g.visible = lone > .02; }  else for (const g of meshes) g.visible = true;
       (scene.background as Color).setRGB(flat.x, flat.y, flat.z);
-      uShow.value = night() ? 0 : (1 - glide(3.78, 3.88, t)); e.sun.aimIfNeeded([0, 0, -2.5, 8.6], u.uSun.value); if (wet !== goal) stage.wake();
+      uShow.value = night() ? 0 : (1 - glide(3.82, 3.90, t)); e.sun.aimIfNeeded([0, 0, -2.5, 8.6], u.uSun.value); if (wet !== goal) stage.wake();
       labels[0].at.set(HERO[0] + .6, HERO[1] - .5, HERO[2]); labels[1].at.set(B.x, B.y, B.z);
-      L.exposure = (night() ? .72 : 1) * mix(mix(full ? 1.13 : 1.02, 1, w), 1, late); L.glow = .45; L.focus = late > 0 ? mix(2.6, 3.4, late) : 2.6; L.blur = full ? .55 * (1 - late) : 0; L.vignette = mix(.12, .32, w) * (1 - late); L.wordAt = .8; L.metres = 10 ** mix(-5.3, -5.7, late); L.veil.copy(PAPER); L.veilBy = Math.max(1 - glide(3, 3.09, t), 0);
+      L.exposure = (night() ? .72 : 1) * mix(mix(full ? 1.13 : 1.02, 1, w), 1, late); L.glow = .45; L.focus = late > 0 ? mix(2.6, 3.4, late) : 2.6; L.blur = full ? .55 * (1 - late) : 0; L.vignette = mix(.12, .32, w) * (1 - late); L.wordAt = .8; L.metres = 10 ** mix(mix(-4.6, mix(-5.3, -5.7, late), glide(2.98, 3.08, t)), -1.07, glide(3.88, 4, t)); L.veil.copy(PAPER); L.veilBy = .12 * (1 - glide(3, 3.06, t));
     } };
 }

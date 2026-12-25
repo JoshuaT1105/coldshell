@@ -12,7 +12,7 @@ import { shoot, type Act, type Stage } from '../stage.ts';
 import { skySlab } from './sky-slab.ts';
 
 const EGG_AT = [.632, .122, 1.74];
-const SAMPLE = { cols: 8, rows: 5, row0: 5 }, COLS = 34, ROWS = 14, W = COLS * TILE.step, DECK = .062, GROUND = -5;
+const HAZY = lin('#9fbbdc'), SAMPLE = { cols: 8, rows: 5, row0: 5 }, COLS = 34, ROWS = 14, W = COLS * TILE.step, DECK = .062, GROUND = -5;
 /** Where tile (c, r) lies on the slope: x across, y off the boards, z down the slope from the ridge. */
 const place = (c: number, r: number, pan: boolean) => ({ x: (c - (COLS - 1) / 2) * TILE.step + (pan ? TILE.step / 2 : 0), y: pan ? .1 : .072, z: .16 + r * TILE.show });
 const inSample = (c: number, r: number) => { const a = Math.floor((COLS - SAMPLE.cols) / 2); return c >= a && c < a + SAMPLE.cols && r >= SAMPLE.row0 && r < SAMPLE.row0 + SAMPLE.rows; };
@@ -144,13 +144,13 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
       const low = 2 * clamp(stage.zone(0)[0] + .035 - (tall ? .565 : .605), 0, .4) * (1 - glide(.2, .6, t)); // the ridge stays below the words of the first screen
       const side = glide(.9, 1.2, t) * (1 - glide(1.82, 2, t)); shoot(camera, m, A, B, tall ? mix(52, 40, glide(.4, 1, t)) : 34, tall ? 0 : side * .30, tall ? side * (.16 + 2 * Math.max(0, .71 - stage.zone(1)[1])) - low : -low);
       const goal = st.scene.w.sun > 0 ? 0 : 1; if (dark !== goal) { dark = stage.manual || m.still || Math.abs(goal - dark) < .01 ? goal : dark + (goal - dark) * (1 - Math.exp(-m.dt * 3)); stage.wake(); } const nf = dark * (1 - glide(.85, .95, t)); for (const q of DAY) q.c.copy(q.day).lerp(q.night, nf);
-      sun.copy(noon).lerp(front_, glide(.86, .98, t)).normalize(); u.uSpace.value = space * .985; uStars.value = Math.max(nf, glide(.8, 1.4, t)); uDisc.value = 1 - dark; u.uFog.value = mix(.02, .20, glide(.84, 1.0, t)) * (1 - glide(.945, .96, t)); u.uAmb.value = mix(.85, 1.9, space); (u.uSunCol.value as Color).setRGB(mix(1.62, .34, dark), mix(1.50, .46, dark), mix(1.30, .78, dark)).multiplyScalar(mix(1, 1.25, space));
-      const old = 1 - glide(.93, .96, t); slope.visible = back.visible = walls.visible = town.visible = field.visible = pot.visible = lip.visible = old > .01; scene.children.forEach(c => { if ((c as InstancedMesh).isInstancedMesh) c.visible = old > .01; });
+      sun.copy(noon).lerp(front_, glide(.86, .98, t)).normalize(); u.uSpace.value = space * .985; uStars.value = Math.max(nf, glide(.8, 1.4, t)); uDisc.value = 1 - dark; u.uFog.value = mix(.02, .05, glide(.7, .9, t)) * (1 - glide(.95, 1.0, t)); (u.uMist.value as Vector3).set(lift.position.y - .55, .45 + 1.05 * (1 - glide(.88, .97, t)) + 3 * (1 - glide(.72, .9, t)), t < .985 ? glide(.70, .90, t) : 0); (u.uGroundCol.value as Color).lerp(HAZY, glide(.66, .86, t)); u.uAmb.value = mix(.85, 1.9, space); (u.uSunCol.value as Color).setRGB(mix(1.62, .34, dark), mix(1.50, .46, dark), mix(1.30, .78, dark)).multiplyScalar(mix(1, 1.25, space));
+      const old = t < .985 ? 1 : 0; slope.visible = back.visible = walls.visible = town.visible = field.visible = pot.visible = lip.visible = old > .01; scene.children.forEach(c => { if ((c as InstancedMesh).isInstancedMesh) c.visible = old > .01; });
       rays.uniforms.uShow.value = (1 - glide(.55, .85, t)) * (st.scene.w.sun > 0 ? 1 : 0); front.visible = rays.uniforms.uShow.value > .01 && stage.words.children.some(c => c.visible); raysFront.uniforms.uNear.value = 3;
       const fade = 1 - glide(1.84, 1.95, t); beams.uniforms.uShow.value = glide(1.1, 1.3, t) * fade * mix(1, .16, glide(1.40, 1.54, t)); warm.uniforms.uShow.value = glide(1.42, 1.6, t) * fade * 1.3 + glide(1.1, 1.3, t) * fade * .12; slabSky.uShow.value = glide(1.12, 1.36, t) * fade;
       const at = (i: number, x: number, y: number, z: number) => lift.localToWorld(labels[i].at.set(x, y, z)); at(0, SW / 2, Y.deck, SD / 2); at(1, SW / 2, Y.clay + .1, SD / 2); at(2, SW / 2, Y.paint + .1, SD / 2); at(3, SW * .56, Y.sky, SD / 2); at(4, slabSky.gap(), Y.sky + .05, SD * .56);
       L.exposure = mix(1.0, 1.0, space); L.glow = mix(.35, .75, space); L.focus = mix(1.3, A.distanceTo(B), open); L.blur = mix(.55, .0, glide(.1, .7, t)); L.wordAt = t < .6 ? 3.6 : 30; L.metres = 10 ** scaleAt(t, tmp)[0]; L.vignette = .22;
-      if (t < 1.2) { const q = glide(.93, 1.0, t); L.veil.setRGB(mix(.36, .05, q), mix(.60, .20, q), mix(.96, .56, q)); L.veilBy = .84 * glide(.86, .945, t) * (1 - glide(.945, 1.05, t)); } else { const q = glide(1.94, 1.992, t); L.veil.setRGB(mix(.24, PAPER.r, q), mix(.50, PAPER.g, q), mix(.98, PAPER.b, q)); L.veilBy = glide(1.93, 1.985, t); }
+      L.veil.copy(PAPER); L.veilBy = .35 * glide(1.94, 1.992, t);
     },
   };
 }

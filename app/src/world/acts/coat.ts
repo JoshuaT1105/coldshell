@@ -24,7 +24,8 @@ export async function coat(stage: Stage, st: Store): Promise<Act & { labels: { n
       void main(){ if(vN.y<-.5) discard; vec3 v=normalize(uEye-vP); float z=clamp(-vP.y/uT,0.,1.), lv=texture(uDepthLight,vec2(mix(.016,.984,z),.5)).r, top=step(.5,vN.y); float fr=pow(1.-abs(dot(v,vN)),3.);
         float px=length(fwidth(vP)); float g=mix(fbm3(vP*6.),.47,smoothstep(.06,.4,px)), f=mix(vn3(vP*26.),.5,smoothstep(.02,.09,px)), ff=mix(vn3(vP*110.),.5,smoothstep(.004,.02,px));
         float l=mix(.30,1.-exp(-1.25*lv),uDay); vec3 deep=vec3(.20,.31,.50), body=mix(deep,vec3(.95,.93,.88),l); body=mix(body,vec3(.16,.13,.13),uClear*.75); body*=uTint*(.62+.42*g+.30*f+.12*ff);
-        float a=${front > 0 ? 'mix(.66,.60,l)' : '.92'}*(1.-.86*uClear)+fr*.22; if(top>.5){ body=vec3(.90,.885,.85)*uTint*(.70+.30*g+.22*f+.16*ff)*mix(.35,1.05,uDay); a=mix(.97,.22,uClear)+fr*.3*uClear; }
+        float a=${front > 0 ? 'mix(.66,.60,l)' : '.92'}*(1.-.86*uClear)+fr*.22; if(top>.5){ body=vec3(.90,.885,.85)*uTint*(.70+.30*g+.22*f+.16*ff)*mix(.35,1.05,uDay); a=mix(.97,.22,uClear)+fr*.3*uClear;
+          float close=smoothstep(2.6,.7,distance(vP,uEye)); if(close>0.){ float lit=0., gap=1.; for(int k=0;k<2;k++){ vec2 w=vP.xz*(k==0?19.:43.)+float(k)*7.3, c=floor(w); for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ vec2 h=c+vec2(i,j), o=vec2(h21(h),h21(h+37.7)), q=w-h-o; float R=.42+.34*h21(h+11.3), d=length(q)/R; if(d<1.){ float z=sqrt(1.-d*d), l=.50+.50*dot(vec3(q/R,z),normalize(vec3(-.45,-.5,.75))); lit=max(lit,l*(.80+.20*h21(h+3.1))); gap=min(gap,d); } } } body=mix(body,vec3(.97,.945,.89)*uTint*mix(.34,1.04,lit)*mix(.35,1.05,uDay),close*.85); } }
         vec2 q=abs(vec2(vP.x/${HX.toFixed(1)},vP.z/${HZ.toFixed(1)})); float rim=smoothstep(.05*1.,0.,-vP.y)*(1.-top); body+=vec3(.30,.29,.26)*rim*uDay; a=max(a,rim*.9*(1.-uClear*.6));
         frag=vec4(body,clamp(a,0.,1.)); }` })); m.renderOrder = front > 0 ? 3 : 2; scene.add(m); return m; };
   const inner = face(BackSide, 0), outer = face(FrontSide, 1);
@@ -63,6 +64,6 @@ export async function coat(stage: Stage, st: Store): Promise<Act & { labels: { n
       if (m.side > 0) A.sub(B).multiplyScalar(1 + m.side * 1.4 * side).add(B);
       shoot(camera, m, A, B, 30, m.tall ? 0 : side * .30, m.tall ? (.02 + 2 * Math.max(0, .75 - stage.zone(2)[1])) * side : -.10 * side); uShow.value = uDay.value * (1 - glide(2.93, 3, m.T) * .5);
       labels[0].at.set(-HX, -tNow / 2, HZ); labels[1].at.set(-HX, -tNow - 1.2, HZ); labels[2].at.set(1, 5, 0);
-      L.exposure = 1; L.glow = .55; L.metres = 10 ** mix(-2.6, -2.95, side); if (m.T > 2.74) L.metres = 10 ** mix(-2.95, -4.6, glide(2.74, 3, m.T)); L.wordAt = 60; L.vignette = .2; L.veil.copy(PAPER); if (m.T < 2.5) { const q = glide(2.0, 2.05, m.T); L.veil.setRGB(mix(PAPER.r, .16, q), mix(PAPER.g, .38, q), mix(PAPER.b, .86, q)); } L.veilBy = Math.max(1 - glide(2, 2.1, m.T), glide(2.94, 2.998, m.T));
+      L.exposure = 1; L.glow = .55; L.metres = 10 ** mix(-.5, mix(-2.6, -2.95, side), glide(1.99, 2.08, m.T)); if (m.T > 2.74) L.metres = 10 ** mix(-2.95, -4.6, glide(2.74, 3, m.T)); L.wordAt = 60; L.vignette = .2; L.veil.copy(PAPER); L.veilBy = .35 * (1 - glide(2, 2.08, m.T));
     } };
 }

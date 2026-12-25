@@ -37,23 +37,27 @@ export function lightWords(st: Store) {
     h('p', {}, 'The floating pieces of roof are not to scale. The paint and the sky are drawn far thicker and closer than they are. The pink lines are heat, one line for about 11 W/m², and they pass where the real sky lets heat through.'),
   ], 'How these pictures are made');
   slot('coat', 'acts').append(how.button); document.body.append(how.sheet);
-  let kept: number | null = null, taken = false, other = { key: '', n: 0 }, wait = 0;
+  let kept: number | null = null, taken = false, other = { key: '', n: 0, d: 0 }, wait = 0; const mark = () => `${encode(st.recipe)}|${st.scene.id}`;
   const noAir = () => airOf(st.recipe) < .005;
   const air = (v: 'in' | 'out') => { const r = structuredClone(st.recipe); if (v === 'out') { kept = r.air === 0 ? null : r.air; r.air = 0; taken = true; } else { r.air = kept; taken = false; } st.setRecipe(r); };
   const seg = segmented('Air pockets', [{ id: 'in', name: 'Air in' }, { id: 'out', name: 'Air out' }], 'in', v => air(v as 'in' | 'out')); slot('air', 'acts').append(seg.el);
   const words = () => {
-    const hq = heat(st), day = hq.sun > 0, n = hundred(st.film).leave, d = st.result.surfaceC - st.scene.w.airC, out = noAir(), known = other.key === encode(st.recipe) && !st.coarse, small = known && Math.abs(other.n - n) < 2;
+    const hq = heat(st), day = hq.sun > 0, n = hundred(st.film).leave, d = st.result.surfaceC - st.scene.w.airC, out = noAir(), known = other.key === mark() && !st.coarse, dry = st.recipe.fillers.some(f => f.id === 'calcite' && f.share > 0) ? 'a grain of shell' : 'a grain', small = known && Math.abs(other.n - n) < 2;
     put(slot('coat', 'title'), day ? `${n} of 100 rays bounce back out.` : 'At night, it only loses heat.');
     put(slot('coat', 'lede'), day ? `This is the coat cut open, on its clay tile. The gold threads are sunlight, traced through the paint by our solver.${100 - n > 0 ? ` The other ${100 - n} ${100 - n === 1 ? 'ends' : 'end'} as heat.` : ''}` : `The paint sends out ${Math.round(hq.up)} W/m² of heat, and the sky sends ${Math.round(hq.down)} back.`);
-    put(slot('air', 'title'), !day ? 'Trapped air works by day.' : small ? 'Air matters little here.' : out ? 'Without air, it fails.' : 'The secret is trapped air.');
+    put(slot('air', 'title'), !day ? 'Trapped air works by day.' : small ? 'Air matters little here.' : out ? 'This paint holds no air.' : 'The secret is trapped air.');
     put(slot('air', 'lede'), !day ? 'Air pockets send sunlight back. Try the summer noon weather.' : small ? `About ${n} of 100 rays leave this recipe either way.`
-      : out ? `Clear binder fills the gaps, and light slips straight through. Now ${n} of 100 rays bounce back, and the model puts the roof ${st.delta(Math.abs(d))} ${d > 0 ? 'hotter' : 'colder'} than the air.` : `You are inside the paint. Light bounces wherever ${st.recipe.fillers.some(f => f.id === 'calcite' && f.share > 0) ? 'a grain of shell' : 'a grain'} meets a pocket of air. Take the air out and see.`);
+      : out ? `Clear binder fills every gap between the grains. Put the air back and light bounces again${known ? `, ${other.n} rays in 100` : ''}.` : `You are inside the paint. Light bounces wherever ${dry} meets a pocket of air.`);
+    // the second beat: the same paint with its pockets filled, whoever filled them
+    const bare = out ? { n, d } : known ? other : null, side = (v: number) => `${st.delta(Math.abs(v))} ${v > 0 ? 'hotter' : 'colder'} than the air`;
+    put(slot('air', 'without'), !day ? 'At night, air hardly matters.' : small ? 'Without air, little changes.' : !bare || bare.d > 0 ? 'Without air, it fails.' : 'Without air, less light bounces.');
+    put(slot('air', 'without-text'), !bare ? 'Fill the pockets with clear binder and light slips straight through.' : !day ? `With the pockets filled, the model puts this roof ${side(bare.d)}.` : small ? `With the pockets filled, about ${bare.n} of 100 rays still bounce back.` : `Fill the pockets with clear binder and light slips straight through. Only ${bare.n} of 100 rays bounce back, and the model puts the roof ${side(bare.d)}.`);
   };
   // what the same recipe does with its air pockets, and without them
-  const compare = () => { clearTimeout(wait); words(); if (st.coarse || other.key === encode(st.recipe)) return; wait = window.setTimeout(async () => {
-    const r = structuredClone(st.recipe), key = encode(r); r.air = noAir() ? null : 0;
-    try { const f = await st.engine.solve(r); if (key === encode(st.recipe)) { other = { key, n: hundred(f).leave }; words(); } } catch (e) { console.error('light', e); }
+  const compare = () => { clearTimeout(wait); words(); if (st.coarse || other.key === mark()) return; wait = window.setTimeout(async () => {
+    const r = structuredClone(st.recipe), key = mark(), w = st.scene.w; r.air = noAir() ? null : 0;
+    try { const [f, [t]] = await Promise.all([st.engine.solve(r), st.engine.weather(r, [w])]); if (key === mark()) { other = { key, n: hundred(f).leave, d: t.surfaceC - w.airC }; words(); } } catch (e) { console.error('light', e); }
   }, 250); };
-  st.on('recipe', () => seg.set(noAir() ? 'out' : 'in')); st.on('film', compare); for (const e of ['result', 'scene', 'unit'] as const) st.on(e, words); seg.set(noAir() ? 'out' : 'in'); compare();
+  st.on('recipe', () => seg.set(noAir() ? 'out' : 'in')); st.on('film', compare); st.on('scene', compare); for (const e of ['result', 'unit'] as const) st.on(e, words); seg.set(noAir() ? 'out' : 'in'); compare();
   return () => { if (taken) air('in'); };
 }
