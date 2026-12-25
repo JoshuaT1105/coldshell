@@ -14,7 +14,7 @@
 #world .box canvas:focus-visible ~ .cross { opacity: 1; }
 
 /* the two answers: buttons on either side of the globe where there is room, a pair above it where there is not. Pressing one puts it on the globe */
-#world .copy { container: words / inline-size; width: 100%; } #world .acts { width: 100%; }
+#world .copy { container: words / inline-size; width: 100%; } #world .acts { width: 100%; flex-direction: column; align-items: center; flex-wrap: nowrap; }
 #world .cases { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 460px); }
 #world .cases button { display: grid; justify-items: center; align-content: center; min-height: 66px; padding: 9px 12px; border: 0; border-radius: 18px; background: rgb(255 255 255 / .1); color: #fff; cursor: pointer; line-height: 1.3; } #world .cases button:hover { background: rgb(255 255 255 / .18); }
 #world .cases b { font-size: 15px; font-weight: 600; } #world .cases strong { font: 650 28px/1.1 var(--display); font-variant-numeric: tabular-nums; } #world .cases span { display: none; }
@@ -45,7 +45,7 @@
 #world .key i { width: 14px; height: 14px; flex: none; } #world .key .dot { border-radius: 50%; background: var(--zenith); } #world .key .sq { border: 2.5px solid var(--ink-2); }
 
 @media (max-width: 620px) {
-  #world .panel > .base { left: 16px; right: 16px; }
+  body:not(.still) #world .panel > .base { left: 16px; right: 16px; }
   #world .scale { gap: 9px; } #world .scale i { width: 56px; } #world .host .box { height: 340px; } #world .host .spot span { font-size: 14px; }
   #world .picks .seg, #world .picks select { width: 100%; } #world .picks .seg button { flex: 1 1 auto; }
   #world .time { grid-template-columns: 1fr; } #world .now { flex-direction: column; align-items: start; } #world .closer dl { grid-template-columns: 1fr 1fr; justify-content: stretch; }
@@ -53,3 +53,6 @@
 }
 
 body[data-at=world] #backdrop { background: var(--night); }
+@media (max-width: 620px) and (max-height: 720px) { #world .hint { display: none; } }
+.still #world .panel { padding-bottom: 44px; }
+#world.failed .base { visibility: hidden; }

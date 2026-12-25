@@ -27,18 +27,22 @@ export function mount(el: HTMLElement, st: Store) {
   const at = (n: string) => slot('city', n), title = at('title'), lede = at('lede'); title.id = 'city-title'; title.setAttribute('aria-live', 'polite'); title.textContent = 'How much energy could the paint save in Phoenix?'; lede.textContent = WORKING; at('other').textContent = 'In some cities, the paint could cost energy.'; at('other-text').textContent = 'A dark roof soaks up free warmth from the sun, and that helps on cool days.';
   const tip = h('p', { class: 'tip', 'aria-live': 'polite' }), maps = new YearMaps(c => hover(c), true), where = at('acts'), fine = h('p');
   const how = h('p', { class: 'how-to' }, HOW.flat), high = h('p', { class: 'how-to' }, HOW.high); feeds.yearView.on(v => { how.textContent = HOW[v]; el.toggleAttribute('data-sun', v === 'sun'); });
-  const blend = (line: HTMLElement) => h('div', { class: 'read-it' }, line, h('div', { class: 'blend', 'aria-hidden': 'true' }, 'Colder than the air', h('i', { style: `background:linear-gradient(90deg,${[-10, -5, 0, 5, 10, 30].map(css).join(',')})` }), h('span', {}, 'Hotter', h('span', { class: 'wide' }, ' than the air')))), show = h('div', { class: 'show figure' }, maps.el, tip); at('base').append(blend(how));
+  const blend = (line: HTMLElement) => h('div', { class: 'read-it' }, line, h('div', { class: 'blend', 'aria-hidden': 'true' }, h('span', {}, 'Colder', h('span', { class: 'small' }, ' than the air')), h('i', { style: `background:linear-gradient(90deg,${[-10, -5, 0, 5, 10, 30].map(css).join(',')})` }), h('span', {}, 'Hotter', h('span', { class: 'wide' }, ' than the air')))), show = h('div', { class: 'show figure' }, maps.el, tip); at('base').append(blend(how));
   let hover: (cell: number) => void = () => {}, near = false, wake = () => {};
   const page: Page = { title, lede, where, show, maps, tip, fine, onHover: f => { hover = f; } };
-  el.setAttribute('aria-labelledby', 'city-title'); if (feeds.live) at('other-base').append(blend(high)); else at('base').before(show);
-  startEarly(el); whenVisible(el, () => { void setup(el, st, page, () => near).then(f => { wake = f; f(); }).catch(e => { console.error('city', e); where.remove(); show.remove(); title.textContent = 'The city data could not load.'; lede.textContent = 'Check your connection and reload the page.'; }); }, on => { near = on; if (on) wake(); }, '1800px', 'coldshell-next');
+  el.setAttribute('aria-labelledby', 'city-title'); if (feeds.live) at('other-base').append(blend(high)); else { // without motion: the flat pictures, one for each city. On a phone they stand on end
+    const second = new YearMaps(() => {}, true); second.el.removeAttribute('tabindex'); second.el.setAttribute('aria-label', 'Every hour of the year for this paint and for a dark roof.'); page.second = second; at('base').before(show); at('other-base').before(h('div', { class: 'show figure' }, second.el));
+    new ResizeObserver(() => { how.textContent = maps.el.classList.contains('tall') ? 'Each row is one day, from midnight on the left to midnight on the right.' : HOW.flat; }).observe(maps.el);
+  }
+  startEarly(); whenVisible(el, () => { void setup(el, st, page, () => near).then(f => { wake = f; f(); }).catch(e => { console.error('city', e); el.classList.add('failed'); where.remove(); show.remove(); title.textContent = 'The city data could not load.'; lede.textContent = 'Check your connection and reload the page.'; }); }, on => { near = on; if (on) wake(); }, '1800px', 'coldshell-next');
+  addEventListener('coldshell-next', () => { near = el.getBoundingClientRect().top < innerHeight + 1800; }, { once: true }); // begun early, it answers once and then rests until the reader is near
 }
 /** The year is worked out while the reader is still in the first sections, before the search needs the solver, so that it is there when they arrive. */
-function startEarly(el: HTMLElement) {
+function startEarly() {
   const go = () => { if (document.body.dataset.at === 'light' && scrollY < innerHeight / 2) return; removeEventListener('coldshell-warm', go); if (!document.body.classList.contains('sheet-open')) dispatchEvent(new Event('coldshell-next')); };
-  addEventListener('coldshell-warm', go); void el;
+  addEventListener('coldshell-warm', go);
 }
-interface Page { title: HTMLElement; lede: HTMLElement; where: HTMLElement; show: HTMLElement; maps: YearMaps; tip: HTMLElement; fine: HTMLElement; onHover: (f: (cell: number) => void) => void }
+interface Page { title: HTMLElement; lede: HTMLElement; where: HTMLElement; show: HTMLElement; maps: YearMaps; second?: YearMaps; tip: HTMLElement; fine: HTMLElement; onHover: (f: (cell: number) => void) => void }
 
 async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boolean) {
   const [meta, grid] = await Promise.all([data('climate/cities.json').then(r => r.json()) as Promise<{ cities: City[] }>, data('city-grid.json').then(r => r.json()) as Promise<Grid>]);
@@ -157,15 +161,14 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     if (me !== wish()) return; // superseded while solving
     const c0 = count(y0), cd = count(yd);
     answer(q, dk, pq); shown = { q, a: byCell(y0, q), b: byCell(yd, q) };
-    page.maps.set(0, shown.a, [h('b', {}, 'This paint'), h('span', {}, `up to ${n0(c0.n)} of 8,760 hours colder than the air`)]);
-    page.maps.set(1, shown.b, [h('b', {}, 'Dark roof'), h('span', {}, `${n0(cd.n)} hours`)]);
-    page.maps.el.classList.add('ready');
+    const both = (m: YearMaps, a: Float32Array, b: Float32Array, na: number, nb: number) => { m.set(0, a, [h('b', {}, 'This paint'), h('span', {}, `Colder than the air for up to ${n0(na)} of 8,760 hours`)]); m.set(1, b, [h('b', {}, 'Dark roof'), h('span', {}, `Colder than the air for ${n0(nb)} hours`)]); m.el.classList.add('ready'); };
+    both(page.maps, shown.a, shown.b, c0.n, cd.n);
     const yearOf = (p: Place, a: Float32Array, b: Float32Array): Year => ({ name: p.c.name, lat: p.c.lat, lon: p.c.lon, mine: byCell(a, p), dark: byCell(b, p), cold: [count(a).n, count(b).n] }), first = yearOf(q, y0, yd), had = feeds.city.value;
     const tell = (b: Year | null, off: number) => feeds.city.set({ a: first, b, describe: (w, c) => { const y = w === 'a' || !b ? first : b, o = w === 'a' || !b ? q.offset : off; return [`${y.name}, ${dayName(Math.floor(c / 24))}, ${clock(c % 24, o % 1 !== 0)}`, `This paint: ${signed(y.mine[c])}`, `Dark roof: ${signed(y.dark[c])}`]; } });
     feeds.cityBusy = false; tell(had?.b && had.b.name !== first.name ? had.b : null, 0);
     if (st.coarse && had?.b) return; // the other city waits for the full solve
     { const o = await place(across()), [z0, zd, ok, ...oq] = await Promise.all([year(o, k0), year(o, dark), days(o, dark, S.ac), days(o, k0, S.ac), days(o, k1, S.ac), days(o, white(false), S.ac), days(o, white(true), S.ac)]); if (me !== wish()) return;
-      const p = phrase(o, ok, oq); slot('city', 'other').textContent = p.title; slot('city', 'other-text').textContent = p.lede; tell(yearOf(o, z0, zd), o.offset); }
+      const p = phrase(o, ok, oq); slot('city', 'other').textContent = p.title; slot('city', 'other-text').textContent = p.lede; const y = yearOf(o, z0, zd); tell(y, o.offset); if (page.second) both(page.second, y.mine, y.dark, y.cold[0], y.cold[1]); }
     if (st.coarse) return; // the sheet cannot be open during a drag, and the full solve follows
 
     /* the sheet */
@@ -292,9 +295,9 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     let lost = false;
     do {
       again = false; const id = S.city;
-      try { await draw(); if (!lost) say(''); lost = false; void care().catch(e => console.error('city care', e)); } catch (e) {
+      try { await draw(); el.classList.remove('nodata'); if (!lost) say(''); lost = false; void care().catch(e => console.error('city care', e)); } catch (e) {
         console.error('city', e); const seen = shown?.q.c, name = cities.find(c => c.id === id)!.name;
-        if (!seen) { page.lede.textContent = ''; say(`${name} could not load. Check your connection and pick it again.`); }
+        if (!seen) { el.classList.add('nodata'); page.lede.textContent = ''; say(`${name} could not load. Check your connection and pick it again.`); }
         else if (seen.id === id) say('These numbers could not be updated, so they may belong to an earlier recipe. Reload the page if this message stays.');
         else { say(`${name} could not load, so this is still ${seen.name}. Check your connection and pick it again.`); if (S.city === id) { S.city = seen.id; pick.set(seen.id); markRank(); lost = true; } again = true; }
       }

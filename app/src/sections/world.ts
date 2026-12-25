@@ -29,7 +29,8 @@ const HOME = 38;
 /** The page is laid out at once, so nothing moves later. Data, globe and solver start when the section comes near the screen. */
 export function mount(el: HTMLElement, st: Store) {
   const w = layout(el, st);
-  whenVisible(el, () => { void w.load().catch(e => { console.error('world', e); slot('world', 'title').textContent = 'The world map could not load.'; slot('world', 'lede').textContent = 'The climate data did not arrive. Check your connection and reload the page.'; slot('world', 'case').replaceChildren(); }); }, on => w.near(on), '1000px', 'coldshell-next');
+  whenVisible(el, () => { void w.load().catch(e => { console.error('world', e); el.classList.add('failed'); slot('world', 'title').textContent = 'The world map could not load.'; slot('world', 'lede').textContent = 'The climate data did not arrive. Check your connection and reload the page.'; slot('world', 'case').replaceChildren(); }); }, on => w.near(on), '1000px', 'coldshell-next');
+  addEventListener('coldshell-next', () => { if (el.getBoundingClientRect().top > innerHeight + 1000) w.near(false); }, { once: true }); // begun early, it answers once and then rests until the reader is near
 }
 
 function layout(el: HTMLElement, st: Store) {
