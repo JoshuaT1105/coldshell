@@ -1,7 +1,7 @@
 import './light.css';
 import { airOf, pvcOf, type FillerId, type Film, type Recipe } from '../core/types.ts';
 import { encode, type Store } from '../store.ts';
-import { h, s, segmented, whenVisible } from '../ui/dom.ts';
+import { closer, h, s, segmented, whenVisible } from '../ui/dom.ts';
 import { FILLERS } from '../ui/recipe.ts';
 import GrainWorker from './light-grains.ts?worker';
 import { frameFor, type GrainBlock, type GrainJob } from './light-grains.ts';
@@ -9,8 +9,7 @@ import { grainKey, heat, hundred, trace, type Heat, type LightData } from './lig
 import { drawFlat, flatFrame } from './light-flat.ts';
 import type { Frame, Stage, ViewName } from './light-scene.ts';
 
-const NAMES: { id: ViewName; name: string }[] = [{ id: 'roof', name: 'Roof' }, { id: 'coat', name: 'Coat' }, { id: 'grains', name: 'Grains' }];
-const count = (n: number, exact: number, one: string, many: string) => n === 1 ? `1 ${one}` : n > 1 ? `${n} ${many}` : exact > 5e-4 ? `fewer than 1 ${one}` : `none ${many}`;
+const VIEWS: ViewName[] = ['roof', 'coat', 'grains'];
 /** Lengths from nanometres to metres, in one or two digits. */
 const length = (um: number) => um >= 1e6 ? `${+(um / 1e6).toPrecision(2)} m` : um >= 1e4 ? `${+(um / 1e4).toPrecision(2)} cm` : um >= 1000 ? `${+(um / 1000).toPrecision(2)} mm` : um >= .1 ? `${+um.toPrecision(um < 10 ? 2 : 3)} µm` : `${Math.round(um * 1000)} nm`;
 
@@ -22,46 +21,39 @@ export function mount(el: HTMLElement, st: Store) {
   const tags = h('div', { class: 'tags', 'aria-hidden': 'true' }), scaleText = h('span'), scaleBar = h('i'), scale = h('div', { class: 'scale' }, scaleText, scaleBar);
   const bars = s('path', { fill: 'currentColor' }), pause = h('button', { type: 'button', class: 'pause', onclick: () => calm(!still) }, s('svg', { viewBox: '0 0 20 20', width: 20, height: 20, 'aria-hidden': 'true' }, bars));
   const view = h('div', { class: 'view' }, canvas, tags, scale, pause);
-  // short pieces of the lines in the picture, so that the sentences double as its key
-  const swatch = (kind: string, d: string) => s('svg', { class: `line ${kind}`, viewBox: '0 0 26 14', width: 26, height: 14, 'aria-hidden': 'true' }, s('path', { d }));
-  const seg = segmented('Zoom level', NAMES, 'coat', v => go(v)), n100 = h('span'), rest = h('span'), up = h('span'), down = h('span');
-  const day = h('b', {}, n100, swatch('sunlight', 'M2 12 9 2l5 9 4-7 6 8'), rest), dark = h('b', { hidden: true }, 'No sunlight now, so the paint only has to lose heat.');
-  const said = h('p', { class: 'said' }, day, dark, h('span', { class: 'warm' }, 'In the model the paint sends out ', swatch('heat', 'M2 7c3-7 5-7 8 0s5 7 8 0 4-6 6-3'), up, ' of heat and the sky sends ', swatch('back', 'M2 7h22'), down, ' back.'));
-  const how = h('details', { class: 'how' }, h('summary', {}, 'How this picture is made'), h('p', {}, 'In the Coat view each bright line is 10 W/m² of sunlight or heat. Darker paint means less sunlight gets that deep. Grains are drawn from the recipe’s size range, in simplified shapes. Light paths are statistical traces from the model, not hits on the drawn grains.'));
-  let kept: number | null = null; // the air this recipe had before it was taken out
-  const airSeg = segmented('Air pockets', [{ id: 'in', name: 'In' }, { id: 'out', name: 'Taken out' }], 'in', v => { const r = structuredClone(st.recipe); if (v === 'out') { kept = r.air === 0 ? null : r.air; r.air = 0; } else r.air = kept; st.setRecipe(r); }), airNote = h('p', { 'aria-live': 'polite' });
-  const strip = h('div', { class: 'strip' }, h('div', { class: 'zoom' }, seg.el, how), said, h('div', { class: 'air' }, h('b', { 'aria-hidden': 'true' }, 'Air pockets'), airSeg.el, airNote));
-  el.append(sky, view, strip);
-  document.addEventListener('pointerdown', e => { if (how.open && !how.contains(e.target as Node)) how.open = false; });
-  how.addEventListener('keydown', e => { if (e.key === 'Escape') { how.open = false; how.querySelector('summary')!.focus(); } });
+  // one step of the story per screen of scrolling: the house, then its paint, then single grains
+  const how = closer('How this picture is made', [h('p', {}, 'The house, the paint and the grains are one scene at true scale. In the close view of the paint, each bright line is 10 W/m² of sunlight or heat, and darker paint means less sunlight gets that deep.'), h('p', {}, 'Grains are drawn from the recipe’s size range, in simplified shapes. Light paths are statistical traces from the model, not hits on the drawn grains.'), h('p', {}, 'Yellow and orange lines are sunlight. Pink lines are heat: strong pink leaves the paint and pale pink comes down from the sky.')], 'How this picture is made');
+  const raysHead = h('h2'), raysText = h('p'), airHead = h('h2', { 'aria-live': 'polite' }), airText = h('p');
+  let kept: number | null = null, taken = false; // the air this recipe had before it was taken out here
+  const air = (v: 'in' | 'out') => { const r = structuredClone(st.recipe); if (v === 'out') { kept = r.air === 0 ? null : r.air; r.air = 0; taken = true; } else { r.air = kept; taken = false; } st.setRecipe(r); go(v === 'out' ? 'coat' : 'grains'); };
+  const airSeg = segmented('Air pockets', [{ id: 'in', name: 'Air in' }, { id: 'out', name: 'Air out' }], 'in', v => air(v as 'in' | 'out'));
+  const hero = el.closest<HTMLElement>('.hero')!, lead = hero.querySelector<HTMLElement>('.lead')!;
+  lead.append(h('div', { class: 'step', inert: true }, raysHead, raysText, h('div', { class: 'acts' }, how.button)), h('div', { class: 'step', inert: true }, airHead, airText, h('div', { class: 'acts' }, airSeg.el)));
+  const steps = [...lead.querySelectorAll<HTMLElement>('.step')]; let step = 0;
+  el.append(sky, view); hero.append(how.sheet);
 
-  let stage: Stage | null = null, flat: HTMLCanvasElement | null = null, light: LightData | null = null, hq: Heat = heat(st), block: GrainBlock | null = null, visible = false, intro = 0, wanted: ViewName = 'roof';
+  let stage: Stage | null = null, flat: HTMLCanvasElement | null = null, light: LightData | null = null, hq: Heat = heat(st), block: GrainBlock | null = null, visible = false, wanted: ViewName = 'roof';
   const run = () => stage?.run(visible && !document.hidden);
   document.addEventListener('visibilitychange', run);
 
   // ---- words
-  const words = () => {
-    const w = (v: number) => `${Math.round(v)} W/m²`;
-    const n = hundred(st.film);
-    n100.textContent = 'Of 100 rays of '; rest.textContent = `sunlight, ${n.leave} leave, ${count(n.absorbed, n.share.absorbed, 'is absorbed', 'are absorbed')}, ${count(n.roof, n.share.roof, 'reaches the roof', 'reach the roof')}.`;
-    day.hidden = hq.sun <= 0; dark.hidden = !day.hidden; up.textContent = w(hq.up); down.textContent = `${Math.round(hq.down)}`;
-    el.classList.toggle('night', hq.sun <= 0);
-  };
-
-  // ---- the air switch: what the same recipe does with its air pockets, and without them
   const leaves = (f: Film) => hundred(f).leave, noAir = () => airOf(st.recipe) < .005;
-  let other = { key: '', n: 0 }, airWait = 0;
-  const airWords = () => {
-    const out = noAir(), known = other.key === encode(st.recipe) && !st.coarse, now = leaves(st.film), small = known && Math.abs(other.n - now) < 2;
-    const t = hq.sun <= 0 ? 'Air pockets send sunlight back, so they matter by day.'
-      : small ? `Air makes little difference to this recipe: about ${now} of 100 rays leave either way.`
-      : out ? `${known ? `With air, ${other.n} of 100 rays would leave. ` : ''}Now binder fills the gaps, so ${known && other.n < now ? 'less' : 'more'} light slips through.`
-      : 'Light bounces most where a grain touches air. Take the air out and watch.';
-    if (airNote.textContent !== t) airNote.textContent = t;
+  const put = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t; };
+  const words = () => {
+    const day = hq.sun > 0, n = leaves(st.film), d = st.result.surfaceC - st.scene.w.airC, out = noAir();
+    el.classList.toggle('night', !day);
+    put(raysHead, day ? `${n} of 100 rays bounce back out.` : 'At night, it only loses heat.');
+    put(raysText, day ? 'Every bright line is sunlight, traced through the paint by our solver.' : `The paint sends out ${Math.round(hq.up)} W/m² of heat, and the sky sends ${Math.round(hq.down)} back.`);
+    const known = other.key === encode(st.recipe) && !st.coarse, small = known && Math.abs(other.n - n) < 2;
+    put(airHead, !day ? 'Trapped air works by day.' : small ? 'Air matters little here.' : out ? 'Without air, it fails.' : 'The secret is trapped air.');
+    put(airText, !day ? 'Air pockets send sunlight back. Try the summer noon weather.' : small ? `About ${n} of 100 rays leave this recipe either way.`
+      : out ? `Now ${n} of 100 rays bounce back, and the model puts the roof ${st.delta(Math.abs(d))} ${d > 0 ? 'hotter' : 'colder'} than the air.` : 'Light bounces wherever a grain of shell meets a pocket of air. Take the air out and see.');
   };
-  const compare = () => { clearTimeout(airWait); if (st.coarse || !visible || other.key === encode(st.recipe)) { airWords(); return; } airWait = window.setTimeout(async () => {
+  // what the same recipe does with its air pockets, and without them
+  let other = { key: '', n: 0 }, airWait = 0;
+  const compare = () => { clearTimeout(airWait); if (st.coarse || !visible || other.key === encode(st.recipe)) { words(); return; } airWait = window.setTimeout(async () => {
     const r = structuredClone(st.recipe), key = encode(r); r.air = noAir() ? null : 0;
-    try { const f = await st.engine.solve(r); if (key === encode(st.recipe)) { other = { key, n: leaves(f) }; airWords(); } } catch (e) { console.error('light', e); }
+    try { const f = await st.engine.solve(r); if (key === encode(st.recipe)) { other = { key, n: leaves(f) }; words(); } } catch (e) { console.error('light', e); }
   }, 250); };
 
   // ---- labels that follow the scene
@@ -101,7 +93,7 @@ export function mount(el: HTMLElement, st: Store) {
       const x = 16, a = edgeAt(0, x, f.umPerPx), b = edgeAt(-T, x, f.umPerPx), m = (a + b) / 2 - 14; rule.style.transform = `translate(${x}px, ${a.toFixed(1)}px)`; rule.style.height = `${Math.max(4, b - a).toFixed(1)}px`;
       tPaint.at(x + 18, m, m > leadBottom + 8); tClay.at(x, Math.min(vh - 40, b + 14), vh - b > 44); rule.classList.toggle('on', a > leadBottom);
       const y = Math.max(leadBottom + 8, a - vh * .30); tSun.at(vw - tSun.w - 14, leadRight > vw - tSun.w - 40 ? y : Math.max(150, y - 60), sun && vw >= 600);
-      tUp.at(vw * (vw < 600 ? .04 : .30), y, vw >= 600); tDown.at(vw * .30 + tUp.w + 10, y, vw >= 600);
+      tUp.at(vw * (vw < 600 ? .04 : .30), y, vw >= 600); tDown.at(0, 0, false);
     } else { tPaint.at(0, 0, false); tClay.at(0, 0, false); tSun.at(0, 0, false); tUp.at(0, 0, false); tDown.at(0, 0, false); }
     if (!coat) rule.classList.remove('on');
     if (roof) { const [x, y] = S.project(0, 0, 0); tSkin.at(Math.min(vw - tSkin.w - 10, x - tSkin.w * .3), y + 16, true); } else tSkin.at(0, 0, false);
@@ -119,12 +111,11 @@ export function mount(el: HTMLElement, st: Store) {
   const texts = () => { tPaint.text(`Paint, ${Math.round(st.recipe.thickness)} µm`); tClay.text('Clay roof tile'); tSun.text('Sunlight in, sunlight out'); tUp.text('Heat leaving'); tDown.text('Heat from the sky'); tSkin.text(`Paint coat, ${(st.recipe.thickness / 1000).toFixed(2).replace(/0$/, '')} mm thick`); };
 
   // ---- layout
-  const lead = el.parentElement!.querySelector<HTMLElement>('.lead');
   const layout = () => {
     const a = view.getBoundingClientRect(); vw = a.width; vh = a.height; leadBottom = 0; leadRight = 0;
-    lead?.querySelectorAll('h1, p').forEach(n => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); leadBottom = Math.max(leadBottom, b.bottom - a.top); leadRight = Math.max(leadRight, b.right - a.left); });
+    steps[step].querySelectorAll('h1, h2, p, .acts').forEach(n => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); leadBottom = Math.max(leadBottom, b.bottom - a.top); leadRight = Math.max(leadRight, b.right - a.left); });
     view.style.setProperty('--lead', `${Math.ceil(leadBottom)}px`); mask();
-    stage?.layout([-400, -400, leadRight + 6, leadBottom + 4], Math.min(.66, Math.max(document.body.classList.contains('sheet-open') && vw <= 620 ? .2 : .36, (leadBottom + 26) / vh))); redrawFlat();
+    stage?.layout([-400, -400, leadRight + 6, leadBottom + 4], Math.min(.66, Math.max(document.body.classList.contains('sheet-open') && vw <= 620 ? .2 : .34, (leadBottom + 26) / vh))); redrawFlat();
   };
   const redrawFlat = () => {
     if (!flat || !light) return; drawFlat(flat, light, hq, Math.min(.6, (leadBottom + 30) / vh), [0, 0, leadRight, leadBottom], tint(), clear()); flat.classList.add('on');
@@ -139,7 +130,7 @@ export function mount(el: HTMLElement, st: Store) {
   let tracing = false, wait = 0, again = false;
   const retrace = async () => {
     if (tracing) { again = true; return; } tracing = true;
-    do { again = false; try { const film = st.film, d = await trace(st, st.recipe, film, st.coarse || !light, () => again); if (!d) continue; light = d; stage?.light(d); if (d.draft && !st.coarse) again = true; words(); redrawFlat(); startIntro(); } catch (e) { console.error('light', e); } } while (again);
+    do { again = false; try { const film = st.film, d = await trace(st, st.recipe, film, st.coarse || !light, () => again); if (!d) continue; light = d; stage?.light(d); if (d.draft && !st.coarse) again = true; words(); redrawFlat(); } catch (e) { console.error('light', e); } } while (again);
     tracing = false;
   };
   const refresh = () => { clearTimeout(wait); wait = window.setTimeout(() => void retrace(), st.coarse ? 0 : 140); };
@@ -152,12 +143,17 @@ export function mount(el: HTMLElement, st: Store) {
     maker.postMessage({ id: ++job, recipe: r, air: airOf(r), frame: frameFor(r) } satisfies GrainJob);
   };
 
-  function go(v: ViewName, instant = false) { clearTimeout(intro); intro = -1; wanted = v; seg.set(v); stage?.view(v, instant); }
-  /** Opens on the house, then dives into its paint. Any choice by the visitor cancels it. */
-  function startIntro() { if (intro || !stage || !light || still) return; intro = window.setTimeout(() => go('coat'), 1700); }
+  function go(v: ViewName, instant = false) { wanted = v; stage?.view(v, instant); }
+  /** The picture is pinned while the section scrolls. Each screen of scrolling is one step. */
+  const scroll = () => {
+    const r = hero.getBoundingClientRect(), n = Math.min(steps.length - 1, Math.max(0, Math.floor(-r.top / innerHeight + .55))); if (r.bottom < 0 && taken) { air('in'); step = -1; }
+    if (n === step) return; step = n; steps.forEach((q, i) => { q.classList.toggle('on', i === n); q.inert = i !== n; }); document.body.classList.toggle('past-title', n > 0);
+    go(n === 2 && noAir() ? 'coat' : VIEWS[n]); layout();
+  };
+  addEventListener('scroll', scroll, { passive: true });
 
   /** One switch for the pause button and the system setting: a still picture that keeps answering every change. */
-  function calm(on: boolean) { still = on; if (on && intro > 0) { clearTimeout(intro); intro = -1; } bars.setAttribute('d', on ? 'M5 2.5v15l13-7.5z' : 'M4 3h4.5v14H4zM11.5 3H16v14h-4.5z'); pause.setAttribute('aria-label', on ? 'Play the animation' : 'Pause the animation'); pause.title = on ? 'Play' : 'Pause'; stage?.calm(on); }
+  function calm(on: boolean) { still = on; bars.setAttribute('d', on ? 'M5 2.5v15l13-7.5z' : 'M4 3h4.5v14H4zM11.5 3H16v14h-4.5z'); pause.setAttribute('aria-label', on ? 'Play the animation' : 'Pause the animation'); pause.title = on ? 'Play' : 'Pause'; stage?.calm(on); }
   calm(still); calmer.addEventListener('change', () => calm(calmer.matches));
 
   // ---- gentle turning; vertical swipes keep scrolling the page
@@ -169,24 +165,24 @@ export function mount(el: HTMLElement, st: Store) {
 
   st.on('recipe', () => { airSeg.set(noAir() ? 'out' : 'in'); texts(); stage?.thickness(st.recipe.thickness); setTimeout(makeGrains, 60); });
   st.on('film', () => { look(); refresh(); words(); compare(); });
-  const onHeat = () => { hq = heat(st); stage?.heat(hq); words(); airWords(); redrawFlat(); }; st.on('result', onHeat); st.on('scene', words);
+  const onHeat = () => { hq = heat(st); stage?.heat(hq); words(); redrawFlat(); }; st.on('result', onHeat); st.on('scene', words);
 
-  airSeg.set(noAir() ? 'out' : 'in'); airWords(); texts(); words(); refresh(); layout();
+  airSeg.set(noAir() ? 'out' : 'in'); texts(); words(); refresh(); scroll(); layout();
   new ResizeObserver(() => { stage?.resize(); layout(); pickGrains(); }).observe(view);
-  if (lead) new ResizeObserver(layout).observe(lead);
+  new ResizeObserver(layout).observe(lead);
   void document.fonts?.ready.then(() => { layout(); [tPaint, tClay, tSun, tUp, tDown, tSkin].forEach(t => { t.w = t.e.offsetWidth; }); });
 
   whenVisible(el, () => {
     const boot = /[?&]flat\b/.test(location.search) ? Promise.reject(new Error('flat view asked for')) : import('./light-scene.ts').then(m => m.createStage(canvas, still, labels));
     boot.then(t => {
-      stage = t; t.calm(still); if (!still || intro) { seg.set(wanted); t.view(wanted, true); } t.resize(); layout(); look(); onHeat(); if (light) { t.light(light); startIntro(); } makeGrains(); run();
+      stage = t; t.calm(still); t.view(wanted, true); t.resize(); layout(); look(); onHeat(); if (light) t.light(light); makeGrains(); run();
       canvas.classList.add('on');
-    }).catch(e => { if (!/[?&]flat\b/.test(location.search)) console.warn('3D view unavailable, drawing the flat one.', e); strip.classList.add('solo'); pause.remove();
+    }).catch(e => { if (!/[?&]flat\b/.test(location.search)) console.warn('3D view unavailable, drawing the flat one.', e); pause.remove();
       flat = h('canvas', { role: 'img', 'aria-label': 'Cross-section of the paint on a clay roof tile, with sunlight scattering inside it and heat rising from it.' }); canvas.replaceWith(flat); layout(); redrawFlat(); });
   }, on => { visible = on; run(); if (on) compare(); }, '80px');
 
   (window as unknown as { coldshellStage: unknown }).coldshellStage = {
-    view: (name: ViewName, instant = false) => { if (NAMES.some(n => n.id === name)) go(name, instant); },
+    view: (name: ViewName, instant = false) => { if (VIEWS.includes(name)) go(name, instant); },
     orbit: (dx: number, dy = 0) => stage?.orbit(dx, dy), quality: (q: number) => stage?.quality(q), pause: (on: boolean) => calm(on),
     info: () => ({ view: stage?.current, triangles: stage?.triangles, drawCalls: stage?.drawCalls, frameMs: stage?.frameMs, grains: stage?.grainCount, umPerPx: shown, light: light && { leave: light.leave, absorbed: light.absorbed, roof: light.roof, share: light.share, rays: light.rays.length, ghosts: light.ghosts.length, draft: light.draft }, heat: hq, flat: !!flat }),
   };

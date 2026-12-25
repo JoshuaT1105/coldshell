@@ -22,30 +22,34 @@
 <a class="skip" href="#light">Skip to the lab</a>
 <a class="skip" href="#recipe">Skip to the paint recipe</a>
 <header class="top">
-  <a class="logo" href="#light" aria-label="Coldshell, back to top"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M16 2c6 0 11 9 11 16a11 11 0 0 1-22 0C5 11 10 2 16 2z" fill="#fff"/><circle cx="16" cy="18" r="5.5" fill="#ffb800"/></svg>Coldshell</a>
-  <nav aria-label="Sections"><a href="#light">Light</a><a href="#shell">Shell</a><a href="#spectrum">Spectrum</a><a href="#search">Search</a><a href="#world">World</a><a href="#city">City</a><a href="#proof">Proof</a><a href="#colour">Colour</a></nav>
+  <a class="logo" href="#light" aria-label="Coldshell, back to top"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M16 2c6 0 11 9 11 16a11 11 0 0 1-22 0C5 11 10 2 16 2z" fill="#0b57d0"/><circle cx="16" cy="18" r="5.5" fill="#ffb800"/></svg>Coldshell</a>
+  <nav aria-label="Sections"><a href="#light">Overview</a><a href="#shell">Eggshell</a><a href="#search">Search</a><a href="#world">World</a><a href="#city">Cities</a><a href="#proof">Proof</a></nav>
+  <button type="button" class="btn solid small" data-design>Design your paint</button>
 </header>
-<div class="shell">
-  <main>
-    <section id="light" class="hero" aria-labelledby="verdict">
+<main>
+  <section id="light" class="hero" aria-labelledby="verdict">
+    <div class="pin">
       <div class="stage" id="stage"></div>
       <div class="lead">
-        <h1 id="verdict" aria-live="polite">Paint made from eggshell can stay colder than the air in full sun.</h1>
-        <p id="verdict-sub">A simulator for roof paint made from waste eggshell. Change the recipe and see what happens.</p>
-        <p id="verdict-note"></p>
+        <div class="step on">
+          <h1 id="verdict" aria-live="polite">Eggshell paint could stay colder than the air.</h1>
+          <p id="verdict-sub">In full noon sun. Made from waste shell, and tested in a simulator that runs right here.</p>
+          <div class="acts"><button type="button" class="btn solid" data-design>Design your paint</button></div>
+          <p id="verdict-note" class="fine"></p>
+        </div>
       </div>
-    </section>
-    <section id="shell"></section>
-    <section id="spectrum"></section>
-    <section id="search"></section>
-    <section id="world"></section>
-    <section id="city"></section>
-    <section id="proof"></section>
-    <section id="colour"></section>
-    <footer id="footer"></footer>
-  </main>
-  <aside id="recipe" tabindex="-1" aria-label="Paint recipe"></aside>
-</div>
+    </div>
+  </section>
+  <section id="shell"></section>
+  <section id="spectrum"></section>
+  <section id="search"></section>
+  <section id="world"></section>
+  <section id="city"></section>
+  <section id="colour"></section>
+  <section id="proof"></section>
+  <footer id="footer"></footer>
+</main>
+<aside id="recipe" tabindex="-1" aria-label="Paint recipe"></aside>
 <noscript><p style="padding:2rem">Coldshell runs its physics in your browser, so it needs JavaScript.</p></noscript>
 <script type="module" src="/src/main.ts"></script>
 </body>

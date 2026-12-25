@@ -31,16 +31,19 @@ export function mountRecipe(el: HTMLElement, st: Store) {
   const get = (id: FillerId, r = st.recipe) => r.fillers.find(f => f.id === id)!;
   const sync: (() => void)[] = [];
 
-  const barName = h('span'), barVal = h('b', { class: 'num' });
-  const bar = h('button', { type: 'button', class: 'sheet-bar', 'aria-expanded': 'false', onclick: () => { const o = el.classList.toggle('open'); document.body.classList.toggle('sheet-open', o); bar.setAttribute('aria-expanded', String(o)); barBtn.textContent = o ? 'Close' : 'Edit recipe'; } }, h('div', {}, barVal, barName));
-  const barBtn = h('i', {}, 'Edit recipe'); bar.append(barBtn);
+  const barName = h('span'), barVal = h('b', { class: 'num' }), barBtn = h('i', {}, 'Edit recipe');
+  // the drawer is not modal: the page behind it stays live, so each change can be watched
+  const open = (o: boolean) => { el.classList.toggle('open', o); document.body.classList.toggle('sheet-open', o); bar.setAttribute('aria-expanded', String(o)); barBtn.textContent = o ? 'Done' : 'Edit recipe'; body.inert = !o; };
+  const bar = h('button', { type: 'button', class: 'sheet-bar', 'aria-expanded': 'false', onclick: () => open(!el.classList.contains('open')) }, h('div', {}, barVal, barName), barBtn);
+  const body = h('div', { class: 'drawer' });
+  el.addEventListener('keydown', e => { if (e.key === 'Escape' && el.classList.contains('open')) { open(false); bar.focus(); } });
 
   const preset = h('select', { id: 'preset', 'aria-label': 'Start from a recipe', onchange: () => { const p = PRESETS.find(q => q.id === preset.value); if (p) st.setRecipe(fromPreset(p.r)); } }, h('option', { value: '' }, 'Your own recipe'), ...PRESETS.map(p => h('option', { value: p.id }, p.name)));
   sync.push(() => { const k = encode(st.recipe); preset.value = PRESETS.find(p => encode(fromPreset(p.r)) === k)?.id ?? ''; });
 
   const val = { d: h('dd'), r: h('dd'), p: h('dd'), e: h('dd') };
   const powerName = h('dt');
-  const read = h('dl', { class: 'read' }, h('div', {}, val.d, h('dt', {}, 'roof against the air, in the model')), h('div', {}, val.p, powerName), h('div', {}, val.r, h('dt', {}, 'of sunlight reflected')), h('div', {}, val.e, h('dt', {}, 'heat glow through the sky’s gap; 1 is perfect')));
+  const read = h('dl', { class: 'read' }, h('div', {}, val.d, h('dt', {}, 'against the air, in the model')), h('div', {}, val.p, powerName), h('div', {}, val.r, h('dt', {}, 'of sunlight reflected')), h('div', {}, val.e, h('dt', {}, 'heat glow, where 1 is perfect')));
   const scene = segmented('Weather', SCENES.map(q => ({ id: q.id, name: q.name })), st.scene.id, id => st.setScene(SCENES.find(q => q.id === id)!));
   const unit = segmented('Temperature unit', [{ id: 'C', name: '°C' }, { id: 'F', name: '°F' }], st.unit, u => st.setUnit(u as 'C' | 'F'));
 
@@ -66,16 +69,18 @@ export function mountRecipe(el: HTMLElement, st: Store) {
   sync.push(() => { badLink.hidden = !st.badLink; badLink.textContent = st.badLink ? 'That recipe link is damaged, so it was not used.' : ''; if (!first) st.badLink = false; first = false; });
   const share_ = h('button', { type: 'button', class: 'btn', onclick: async () => { const u = `${location.href.split('#')[0]}#r-${encode(st.recipe)}`; try { await navigator.clipboard.writeText(u); share_.textContent = 'Link copied'; } catch { history.replaceState(null, '', u); share_.textContent = 'Link is in the address bar'; } setTimeout(() => { share_.textContent = 'Copy link to this recipe'; }, 2500); } }, 'Copy link to this recipe');
 
-  el.append(bar, h('h2', {}, 'Paint recipe'), badLink, preset, read, h('div', { class: 'weather' }, h('b', { 'aria-hidden': 'true' }, 'Weather'), scene.el), share('calcite'), size('calcite'), share('glass'), size('glass'), thick.el, binder,
-    h('details', {}, h('summary', {}, 'Other pigments'), share('barite'), size('barite'), share('rutile'), size('rutile'), share('iron'), size('iron')),
-    h('details', {}, h('summary', {}, 'Structure and roof'), air.el, imp.el, roof.el),
-    unit.el, h('div', {}, share_));
+  body.append(h('h2', {}, 'Your paint'), badLink, preset, read, share('calcite'), size('calcite'), thick.el, h('div', { class: 'weather' }, h('b', { 'aria-hidden': 'true' }, 'Weather'), scene.el),
+    h('details', {}, h('summary', {}, 'Mix in something else'), share('glass'), size('glass'), share('barite'), size('barite'), share('rutile'), size('rutile'), share('iron'), size('iron'), binder),
+    h('details', {}, h('summary', {}, 'Air, shell colour and roof'), air.el, imp.el, roof.el),
+    h('div', { class: 'ends' }, unit.el, share_));
+  el.append(bar, body); open(false); if (st.badLink) open(true);
   const show = () => {
     const d = st.result.surfaceC - st.scene.w.airC, z = +(Math.abs(d) * (st.unit === 'F' ? 1.8 : 1)).toFixed(1) === 0, t = `${z ? '' : d > 0 ? '+' : '\u2212'}${st.delta(Math.abs(d))}`;
-    val.d.textContent = t; const w = Math.round(st.result.power); val.p.textContent = `${Math.abs(w)}\u00a0W/m²`; powerName.textContent = w < 0 ? 'heating at air temperature' : 'cooling power at air temperature';
+    val.d.textContent = t; const w = Math.round(st.result.power); val.p.textContent = `${Math.abs(w)}\u00a0W/m²`; powerName.textContent = w < 0 ? 'heating power' : 'cooling power';
     if (st.film) { val.r.textContent = `${(st.film.rSolar * 100).toFixed(1)}%`; val.e.textContent = st.film.window.toFixed(2); }
-    barVal.textContent = `${t} against air`; barName.textContent = st.film ? `${(st.film.rSolar * 100).toFixed(1)}% of sunlight reflected` : '';
+    barVal.textContent = `${t} against air`; barName.textContent = st.film ? `${(st.film.rSolar * 100).toFixed(1)}% of sunlight sent back` : '';
   };
   const all = () => sync.forEach(f => f());
   st.on('recipe', all); st.on('result', show); st.on('film', show); st.on('unit', () => { unit.set(st.unit); show(); }); st.on('scene', () => scene.set(st.scene.id)); all();
+  return () => { open(true); preset.focus({ preventScroll: true }); };
 }

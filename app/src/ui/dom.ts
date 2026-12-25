@@ -36,6 +36,16 @@ export function segmented<T extends string>(label: string, items: { id: T; name:
   set(value);
   return { el: h('div', { class: 'seg', role: 'group', 'aria-label': label }, ...btns), set };
 }
+/** The second layer of the page. The story stays short; the working, tables and sources open in a sheet over it. */
+export function closer(title: string, kids: Kid[], label = 'Look closer') {
+  const shut = h('button', { type: 'button', class: 'shut', 'aria-label': 'Close', onclick: () => sheet.close() }, s('svg', { viewBox: '0 0 20 20', width: 20, height: 20, 'aria-hidden': 'true' }, s('path', { d: 'M4 4l12 12M16 4L4 16', stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linecap': 'round' })));
+  const sheet = h('dialog', { class: 'closer', 'aria-label': title }, shut, h('div', { class: 'inside' }, h('h2', {}, title), ...kids));
+  // a press that starts and ends on the backdrop closes it; one that drags out of a slider does not
+  let out = false; sheet.addEventListener('pointerdown', e => { out = e.target === sheet; }); sheet.addEventListener('click', e => { if (out && e.target === sheet) sheet.close(); });
+  sheet.addEventListener('close', () => document.body.classList.toggle('sheet-over', !!document.querySelector('dialog[open]')));
+  const button = h('button', { type: 'button', class: 'more', 'aria-haspopup': 'dialog', onclick: () => { document.body.classList.add('sheet-over'); sheet.showModal(); sheet.scrollTop = 0; } }, label, s('svg', { viewBox: '0 0 20 20', width: 22, height: 22, 'aria-hidden': 'true' }, s('circle', { cx: 10, cy: 10, r: 10, fill: 'currentColor' }), s('path', { d: 'M10 5.5v9M5.5 10h9', stroke: '#fff', 'stroke-width': 1.8, 'stroke-linecap': 'round' })));
+  return { button, sheet };
+}
 /** Calls back once the element first comes near the screen, and reports visibility after that. */
 export function whenVisible(el: Element, first: () => void, change?: (on: boolean) => void, margin = '300px') {
   let done = false;

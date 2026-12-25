@@ -13,16 +13,15 @@ async function section(id: string, load: () => Promise<{ mount(el: HTMLElement, 
 function verdict(st: Store) {
   const { w } = st.scene, d = st.result.surfaceC - w.airC, sun = w.sun > 0, r = st.recipe, n = (c: number) => +(st.unit === 'F' ? c * 1.8 : c).toFixed(0), exact = st.delta(Math.abs(d));
   const main = [...r.fillers].sort((a, b) => b.share - a.share)[0], name = main.id === 'calcite' && main.share > 0 ? 'Eggshell paint' : 'This paint';
-  const low = n(-d - NOON_GAP), high = n(-d), where = sun ? ', in full sun' : ' tonight', u = `\u00a0°${st.unit}`;
+  const low = n(-d - NOON_GAP), high = n(-d), where = sun ? '' : ' tonight', u = `\u00a0°${st.unit}`;
   $('verdict').textContent = d >= 1 ? `${name} would run ${n(d)}${u} hotter than the air${where}.`
     : d > (sun ? -2 : -.5) ? `${name} would sit close to the air temperature${where}.`
     : sun ? `${name} could stay ${low >= 1 ? `${low}\u00a0to\u00a0${high}` : `up to ${high}`}${u} colder than the air${where}.` : `${name} could get ${high}${u} colder than the air${where}.`;
-  const flip = d + NOON_GAP, shell = h('a', { href: '#shell' }, 'real shell may be darker');
-  $('verdict-note').replaceChildren(`The model says ${+exact.replace(/[^\d.]/g, '') === 0 ? 'the same as the air' : `${exact} ${d < 0 ? 'colder' : 'hotter'}`}, for a clear sky, ${st.temp(w.airC, 0)} air and an insulated roof.${!sun || d >= 0 ? '' : ` A real cooling film ran about ${n(NOON_GAP)}${u} warmer at noon, ${n(flip) >= 1 ? `which would put this roof about ${n(flip)}${u} hotter than the air` : 'so we show a range'}.`}`,
-    ...(sun && d <= -2 && name[0] === 'E' ? [' This assumes clean, white shell, and ', shell, '.'] : []));
+  const flip = d + NOON_GAP;
+  $('verdict-note').textContent = `A prediction, not a measurement. The model says ${+exact.replace(/[^\d.]/g, '') === 0 ? 'the same as the air' : `${exact} ${d < 0 ? 'colder' : 'hotter'}`} on a clear ${sun ? 'noon' : 'night'} at ${st.temp(w.airC, 0)}.${!sun || d >= 0 ? '' : ` A real cooling film ran about ${n(NOON_GAP)}${u} warmer than that${n(flip) >= 1 ? `, which would put this roof about ${n(flip)}${u} hotter than the air` : ''}.`}`;
   if (!st.film) return;
   const { toRoof, solarAbs } = st.film, p = (v: number) => `${Math.round(v * 100)}%`;
-  $('verdict-sub').textContent = d <= (sun ? -2 : -.5) ? 'A simulator for roof paint made from waste eggshell. Change the recipe and see what happens.'
+  $('verdict-sub').textContent = d <= (sun ? -2 : -.5) ? sun ? 'In full noon sun. Made from waste shell, and tested in a simulator that runs right here.' : 'Heat escapes through a clear, dry sky. Made from waste shell, and tested in a simulator that runs right here.'
     : !sun ? 'Heat escapes only through a clear, dry sky. Try the summer noon weather to test the paint in sunlight.'
     : r.air === 0 && toRoof > .08 ? 'With no air pockets, light slips between the grains. Try putting the air back.'
     : toRoof > .08 && toRoof > solarAbs / 2 ? `It lets ${p(toRoof)} of sunlight through to the roof. Try more filler or a thicker coat.`
@@ -39,16 +38,16 @@ function hold(id: string) {
 async function start() {
   const st = new Store(await Engine.start());
   st.on('result', () => verdict(st)); st.on('unit', () => verdict(st));
-  mountRecipe($('recipe'), st);
+  const openRecipe = mountRecipe($('recipe'), st);
   await st.full();
   void section('stage', () => import('./sections/light.ts'), st);
-  const parts = { shell: () => import('./sections/shell.ts'), spectrum: () => import('./sections/spectrum.ts'), search: () => import('./sections/search.ts'), world: () => import('./sections/world.ts'), city: () => import('./sections/city.ts'), proof: () => import('./sections/proof.ts'), colour: () => import('./sections/colour.ts') };
+  const parts = { shell: () => import('./sections/shell.ts'), spectrum: () => import('./sections/spectrum.ts'), search: () => import('./sections/search.ts'), world: () => import('./sections/world.ts'), city: () => import('./sections/city.ts'), colour: () => import('./sections/colour.ts'), proof: () => import('./sections/proof.ts') };
   const target = location.hash.slice(1);
   for (const [id, load] of Object.entries(parts)) void section(id, load, st);
   if (target in parts) hold(target);
-  $('footer').append(h('p', {}, 'Coldshell is a simulation built for the Future Materials Innovation Challenge 2026. No paint was made or tested. Built with AI assistance, disclosed in the repository. ', h('a', { href: 'https://github.com/JoshuaT1105/coldshell' }, 'Code, sources and checks on GitHub')));
+  $('footer').append(h('div', { class: 'last' }, h('h2', {}, 'Now make your own.'), h('p', { class: 'lede' }, 'Change the shell, the grains and the thickness. Everything on this page answers.'), h('button', { type: 'button', class: 'btn solid', 'data-design': true }, 'Design your paint')), h('p', {}, 'Coldshell is a simulation built for the Future Materials Innovation Challenge 2026. No paint was made or tested. Built with AI assistance, disclosed in the repository. ', h('a', { href: 'https://github.com/JoshuaT1105/coldshell' }, 'Code, sources and checks on GitHub')));
   addEventListener('hashchange', () => st.followLink());
-  document.addEventListener('click', e => { const id = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]')?.hash.slice(1); if (id && (id === 'light' || id in parts)) hold(id); });
+  document.addEventListener('click', e => { if ((e.target as Element).closest?.('[data-design]')) { openRecipe(); return; } const id = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]')?.hash.slice(1); if (id && (id === 'light' || id in parts)) { document.querySelectorAll('dialog').forEach(d => d.close()); hold(id); } });
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.top nav a')];
   const mid = new Set<Element>();
   const seen = new IntersectionObserver(es => {
