@@ -69,7 +69,7 @@ main > section { scroll-margin-top: 0; }
 /* ---------- flat sections: heading, one sentence, one picture (.show), a line of caution (.fine), a way in to the working (.more) */
 /* a hair short of solid: Chromium stops painting the parts of a canvas that something solid covers, and shows them late */
 main > .flat { --ground: rgb(255 255 255 / .996); position: relative; z-index: 2; background: var(--ground); min-height: 100svh; padding: clamp(92px, 8vw, 128px) var(--pad) clamp(76px, 7.4vw, 112px); display: flex; flex-direction: column; align-items: center; text-align: center; }
-main > .flat:empty { min-height: 120svh; } #search { min-height: 120svh; } #end { justify-content: center; min-height: 86svh; } .flat + .deep { margin-top: -100svh; } .deep + .flat { margin-top: 0; }
+.covered .deep .panel { opacity: 0; } main > .flat:empty { min-height: 120svh; } #search { min-height: 120svh; } #end { justify-content: center; min-height: 86svh; } .test-tile { width: min(420px, 78vw); height: auto; margin-top: clamp(36px, 6svh, 64px); } .flat + .deep { margin-top: -100svh; } .deep + .flat { margin-top: 0; }
 .top [data-design] { min-width: 168px; }
 .lede { font-size: clamp(18px, 1.6vw, 23px); line-height: 1.42; color: var(--ink-2); max-width: 44ch; margin-top: 18px; text-wrap: pretty; }
 .show { width: 100%; max-width: var(--wide); margin-top: clamp(36px, 4.4vw, 64px); }

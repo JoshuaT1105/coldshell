@@ -10,7 +10,7 @@ interface Def { /** section it belongs to, by id and by number */ id: string; ac
 interface Tag extends Def { el: HTMLElement; on: boolean; w: number }
 type Box = [number, number, number, number];
 /** The half of the City section where the second city takes over. */
-export const TURN = 7.535;
+export const TURN = 7.605;
 /** Every name on the page. `time` says which half of a section is on screen. */
 function names(st: Store, time: () => number) {
   const defs: Def[] = [], mm = () => `${+(st.recipe.thickness / 1000).toFixed(2)} mm`, tag = (id: string, act: number, name: string, from: number, to: number, side: Def['side'], text: () => string, cls = '') => { defs.push({ id, act, name, from, to, side, text, cls }); };
@@ -18,9 +18,10 @@ function names(st: Store, time: () => number) {
   tag('coat', 2, 'paint', 2.24, 2.74, 'left', () => `Paint, ${mm()} thick`); tag('coat', 2, 'tile', 2.24, 2.74, 'left', () => 'Roof tile'); tag('coat', 2, 'heat', 2.28, 2.74, 'right', () => 'Turned into heat');
   const shelly = () => { const f = [...st.recipe.fillers].sort((a, b) => b.share - a.share)[0]; return f?.id === 'calcite' && f.share > 0; };
   tag('air', 3, 'grain', 3.15, 3.38, 'left', () => shelly() ? 'Grain of shell' : 'Grain'); tag('air', 3, 'air', 3.15, 3.38, 'right', () => 'Pocket of air'); tag('air', 3, 'binder', 3.56, 3.75, 'right', () => 'Clear binder'); tag('air', 3, 'warm', 3.56, 3.75, 'left', () => 'Heat in the roof');
+  tag('world', 6, 'place', 6.935, 6.999, 'right', () => feeds.city.value?.a?.name ?? '');
   // the year: names, counts, hours and months while it lies flat, then a name on each roof
   const year = () => { const c = feeds.city.value; return feeds.cityBusy ? null : time() > TURN ? c?.b ?? c?.a : c?.a; }, phone = innerWidth < 700, n0 = (v: number) => v.toLocaleString('en-US'), roofs = ['This paint', 'Dark roof'], count = (k: 0 | 1) => { const y = year(); return y ? `${phone ? 'Colder than air' : 'Colder than the air'} for ${k ? '' : 'up to '}${n0(y.cold[k])}${phone ? '' : ' of 8,760'} hours` : ''; };
-  for (const k of [1, 0] as const) { tag('city', 7, `n${k}`, 7.03, 7.4, 'right', () => roofs[k], 'name'); tag('city', 7, `c${k}`, 7.03, 7.4, 'left', () => count(k), 'count'); tag('city', 7, k ? 'dark' : 'mine', 7.2, 7.99, 'mid', () => year() ? roofs[k] : '', 'pill'); }
+  for (const k of [1, 0] as const) { tag('city', 7, `n${k}`, 7.03, 7.3, 'right', () => roofs[k], 'name'); tag('city', 7, `c${k}`, 7.03, 7.3, 'left', () => count(k), 'count'); tag('city', 7, k ? 'dark' : 'mine', 7.4, 7.99, 'mid', () => year() ? roofs[k] : '', 'pill'); }
   for (const r of ['h', 'g']) for (const [v, t] of [[12, 'Noon'], [0, 'Midnight'], [24, 'Midnight']] as const) tag('city', 7, `${r}${v}`, 7.03, 7.99, 'left', () => t, 'axis');
   'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').forEach((t, i) => tag('city', 7, `m${i}`, 7.03, 7.99, 'mid', () => t, 'axis'));
   return defs;

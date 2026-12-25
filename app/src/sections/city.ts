@@ -168,7 +168,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     feeds.cityBusy = false; tell(had?.b && had.b.name !== first.name ? had.b : null, 0);
     if (st.coarse && had?.b) return; // the other city waits for the full solve
     { const o = await place(across()), [z0, zd, ok, ...oq] = await Promise.all([year(o, k0), year(o, dark), days(o, dark, S.ac), days(o, k0, S.ac), days(o, k1, S.ac), days(o, white(false), S.ac), days(o, white(true), S.ac)]); if (me !== wish()) return;
-      const p = phrase(o, ok, oq); slot('city', 'other').textContent = p.title; slot('city', 'other-text').textContent = p.lede; const y = yearOf(o, z0, zd); tell(y, o.offset); if (page.second) both(page.second, y.mine, y.dark, y.cold[0], y.cold[1]); }
+      const p = phrase(o, ok, oq); slot('city', 'other').textContent = p.title; slot('city', 'other-text').replaceChildren(p.lede, ...aside(p.more)); const y = yearOf(o, z0, zd); tell(y, o.offset); if (page.second) both(page.second, y.mine, y.dark, y.cold[0], y.cold[1]); }
     if (st.coarse) return; // the sheet cannot be open during a drag, and the full solve follows
 
     /* the sheet */
@@ -199,7 +199,9 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
 
   /** Heading, lede and the line of caution. `dq` = daily roof heat of this paint fresh, aged, then white paint fresh, aged. */
   let last: { q: Place; paint: [number, number]; white: [number, number] } | null = null;
-  function answer(q: Place, dk: Float64Array, dq: Float64Array[]) { const p = phrase(q, dk, dq); last = { q, paint: p.paint, white: p.white }; page.title.textContent = p.title; page.lede.textContent = p.lede; caution(p.paint[0] < 5); }
+  function answer(q: Place, dk: Float64Array, dq: Float64Array[]) { const p = phrase(q, dk, dq); last = { q, paint: p.paint, white: p.white }; page.title.textContent = p.title; page.lede.replaceChildren(p.lede, ...aside(p.more)); caution(p.paint[0] < 5); }
+  /** A third sentence, for windows with room for it. The sheet has the same numbers in its table. */
+  const aside = (more: string) => more ? [h('span', { class: 'more-room' }, ` ${more}`)] : [];
   /** The answer for one city in two sentences. */
   function phrase(q: Place, dk: Float64Array, dq: Float64Array[]) {
     const net = (x: Float64Array, y: Float64Array) => season(q.p, x, y).net, [p0, p1, w0, w1] = dq, D = [net(p0, dk), net(p1, dk)], W = [net(p0, w0), net(p1, w1)], low = net(lowDays(p0, q.s, q.p, S.ac, q.offset, NOON_GAP), w0);
@@ -210,8 +212,8 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     const white = near0(w) ? 'Ordinary white paint would save about the same.' : D[0] - w < 5 ? `Compared with ordinary white paint, it saves ${less_} ${w < 0 ? 'less' : 'more'}.` : `Ordinary white paint would save ${less_} ${w < 0 ? 'more' : 'less'}.`;
     const lede = D[0] < -5 ? `On cool days, a dark roof of 100\u00a0m²${roof ? `${roof},` : ''} soaks up free warmth from the sun. This paint sends that warmth away, so a house with electric heating would use more electricity.`
       : near0(D[0]) ? `That is electricity for cooling and heating a house over a year, compared with a dark roof of 100\u00a0m²${roof}. What the paint saves on hot days it loses on cool ones.`
-      : `That is electricity for cooling and heating a house, compared with a dark roof of 100\u00a0m²${roof}.${cut ? D[1] < 0 ? ` After a few years of dirt, it could cost ${kwh(-D[1])} instead.` : ` Dirt could cut the saving to ${kwh(D[1])} in a few years.` : ''} ${white}`;
-    return { title, lede, paint: [D[0], D[1]] as [number, number], white: [net(w0, dk), net(w1, dk)] as [number, number] };
+      : `That is electricity for cooling and heating a house, compared with a dark roof of 100\u00a0m²${roof}.${cut ? D[1] < 0 ? ` After a few years of dirt, it could cost ${kwh(-D[1])} instead.` : ` Dirt could cut the saving to ${kwh(D[1])} in a few years.` : ''}`;
+    return { title, lede, more: D[0] > 5 ? white : '', paint: [D[0], D[1]] as [number, number], white: [net(w0, dk), net(w1, dk)] as [number, number] };
   }
   function caution(loses = !!last && last.paint[0] < 5) {
     const t = tally?.key === [paint(false).key, S.ac].join() ? tally : null;

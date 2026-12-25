@@ -27,7 +27,7 @@
 #city .read-it { display: grid; justify-items: center; gap: 8px; } #city .how-to { font-size: 16px; line-height: 1.35; color: var(--ink); max-width: none; text-align: center; text-wrap: balance; } #city[data-sun] [data-slot=base] .blend { visibility: hidden; }
 #city .panel { z-index: 1; }
 body[data-at=city] #backdrop { background: var(--paint); } #city .panel .lede { text-wrap: balance; }
-@media (max-width: 620px) { #city .tag.count { font-size: 15px; } body:not(.still) #city .panel > .base { left: 16px; right: 16px; } #city .blend .wide { display: none; } #city .how-to { font-size: 15px; } #city .acts { gap: 4px 26px; } }
+@media (max-width: 620px) { #city .tag.count { font-size: 15px; } body:not(.still) #city .panel > .base { left: 16px; right: 16px; } #city .blend .wide { display: none; } #city .how-to { font-size: 15px; } #city .more-room { display: none; } body:not(.still) #city .acts:has(.pick) { gap: 4px 12px; flex-wrap: nowrap; margin-inline: -20px; } body:not(.still) #city .pick { width: min(146px, 40vw); } body:not(.still) #city .pick input { padding: 0 30px 2px 16px; background-position: right 12px center; font-size: 17px; } }
 @media (max-width: 360px) { body:not(.still) #city .panel > .base { bottom: 30px; } #city .blend .small { display: none; } #city .how-to { font-size: 14px; padding-right: 44px; } }
 @media (max-width: 400px) and (max-height: 700px) { #city .how-to { display: none; } #city .panel > .base { bottom: 24px; } }
 /* nothing drawn yet: no key to a picture that is not there */ #city.failed .base, #city.nodata .base { visibility: hidden; } #city .panel .error { margin-top: 18px; }

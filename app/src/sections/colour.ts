@@ -28,7 +28,7 @@ export async function mount(el: HTMLElement, st: Store) {
     return h('label', { class: 'blade', title: label, style: `--c:${c};--i:${i};--on:${dark ? '#fff' : 'var(--ink)'}` }, input, h('span', { class: 'name' }, label, say));
   }), deck = h('div', { class: 'deck shut', role: 'radiogroup', 'aria-label': 'Roof colour' }, ...blades, h('i', { class: 'rivet' }));
   const figure = () => { const f = { big: h('b', { class: 'big' }, '\u2007'), name: h('span'), note: h('span') }; return { ...f, el: h('p', {}, f.big, f.note, f.name) }; };
-  const plain = figure(), smart = figure(), bare = h('p', { class: 'bare' });
+  const plain = figure(), smart = figure(), bare = figure();
 
   const own = h('input', { type: 'color', id: 'own-colour', value: hex, oninput: () => pick(own.value, null) }), code = h('output', { for: 'own-colour', class: 'num' });
   const status = h('p', { class: 'status', hidden: true }), limits = h('p'), when = h('p');
@@ -57,7 +57,7 @@ export async function mount(el: HTMLElement, st: Store) {
     h('p', {}, 'Fluorescent paints, which turn one colour of light into another, are left out. Your screen may show the colour slightly differently. Colour tables come from ', h('a', { href: 'https://github.com/colour-science/colour', target: '_blank', rel: 'noopener' }, 'colour-science'), '.'),
   ], 'See how a smart colour works');
   sheet.classList.add('colour-sheet');
-  el.append(title, lede, h('div', { class: 'show' }, deck, h('div', { class: 'pair' }, plain.el, h('p', { class: 'hint' }, 'Choose a colour'), smart.el), bare), fine, button, sheet);
+  el.append(title, lede, h('div', { class: 'show' }, h('p', { class: 'hint' }, 'Choose a colour.'), deck, h('div', { class: 'pair' }, plain.el, bare.el, smart.el)), fine, button, sheet);
 
   // strips: x runs with accumulated sunlight energy, so lit area is reflected energy
   const edge = new Float64Array(n + 1); for (let i = 0; i < n; i++) edge[i + 1] = edge[i] + t.sun[i] / total;
@@ -127,12 +127,11 @@ export async function mount(el: HTMLElement, st: Store) {
       : flat(gain) ? `Colour soaks up sunlight. With this recipe, even smart ${kind} would keep the roof no cooler than the ordinary kind.`
       : `Almost half of sunlight is light that we cannot see. Smart ${kind} would look the same but send that part back, so ${cooler} than with ordinary ${kind}.`;
     fine.hidden = !sun; fine.textContent = `The smart paint shown here is the best that physics allows in our model. No pigment we know of gets that far, and a real roof could be ${st.delta(NOON_GAP)} warmer.`;
-    bare.hidden = !sun; bare.textContent = `With no colour added, the roof would be ${where(d0)}.`;
     limits.textContent = `The smart paint here sends back each wavelength fully or not at all. No pigment we know of does that, so this is the limit on top of your paint. A better recipe moves that limit.${sun ? ` Real roofs could also run warmer than these figures: a cooling film tested outdoors at peak sun was ${st.delta(NOON_GAP)} warmer than this model.` : ''}`;
     when.textContent = `How much hotter (+) or colder (\u2212) than the air each roof would be, with the weather set to ${st.scene.name.toLowerCase()}.`;
     const best1 = !a.exact ? `Smart ${noun}, closest shade` : `Smart ${noun} paint`, usual1 = !a.exact ? `Ordinary ${noun}, closest shade` : `Ordinary ${noun} paint`;
     const tell = (f: typeof smart, head: string, d: number, cls: string) => { f.big.textContent = flat(d) ? 'Same' : deg(d); f.name.textContent = `with ${head[0].toLowerCase()}${head.slice(1)}`; f.note.textContent = `${flat(d) ? 'temperature as the air' : than(d)}${sun ? '' : ' tonight'}`; f.big.className = `big ${flat(d) ? '' : d < 0 ? 'cold' : cls}`; };
-    tell(plain, usual1, a.dPlain, 'hot'); tell(smart, best1, a.dIdeal, '');
+    tell(plain, usual1, a.dPlain, 'hot'); tell(smart, best1, a.dIdeal, ''); tell(bare, 'No colour added', d0, ''); bare.el.hidden = !sun;
     status.hidden = a.exact;
     if (!a.exact) status.replaceChildren(h('i', { style: `background:${dimmed(hex, a.scale)}` }), h('span', {}, `Your paint does not reflect enough light to be this colour. Keeping the hue, it can send back ${Math.floor(a.scale * 100)}% as much light, which looks like this. The results are for that shade.`));
     const fill = (r: Row, head: string, share: number, d: number, v: ArrayLike<number>) => {
@@ -152,7 +151,7 @@ export async function mount(el: HTMLElement, st: Store) {
     return out.join(', ') || 'none above half';
   }
   paint();
-  whenVisible(deck, () => deck.classList.remove('shut'), undefined, '-12%'); // the fan opens once
+  whenVisible(deck, () => deck.classList.remove('shut'), undefined, '0px'); // the fan opens once
   whenVisible(el, () => {
     ready = true; void refresh();
     // the strips have no width until the sheet opens

@@ -58,14 +58,14 @@ export async function city(stage: Stage): Promise<Act> {
       if (easing && easing < 9) { let big = 0; const k = 1 - Math.exp(-dt * 5); for (let i = 0; i < px.length; i++) { const d = to[i] - px[i]; if (d) { px[i] += d * k; if (Math.abs(d) > big) big = Math.abs(d); } } if (big > .02) { tex.needsUpdate = true; e.sun.dirty = true; stage.wake(); } else if (big) { px.set(to); tex.needsUpdate = true; } }
       // the sunshine stands until the numbers are there, and then they sweep over it from January to December
       const ready = !!pic?.a && !feeds.cityBusy, aim = +ready; if (now) sweep = aim; else if (sweep !== aim) { sweep = clamp(sweep + (ready ? dt / 1.3 : -dt * 5)); stage.wake(); } uSwept.value = sweep;
-      const tilt = glide(7.17, 7.36, t), rise = glide(7.20, 7.37, t), asked = +(sweep < 1 && t < 7.46); dip = now ? asked : dip + (asked - dip) * (1 - Math.exp(-dt * 5)); if (Math.abs(asked - dip) > .002) stage.wake();
+      const tilt = glide(7.29, 7.46, t), rise = glide(7.32, 7.47, t), asked = +(sweep < 1 && t < 7.55); dip = now ? asked : dip + (asked - dip) * (1 - Math.exp(-dt * 5)); if (Math.abs(asked - dip) > .002) stage.wake();
       const say = !ready || sweep < .5 ? 'sun' : tilt > .55 ? 'high' : 'flat'; if (say !== feeds.yearView.value && t >= 7) feeds.yearView.set(say);
-      uGrow.value = rise * (1 - .94 * dip) * (tall ? 1.4 : 1); uRise.value = rise; uBase.value = mix(-.01, DROP, rise); ground.position.y = uBase.value; uMix.value = glide(7.49, 7.58, t);
+      uGrow.value = rise * (1 - .94 * dip) * (tall ? 1.4 : 1); uRise.value = rise; uBase.value = mix(-.01, DROP, rise); ground.position.y = uBase.value; uMix.value = glide(7.565, 7.65, t);
       // flat: laid out like a printed chart, in pixels, whatever the window
       const room = stage.room(t), wide = m.w * (1 - Math.abs(m.side)), pad = clamp(.05 * m.w, 20, 72), hours = tall ? 66 : 78, unit = Math.min(1120, wide - 2 * pad - (tall ? hours : 2 * hours)) / LONG, free = (room[1] - room[0]) * m.h, head = 46, between = 44, foot = mix(42, 50, tilt), bar = clamp((free - head - between - foot) / 2, 40, tall ? 150 : 176);
       const dF = bar / unit, zF = -(bar + between / 2) / unit, d3 = tall ? 13 : 9, gap3 = 2.2, lay = uLay.value, tp = tops[uMix.value > .5 ? 1 : 0]; lay.z = mix(dF, d3, tilt); lay.y = mix(zF, -d3 - gap3 / 2, tilt); lay.x = mix(between / 2 / unit, gap3 / 2, tilt);
       const key = uGrow.value * 10 + uMix.value + tilt * 3; if (Math.abs(key - was) > 1e-5) { was = key; e.sun.dirty = true; }
-      const squat = tall ? 0 : clamp((wide / free - 2.9) / 2.6), drift = clamp((t - 7.36) / .5), yaw = mix(0, tall ? mix(.90, .78, drift) : mix(.30, .20, drift) * (1 - .5 * squat), tilt) + (m.mx * .035 + Math.sin(m.clock * .1) * .012) * tilt, pitch = mix(Math.PI / 2 - .0015, tall ? .60 : .36 - .13 * squat, tilt) - m.my * .02 * tilt;
+      const squat = tall ? 0 : clamp((wide / free - 2.9) / 2.6), drift = clamp((t - 7.46) / .4), yaw = mix(0, tall ? mix(.90, .78, drift) : mix(.30, .20, drift) * (1 - .5 * squat), tilt) + (m.mx * .035 + Math.sin(m.clock * .1) * .012) * tilt, pitch = mix(Math.PI / 2 - .0015, tall ? .60 : .36 - .13 * squat, tilt) - m.my * .02 * tilt;
       // the camera stands where both roofs just fill the space under the words, with room for the hours on the left and the months below
       const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), left = pad + mix(hours, tall ? 14 : hours, tilt), side = tall ? pad : mix(left, pad, tilt), top = room[0] * m.h + mix(head, tall ? 10 : 24, tilt), base = room[1] * m.h - foot, W = Math.min(mix(1120, 1180, tilt), wide - left - side), H = Math.max(60, base - top), px1 = m.h / (2 * TAN);
       const crest = mix(tops[0].v, tops[1].v, uMix.value) * UP * uGrow.value, C = [[lay.x, uBase.value], [lay.x + lay.z, uBase.value], [lay.y, 0], [lay.y + lay.z, uBase.value], [lay.x, 0], [lay.x + lay.z, 0], [lay.y + lay.z / 2, Math.max(0, crest)]];
@@ -79,7 +79,7 @@ export async function city(stage: Stage): Promise<Act> {
       const every = tall ? 3 : Math.ceil(34 / (LONG / 12 * here * cy)); for (let i = 0; i < 12; i++) put(`m${i}`, X0 + (MONTH_START[i] + MONTH_START[i + 1]) / 2 * DX, low, lay.x + lay.z + mix(20 * k, 22 * k / Math.sin(Math.max(.3, pitch)), tilt), i % every === 0);
       put('dark', X0 + (tp.d + 20) * DX, tp.v * UP * rise * .5, lay.y + (tp.h / 23) * lay.z + 1, up); put('mine', X0 + 214 * DX, 0, lay.x + lay.z * .5, up);
       terrain.visible = ground.visible = drawn || !!pic?.a; if (!terrain.visible) for (const l of labels) l.on = false;
-      L.glow = 0; L.vignette = 0; L.veil.copy(WHITE); L.veilBy = .3 * (1 - glide(7.0, 7.07, t));
+      L.glow = 0; L.vignette = 0; L.veil.copy(WHITE); L.veilBy = 0;
     },
     hover(x, y) {
       if (!pic || sweep < 1) return null; const m = stage.moment; P.set(x / m.w * 2 - 1, 1 - y / m.h * 2, .5).unproject(camera).sub(camera.position).normalize(); Q.copy(camera.position); const s0 = (8 - Q.y) / P.y; if (s0 > 0) Q.addScaledVector(P, s0);

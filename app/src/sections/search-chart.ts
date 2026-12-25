@@ -112,6 +112,7 @@ export class Chart {
   /** One base line, and which way is good, in words. */
   private quietFrame() {
     const { w, h, pad, view: v } = this, small = w < 560, x0 = pad.l, x1 = w - pad.r, y1 = h - pad.b, xs = v.xMax > 0.8 ? 0.5 : v.xMax > 0.4 ? 0.2 : 0.1;
+    if (v.running) for (let i = 1; i < 5; i++) { const y = y1 - (y1 - pad.t) * i / 4.6; this.rule(x0, y, x1, y, '#eaeff6'); } // an empty chart still looks like a chart while the first recipes are worked out
     this.rule(x0, y1, x1, y1, FAINT);
     for (let t = 0; t <= v.xMax + 1e-9; t += xs) this.text(t ? `${+t.toFixed(1)} kg` : '0', this.X(t), y1 + 18, 'center', 400, SOFT);
     this.text(v.axis === 'foot' ? (small ? 'Carbon footprint of the paint, per m² of roof' : 'Carbon footprint of the paint’s raw materials, for each m² of roof') : (small ? 'Weight of dry paint, per m² of roof' : 'Weight of the dry paint, for each m² of roof'), small ? w / 2 : (x0 + x1) / 2, y1 + 47, 'center', 600);
@@ -151,7 +152,7 @@ export class Chart {
     const label = (t: string, x: number, y: number, off: number, order: string, weight = 600, must = true, color = INK) => {
       g.font = `${weight} ${px}px ${FONT}`; const tw = g.measureText(t).width;
       const spots = { r: [x + off, y], l: [x - off - tw, y], a: [fit(x - tw / 2, tw), y - off - 9], b: [fit(x - tw / 2, tw), y + off + 10], d: [x + off - 4, y + 22], e: [x - 10, y - off - 9] } as Record<string, number[]>;
-      for (const s of [...order, order[0]]) { const [q, z] = spots[s]; const b: [number, number, number, number] = [q - 3, z - 11, q + tw + 3, z + 11]; if (b[0] < (detail ? x0 : 0) || b[2] > (detail ? x1 + 6 : w + 3) || b[1] < 22 || b[3] > y1 || hit(b)) continue; boxes.push(b); this.text(t, q, z, 'left', weight, color, px); return; }
+      for (const s of [...order, order[0]]) { const [q, z] = spots[s]; const b: [number, number, number, number] = [q - 3, z - 11, q + tw + 3, z + 11]; if (b[0] < (detail ? x0 : 0) || b[2] > (detail ? x1 + 6 : w + 3) || b[1] < 22 || b[3] > y1 || hit(b)) continue; boxes.push(b); if (!detail) { g.fillStyle = 'rgb(255 255 255 / .86)'; g.beginPath(); g.roundRect(q - 6, z - 10, tw + 12, 18, 8); g.fill(); } this.text(t, q, z, 'left', weight, color, px); return; }
       if (!must) return;
       const q = fit(x - tw / 2, tw); this.text(t, q, y - off - 9, 'left', weight, color, px);
     };

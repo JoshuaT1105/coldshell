@@ -22,11 +22,12 @@ export async function world(stage: Stage): Promise<Act> {
   { const r = rng(5), n = full ? 1500 : 700, M = new Matrix4(), Q = new Quaternion(), S = new Vector3(), Y = new Vector3(0, 1, 0), at = Array.from({ length: n }, (_, i) => { const z = 1 - 2 * (i + .5) / n, a = i * 2.3999632, p = new Vector3(Math.sqrt(1 - z * z) * Math.cos(a), z, Math.sqrt(1 - z * z) * Math.sin(a)), k = (full ? .078 : .112) * (.94 + r() * .12); return { m: M.compose(p, Q.setFromUnitVectors(Y, p), S.setScalar(k)).clone(), seed: [r(), r() ** .8, 0, 0] as [number, number, number, number] }; });
     const eggs = crowd(egg(full ? 14 : 9, full ? 18 : 12), shell.material, at); eggs.frustumCulled = false; eggs.name = 'eggs'; scene.add(dress(eggs, shell)); }
   const eggs = scene.getObjectByName('eggs')!, wake = () => stage.wake(); feeds.world.on(wake); feeds.city.on(wake); const A = new Vector3(), B = new Vector3();
-  return { scene, camera, env: e, alive: () => true, update(m, L) {
+  const place = { name: 'place', at: new Vector3(0, 0, 1) }; // the city that the next section is about, straight ahead at the end of the dive
+  return { scene, camera, env: e, labels: [place], alive: () => true, update(m, L) {
     if (m.still) fullMap(); const t = m.T, s = globeShot(stage, m, t), f = turned(m.still), city = feeds.city.value?.a ?? { lat: 33.45, lon: -112.07 }, k = glide(6.80, 6.94, t), born = glide(6.35, 6.43, t);
     uGather.value = glide(6.08, 6.36, t); uAway.value = glide(6.37, 6.48, t); eggs.visible = uAway.value < 1; globe.group.visible = born > 0; globe.group.scale.setScalar(mix(.80, 1, born));
     globe.face(mix(f.lat, city.lat, k), f.lon + way(f.lon, city.lon) * k); globe.spread.value = m.still ? 1 : glide(6.40, 6.56, t); globe.air.value = born;
     A.set(m.mx * .10 * (1 - k), -m.my * .06 * (1 - k), s.far); B.set(0, 0, 0); camera.near = Math.max(.004, (s.far - 1) * .3); camera.far = 40; shoot(camera, m, A, B, GLOBE_FOV, s.sx, s.sy);
-    stars.value = 1 - glide(6.92, 6.97, t); L.glow = .45; L.vignette = .15 * (1 - k); L.veil.copy(WHITE); L.veilBy = .30 * glide(6.95, 7, t);
+    stars.value = 1 - glide(6.92, 6.97, t); L.glow = .45; L.vignette = .15 * (1 - k); L.veil.copy(WHITE); L.veilBy = 0;
   } };
 }

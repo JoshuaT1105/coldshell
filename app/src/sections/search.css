@@ -43,7 +43,7 @@
 #search details .btn { min-height: 44px; }
 @media (max-width: 760px) { #search .rules { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
-  #search > h2 { min-height: 3.12em; } #search .lede { min-height: 7.1em; text-wrap: pretty; } #search .eggs { gap: 2px 22px; font-size: 16px; }
+  #search > h2, #search .lede { min-height: 0; } #search .eggs { gap: 2px 22px; font-size: 16px; }
   #search > .show { width: calc(100% + 24px); margin-left: -12px; margin-right: -12px; } #search > .fine { min-height: 2.9em; }
   #search .rules .seg { display: flex; } #search .rules .seg button { flex: 1 1 auto; min-height: 44px; padding: 6px 10px; }
   #search .tins { font-size: 15px; } #search .tins th, #search .tins td { padding-left: 6px; } #search .tins thead th { font-size: 15px; } #search .tins thead td { width: 30%; }
