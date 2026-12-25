@@ -80,7 +80,7 @@ async function gently(jobs: (() => Ray)[]) {
 const seed = (a: number, b: number) => (Math.imul(a + 1, 0x9e3779b1) ^ Math.imul(b + 7, 0x85ebca77)) >>> 0;
 const PATHS = 60, MAX_PTS = 2100; // keeps one call inside the solver's output buffer
 /** The full solve as whole rays out of 100. The picture hands out exactly these, so its counts match every other number on the page. */
-export function hundred(f: Film) { const absorbed = Math.max(0, 1 - f.rSolar - f.toRoof), a = Math.round(100 * absorbed), roof = Math.round(100 * f.toRoof); return { leave: 100 - a - roof, absorbed: a, roof, share: { absorbed, roof: f.toRoof } }; }
+export function hundred(f: Film) { const absorbed = Math.max(0, 1 - f.rSolar - f.toRoof), leave = Math.min(100, Math.max(0, Math.round(100 * f.rSolar))), lost = 100 - leave, roof = Math.round(lost * f.toRoof / (absorbed + f.toRoof || 1)); return { leave, absorbed: lost - roof, roof, share: { absorbed, roof: f.toRoof } }; }
 /** `draft` is the quick version used while a slider moves. Resolves to null once `stale` says a newer recipe is waiting. */
 export async function trace(st: Store, r: Recipe, film: Film, draft: boolean, stale = () => false): Promise<LightData | null> {
   const bs = bands(st, film), eng = st.engine;

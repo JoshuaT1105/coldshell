@@ -24,5 +24,6 @@ export class Ribbons {
     let n = 0; for (const l of lines) n += Math.max(0, l.pts.length / 3 - 1); const A = new Float32Array(3 * n), B = new Float32Array(3 * n), C = new Float32Array(3 * n), S = new Float32Array(4 * n), K = new Float32Array(n); let i = 0;
     for (const l of lines) { const p = l.pts, m = p.length / 3, first = i; let s = l.start ?? 0; for (let j = 0; j + 1 < m; j++, i++) { for (let d = 0; d < 3; d++) { A[3 * i + d] = p[3 * j + d]; B[3 * i + d] = p[3 * j + 3 + d]; } const q = Math.hypot(p[3 * j + 3] - p[3 * j], p[3 * j + 4] - p[3 * j + 1], p[3 * j + 5] - p[3 * j + 2]); S.set([s, s + q, l.id, l.tag], 4 * i); s += q; C.set([l.color.r, l.color.g, l.color.b], 3 * i); } K.fill(s, first, i); }
     const g = this.mesh.geometry, put = (name: string, a: Float32Array, k: number) => g.setAttribute(name, new InstancedBufferAttribute(a, k)); put('aA', A, 3); put('aB', B, 3); put('aCol', C, 3); put('aS', S, 4); put('aLen', K, 1); g.instanceCount = n;
+    delete (g as { _maxInstanceCount?: number })._maxInstanceCount; // three.js keeps the size of the first set it draws, so an empty first set would hide every later line
   }
 }

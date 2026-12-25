@@ -9,7 +9,7 @@ test('the light profile rises to one peak and falls after it, whatever the noise
   for (let i = 1; i < 32; i++) assert.ok(i <= top ? d[i] >= d[i - 1] - 1e-6 : d[i] <= d[i - 1] + 1e-6, `bin ${i}`);
 });
 test('the ray counts always add up to 100', () => {
-  for (const [rSolar, toRoof] of [[.967, .019], [.127, .853], [.005, .995], [1, 0], [.743, .235]]) {
-    const n = hundred({ rSolar, toRoof } as Film); assert.equal(n.leave + n.absorbed + n.roof, 100); assert.ok(n.leave >= 0 && n.absorbed >= 0);
+  for (const [rSolar, toRoof] of [[.967, .019], [.127, .853], [.005, .995], [1, 0], [.743, .235], [.913, .083], [.9649, .0151]]) {
+    const n = hundred({ rSolar, toRoof } as Film); assert.equal(n.leave + n.absorbed + n.roof, 100); assert.equal(n.leave, Math.round(100 * rSolar)); assert.ok(n.leave >= 0 && n.absorbed >= 0);
   }
 });
