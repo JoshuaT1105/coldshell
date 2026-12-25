@@ -9,7 +9,7 @@ export const xOf = (c: Cand, a: Axis) => a === 'foot' ? c.foot! : c.mass;
 export interface Mark { c: Cand; label: string; kind: 'white' | 'lab' | 'mine' }
 export interface View {
   axis: Axis; scene: number; xMax: number; yMin: number; yMax: number; cands: Cand[]; front: Cand[]; marks: Mark[];
-  weather: string; shown: Cand | null; /** model range of the shown paint, W/m2 */ band: [number, number] | null; match: { from: Cand; to: Cand; text: string; /** what the matching paint is called */ name: string } | null; running: boolean;
+  weather: string; shown: Cand | null; /** model range of the shown paint, W/m2 */ band: [number, number] | null; match: { from: Cand; to: Cand; text: string; /** what the arrow leaves unchanged */ also: string } | null; running: boolean;
 }
 const INK = '#0d1b3d', SOFT = '#55627f', LINE = '#dbe2ee', FAINT = '#b9c4d6', SHELL = '#d9ab85', FONT = 'Atkinson, Verdana, sans-serif', DISPLAY = 'Gabarito, sans-serif';
 /** Egg 1 unit tall, centred on the origin, pointed end up. */
@@ -38,8 +38,8 @@ export class Chart {
   private size(w: number) {
     this.w = w; if (!w) return;
     const dpr = Math.min(3, devicePixelRatio || 1), small = w < 560, d = this.o.detail;
-    this.h = small ? 420 : Math.round(Math.max(420, Math.min(476, w * 0.54)));
-    this.pad = d ? { l: 46, r: 14, t: 34, b: 52 } : small ? { l: 60, r: 6, t: 60, b: 62 } : { l: 136, r: 136, t: 40, b: 62 };
+    this.h = small ? (d ? 420 : 450) : Math.round(Math.max(420, Math.min(476, w * 0.54)));
+    this.pad = d ? { l: 46, r: 14, t: 34, b: 52 } : small ? { l: 58, r: 12, t: 48, b: 64 } : { l: 72, r: 72, t: 44, b: 66 };
     this.el.width = Math.round(w * dpr); this.el.height = Math.round(this.h * dpr); this.el.style.height = `${this.h}px`;
     this.g.setTransform(dpr, 0, 0, dpr, 0, 0); this.line = this.old = this.sample(this.view?.front ?? []); this.draw();
   }
@@ -109,15 +109,14 @@ export class Chart {
     this.text(v.axis === 'foot' ? (small ? 'Raw-material carbon, kg CO₂e per m²' : 'Raw-material carbon of the dry paint, kg CO₂e per m² of roof') : (small ? 'Dry paint, kg per m²' : 'Weight of the dry paint, kg per m² of roof'), x1, y1 + 40, 'right', 600, INK, 14);
     if (v.yMin < 0) { const foot = v.axis === 'foot'; this.text('Colder than the air', foot ? x1 - 6 : x0 + 8, pad.t + 14, foot ? 'right' : 'left', 400, SOFT, 14); if (y1 - this.Y(0) > 40) this.text('Warmer than the air', x1 - 6, y1 - 14, 'right', 400, SOFT, 14); }
   }
-  /** One base line, one level line at air temperature, and words. */
+  /** One base line, and which way is good, in words. */
   private quietFrame() {
     const { w, h, pad, view: v } = this, small = w < 560, x0 = pad.l, x1 = w - pad.r, y1 = h - pad.b, xs = v.xMax > 0.8 ? 0.5 : v.xMax > 0.4 ? 0.2 : 0.1;
     this.rule(x0, y1, x1, y1, FAINT);
-    for (let t = 0; t <= v.xMax + 1e-9; t += xs) this.text(t ? t.toFixed(1) : '0', this.X(t), y1 + 18, 'center', 400, SOFT);
-    this.text(v.axis === 'foot' ? (small ? 'Raw-material carbon, kg CO₂e per m²' : 'Raw-material carbon, kg CO₂e per m² of roof') : (small ? 'Dry paint, kg per m²' : 'Weight of dry paint, kg per m² of roof'), small ? w / 2 : (x0 + x1) / 2, y1 + 46, 'center', 400, SOFT);
-    const g = this.g, x = small ? 8 : x0; g.lineJoin = 'round'; g.strokeStyle = SOFT; g.lineWidth = 1.8; g.beginPath(); g.moveTo(x, 20); g.lineTo(x, 5); g.moveTo(x - 5, 10); g.lineTo(x, 5); g.lineTo(x + 5, 10); g.stroke();
-    this.text(`More cooling ${v.weather}`, x + 14, 13, 'left', 400, SOFT);
-    if (!small && v.yMin < 0 && v.yMax > 0) { const y = this.Y(0); g.setLineDash([2, 6]); this.rule(x0, y, x1 + 8, y, FAINT, 1.5); g.setLineDash([]); this.text('Air temperature', x1 + 16, y, 'left', 400, SOFT); }
+    for (let t = 0; t <= v.xMax + 1e-9; t += xs) this.text(t ? `${+t.toFixed(1)} kg` : '0', this.X(t), y1 + 18, 'center', 400, SOFT);
+    this.text(v.axis === 'foot' ? (small ? 'Carbon footprint of the paint, per m² of roof' : 'Carbon footprint of the paint’s raw materials, for each m² of roof') : (small ? 'Weight of dry paint, per m² of roof' : 'Weight of the dry paint, for each m² of roof'), small ? w / 2 : (x0 + x1) / 2, y1 + 47, 'center', 600);
+    const g = this.g, x = small ? 8 : x0; g.lineJoin = 'round'; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 20); g.lineTo(x, 5); g.moveTo(x - 5, 10); g.lineTo(x, 5); g.lineTo(x + 5, 10); g.stroke();
+    this.text(`Cooler roof ${v.weather}`, x + 14, 13, 'left', 600);
   }
   /** Returns true while something still moves. */
   private paint(): boolean {
@@ -139,8 +138,8 @@ export class Chart {
     // where the front was, then where it is
     const stroke = (ys: number[], col: string, lw: number) => { g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath(); let pen = false; ys.forEach((y, i) => { if (Number.isNaN(y) || y > y1) { pen = false; return; } const x = x0 + 2 * i; if (pen) g.lineTo(x, y); else g.moveTo(x, y); pen = true; }); g.stroke(); };
     const ghosts = this.ghosts.map(o => ({ round: o.round, y: this.sample(o.front) }));
-    const done = !detail && !v.running; // the finished picture keeps only the start, the line and the finding
-    for (const o of done ? ghosts.slice(0, 1) : ghosts) stroke(o.y, FAINT, 1.5);
+    const done = !detail && !v.running; // the finished picture keeps only the line and the finding
+    if (!done) for (const o of ghosts) stroke(o.y, FAINT, 1.5);
     stroke(this.now(), INK, detail ? 2.5 : small ? 3 : 4);
     let px0 = -99, py0 = -99;
     for (const c of v.front) if (this.inside(c)) { const qx = this.X(xOf(c, v.axis)), qy = this.Y(this.y(c)); if (done && Math.hypot(qx - px0, qy - py0) < (small ? 22 : 34)) continue; px0 = qx; py0 = qy; const a = calm ? 1 : Math.min(1, (now - c.t) / 260); if (a < 1) busy = true; this.egg(qx, qy, (small ? 12 : 15) * a + 0.01, '#fff', 1.6); }
@@ -166,7 +165,11 @@ export class Chart {
         let size = detail ? 24 : small ? 34 : 64; g.font = `650 ${size}px ${DISPLAY}`; g.letterSpacing = detail ? '0px' : '-0.02em';
         size = Math.max(detail ? 24 : small ? 24 : 36, Math.min(size, size * (xa - end) / g.measureText(v.match.text).width)); g.font = `650 ${size}px ${DISPLAY}`;
         const tw = g.measureText(v.match.text).width, mx = Math.max(end + tw / 2, (xa + end) / 2), my = y + (tw > xa - end + 2 ? 11 * tin : lw) + 8 + size * 0.52; // wider than the arrow: sits below the tin
-        g.globalAlpha = detail ? 1 : Math.max(0, k * 2 - 1); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * 0.22; g.strokeStyle = '#fff'; g.strokeText(v.match.text, mx, my); g.fillStyle = INK; g.fillText(v.match.text, mx, my); g.globalAlpha = 1; g.letterSpacing = '0px';
+        // on the page the eggs under the words step back, so the finding reads as one clean line
+        const sub = detail ? 0 : small ? 15 : 18; g.font = `400 ${sub || 14}px ${FONT}`; const sw = sub ? g.measureText(v.match.also).width : 0; g.font = `650 ${size}px ${DISPLAY}`;
+        g.globalAlpha = detail ? 1 : Math.max(0, k * 2 - 1); if (sub) { const a = g.globalAlpha, pw = Math.max(tw, sw) / 2 + 12; g.globalAlpha = a * .86; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(mx - pw, y + lw / 2 + 3, pw * 2, my + size * .5 + sub + 14 - y - lw / 2, 14); g.fill(); g.globalAlpha = a; }
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * 0.22; g.strokeStyle = '#fff'; if (detail) g.strokeText(v.match.text, mx, my); g.fillStyle = INK; g.fillText(v.match.text, mx, my); g.letterSpacing = '0px';
+        if (sub) { this.text(v.match.also, mx, my + size * .5 + sub * .62, 'center', 400, SOFT, sub); boxes.push([mx - sw / 2, my, mx + sw / 2, my + size * .5 + sub * 1.3]); } g.globalAlpha = 1;
         boxes.push([mx - tw / 2, my - size * 0.5, mx + tw / 2, my + size * 0.5], [end, y - head, xa, y + head]);
       }
     }
@@ -181,13 +184,12 @@ export class Chart {
     }
     for (const m of marks) label(m.label, this.X(xOf(m.c, v.axis)), this.Y(this.y(m.c)), m.kind === 'mine' ? 19 : 9 + 9 * tin, m.kind === 'mine' ? 'ralbd' : detail ? 'aelrb' : 'abelr');
     const right = (ys: number[]) => { let i = ys.length - 1; while (i > 0 && !(ys[i] <= y1)) i--; return i; };
-    if (!detail && this.line.length) { const i = right(this.line); if (i > 0) label(v.running ? 'Best so far' : 'Best found', x0 + 2 * i, this.line[i], 16, 'rbd', 600, false); }
-    for (const o of detail ? ghosts : ghosts.slice(0, 1)) { const i = right(o.y); if (i > 0) label(o.round ? `Round ${o.round}` : 'First round', x0 + 2 * i, o.y[i], 8, 'arbl', 400, false, SOFT); }
+    for (const o of detail ? ghosts : []) { const i = right(o.y); if (i > 0) label(o.round ? `Round ${o.round}` : 'First round', x0 + 2 * i, o.y[i], 8, 'arbl', 400, false, SOFT); }
     if (s && this.inside(s)) {
       const x = this.X(xOf(s, v.axis)), y = this.Y(this.y(s));
       if (detail && v.band) { const [a, b] = v.band.map(q => Math.min(y1, this.Y(q))); this.rule(x, a, x, b, INK, 2); this.rule(x - 7, a, x + 7, a, INK, 2); this.rule(x - 7, b, x + 7, b, INK, 2); }
       this.egg(x, y, yolk * (detail ? 1 : 0.4 + 0.6 * grow), SHELL, detail ? 2.4 : 3);
-      if (!detail && v.match) { const l = v.match.name.split(' '), cut = small ? Math.max(1, l.length - 1) : l.length, lines = [l.slice(0, cut).join(' '), l.slice(cut).join(' ')].filter(Boolean); lines.forEach((t, i) => this.text(t, x - yolk / 2 - (small ? 4 : 10), y + (i - (lines.length - 1) / 2) * 18, 'right', 600)); }
+      if (!detail && v.match) { const lines = small ? ['New', 'recipe'] : ['New recipe']; lines.forEach((t, i) => this.text(t, x - yolk / 2 - (small ? 4 : 10), y + (i - (lines.length - 1) / 2) * 18, 'right', 600)); }
     }
     if (this.hover && this.inside(this.hover) && this.hover !== s) this.egg(this.X(xOf(this.hover, v.axis)), this.Y(this.y(this.hover)), 23, '#fff', 2.2);
     return busy;

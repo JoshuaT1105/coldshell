@@ -27,21 +27,23 @@ export function responsive(label: string, draw: (w: number) => { height: number;
 const axis = (ticks: number[], X: (v: number) => number, y0: number, y1: number, f: (v: number) => string) => ticks.flatMap(t => [line(X(t), y0, X(t), y1, 'grid'), text(X(t), y1 + 18, f(t), 'tick', 'middle')]);
 const pc = (v: number, d = 1) => `${(v * 100).toFixed(d)}%`;
 
-/** The picture on the page: eight rows, thin coats to thick. The dots start where the textbook model puts them and slide to ours once. */
+/** The picture on the page: eight rows, thin coats to thick. A pale line runs from each ring to its cross, so a miss is a length. The dots start where the textbook model puts them and slide to ours once. */
 export function eight(rows: Sample[]) {
   return (w: number) => {
-    const wide = w >= 620, left = wide ? 130 : 6, right = wide ? 130 : 14, rh = wide ? 42 : 46, a = .5, b = 1, out: SVGElement[] = [], marks: SVGElement[] = [];
-    const X = (v: number) => left + (v - a) / (b - a) * (w - left - right); let y = wide ? 10 : 4, n = 0;
+    const wide = w >= 620, left = wide ? 150 : 8, right = wide ? 90 : 14, rh = wide ? 42 : 48, a = .5, b = 1, out: SVGElement[] = [], marks: SVGElement[] = []; let n1 = 0;
+    const X = (v: number) => left + (v - a) / (b - a) * (w - left - right); let y = 0, n = 0;
     (['calcite', 'barite'] as const).forEach((p, g) => {
-      y += g ? 34 : 0; const name = p === 'calcite' ? 'Calcium carbonate' : 'Barium sulfate'; y += 20; marks.push(text(0, y, name, 'group')); y += wide ? 0 : 6;
+      y += g ? 40 : 0; const name = p === 'calcite' ? 'Calcium carbonate paint' : 'Barium sulfate paint', what = p === 'calcite' ? 'the same mineral as eggshell' : 'a white powder used in lab paints'; y += 20; marks.push(text(0, y, name, 'group'), ...(wide ? [] : [text(0, y + 21, what, 'coat')])); if (wide) marks[marks.length - 1].append(s('tspan', { dx: 12, class: 'coat' }, what)); y += wide ? 12 : 26;
+      if (!g && wide) y += 16;
       for (const r of rows.filter(q => q.paint === p)) {
         y += rh; const c = wide ? y - 12 : y - 4, x = X(r.predicted), d = dot(x, c), m = ring(X(r.measured), c); d.setAttribute('r', wide ? '7' : '6'); if (wide) m.setAttribute('r', '11'); d.setAttribute('style', `--from:${(X(r.textbook) - x).toFixed(1)}px;--n:${n++}`);
-        marks.push(text(0, wide ? c + 5 : c - 15, `${(r.thickness / 1000).toFixed(2)} mm coat`, 'coat'), line(left, c, w - right, c, 'rail'), cross(X(r.textbook), c), m, d);
+        if (wide && !n1++) marks.push(text(X(r.textbook), c - 20, 'Textbook model', 'name', 'middle'), text(X(r.measured) + 6, c - 20, 'Measured', 'name', 'end'), text(x - 8, c - 20, 'Our model', 'name ours'));
+        marks.push(text(0, wide ? c + 5 : c - 16, `${(r.thickness / 1000).toFixed(2)} mm thick`, 'coat'), line(left, c, w - right, c, 'rail'), line(X(r.textbook), c, X(r.measured), c, 'gap'), cross(X(r.textbook), c), m, d);
       }
     });
     const end = y + 14, ticks = wide ? [.5, .6, .7, .8, .9, 1] : [.5, .75, 1];
-    out.push(...ticks.map(t => text(X(t), end + 20, `${Math.round(t * 100)}%`, 'tick', t === 1 && !wide ? 'end' : t === .5 && !wide ? 'start' : 'middle')), text((left + w - right) / 2, end + 48, 'Sunlight sent back', 'name', 'middle'));
-    return { height: end + 54, nodes: [...marks, ...out] };
+    out.push(...ticks.map(t => text(X(t), end + 20, `${Math.round(t * 100)}%`, 'tick', t === 1 && !wide ? 'end' : t === .5 && !wide ? 'start' : 'middle')), text((left + w - right) / 2, end + 50, 'Share of sunlight sent back', 'name', 'middle'));
+    return { height: end + 58, nodes: [...marks, ...out] };
   };
 }
 
@@ -110,3 +112,21 @@ export function tornado(rows: Knob[], base: number, ticks: () => { v: number; t:
     const end = y + 6; return { height: end + 48, nodes: [...ticks().flatMap(t => [line(X(-t.v), 16, X(-t.v), end, 'grid'), text(X(-t.v), end + 18, t.t, 'tick', 'middle')]), line(X(base), 10, X(base), end, 'zero'), ...marks, text(wide ? X(-8) : 0, end + 40, 'colder than the air at summer noon', 'tick')] };
   };
 }
+
+/** Three small pictures for the limits: what we assumed in front, what a real roof might bring behind it. */
+const pic = (...kids: SVGElement[]) => s('svg', { viewBox: '0 0 168 96', 'aria-hidden': 'true' }, ...kids);
+const EGG = 'M0-46C22-46 36-11 36 10A36 36 0 0 1-36 10C-36-11-22-46 0-46Z';
+export const eggs = () => pic(s('path', { d: EGG, transform: 'translate(106 48)', fill: '#c48f63' }), s('path', { d: EGG, transform: 'translate(62 48)', fill: '#fff', stroke: 'var(--ink)', 'stroke-width': 2.5 }));
+/** Two pieces of the coat cut open, one full of air pockets and one with few. */
+export const pores = () => {
+  const many = [[14, 16, 7], [33, 12, 5], [52, 18, 8], [23, 33, 6], [42, 36, 7], [61, 38, 5], [13, 50, 6], [31, 54, 8], [53, 57, 7], [19, 69, 5], [41, 71, 5], [62, 71, 5]], few = [[20, 20, 5], [50, 34, 6], [27, 58, 5]];
+  const block = (x: number, y: number, holes: number[][], solid: string, air: string, line = 'none') => s('g', { transform: `translate(${x} ${y})` }, s('rect', { width: 74, height: 82, rx: 10, fill: solid, stroke: line, 'stroke-width': 2.5 }), ...holes.map(([cx, cy, r]) => s('circle', { cx, cy, r, fill: air })));
+  return pic(block(86, 12, few, '#c3cbdb', '#fff'), block(16, 2, many, '#fff', 'var(--horizon)', 'var(--ink)'));
+};
+/** A clean piece of tiled roof in front of a dirty one. */
+export const tiles = () => {
+  const rows = (line: string) => s('path', { d: [0, 1, 2].map(r => { const y = 20 + r * 24, x = r % 2 ? -12.3 : 0; return `M${x} ${y}` + 'a12.3 12.3 0 0 0 24.6 0'.repeat(r % 2 ? 4 : 3); }).join(''), fill: 'none', stroke: line, 'stroke-width': 2.2 });
+  const roof = (x: number, y: number, id: string, fill: string, line: string, edge: string, ...dirt: SVGElement[]) => s('g', { transform: `translate(${x} ${y})` }, s('clipPath', { id }, s('rect', { width: 74, height: 82, rx: 10 })), s('rect', { width: 74, height: 82, rx: 10, fill }), s('g', { 'clip-path': `url(#${id})` }, ...dirt, rows(line)), s('rect', { width: 74, height: 82, rx: 10, fill: 'none', stroke: edge, 'stroke-width': 2.5 }));
+  const dirt = [[30, 2, 15], [58, 30, 17], [26, 52, 12], [66, 74, 14], [36, 84, 11]].map(([cx, cy, r]) => s('circle', { cx, cy, r, fill: '#a09b7e' }));
+  return pic(roof(86, 12, 'tile-old', '#cdc9b4', '#8b8668', 'none', ...dirt), roof(16, 2, 'tile-new', '#fff', '#b9c4d6', 'var(--ink)'));
+};

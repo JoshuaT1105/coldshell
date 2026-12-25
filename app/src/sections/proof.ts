@@ -4,7 +4,7 @@ import type { Recipe } from '../core/types.ts';
 import { airOf, pvcOf } from '../core/types.ts';
 import { closer, h, segmented, slider, whenVisible } from '../ui/dom.ts';
 import { FILLERS } from '../ui/recipe.ts';
-import { eight, field, key, reflectance, responsive, scattering, tornado, type Coating, type FieldTest, type Knob, type Sample } from './proof-charts.ts';
+import { eight, field, key, reflectance, responsive, scattering, tornado, eggs, pores, tiles, type Coating, type FieldTest, type Knob, type Sample } from './proof-charts.ts';
 
 interface Data {
   reflectance: Sample[]; field: FieldTest[];
@@ -101,7 +101,7 @@ export async function mount(el: HTMLElement, st: Store) {
   st.on('unit', units); units();
 
   const row = (a: string, b: string | Node, c: string | Node) => h('tr', {}, h('th', { scope: 'row' }, a), h('td', {}, b), typeof c === 'string' ? h('td', {}, c) : c);
-  const wrong = (a: string, b: string | Node) => h('li', {}, h('h3', {}, a), typeof b === 'string' ? h('p', {}, b) : b);
+  const wrong = (a: string, b: string | Node, pic?: Node) => h('li', {}, pic, h('h3', {}, a), typeof b === 'string' ? h('p', {}, b) : b);
   const f3 = D.scattering.typical_factor, pub = D.published;
 
   // ---- the picture on the page: the stored results at the shared setting, whatever the sliders in the sheet say
@@ -172,12 +172,12 @@ export async function mount(el: HTMLElement, st: Store) {
 
   el.append(
     h('h2', {}, 'We checked our model against eight real coats of paint.'),
-    h('p', { class: 'lede' }, `It is typically off by ${points(S.rms_model)} points of sunlight. The textbook model misses by ${points(S.rms_two_phase_independent, 0)}, because it leaves out the air trapped in dry paint.`),
-    h('div', { class: 'show' }, h('div', { class: 'legend' }, key(['ring', 'Measured'], ['dot', 'Our model'], ['cross', 'Textbook model'])), pic.el),
-    h('p', { class: 'fine' }, `None of the eight used eggshell, and nobody reported the air inside them, so we had to assume it. Other groups also tested films outdoors: ${num[ok(drops)]} of ${num[drops.length]} temperatures fit our predictions, but only ${num[ok(pw)]} of ${num[pw.length]} cooling powers did.`),
+    h('p', { class: 'lede' }, `We predicted how much sunlight each one sends back. We were typically off by ${points(S.rms_model)} points out of 100. The plain textbook model was off by ${points(S.rms_two_phase_independent, 0)}, because it leaves out the air trapped in dry paint.`),
+    h('div', { class: 'show' }, h('div', { class: 'legend' }, key(['ring', 'Measured in a lab'], ['dot', 'Our model'], ['cross', 'Textbook model'])), pic.el),
+    h('p', { class: 'fine' }, `None of the eight used eggshell, and nobody reported the air inside them, so we had to assume it. We also compared with tests that others ran outdoors: ${num[ok(drops)]} of ${num[drops.length]} temperatures fit our predictions, but only ${num[ok(pw)]} of ${num[pw.length]} readings of cooling power did.`),
     test.button, test.sheet,
     h('div', { class: 'honest' }, h('h2', {}, 'Three things could make a real roof warmer.'), ours,
-      h('ul', {}, wrong('Real shell may be darker than we assumed.', shellP), wrong('The dried paint may hold less air than we assumed.', 'Light would bounce less, and more of it would turn into heat.'), wrong('Dirt will darken the roof over the years.', 'The checks above leave out dirt, algae and rain. In the model, a few years of dirt cost our five-coat paint about a third of its saving in Phoenix.'))),
+      h('ul', {}, wrong('Real shell may be darker than we assumed.', shellP, eggs()), wrong('The dried paint may hold less air than we assumed.', 'Light would bounce less, and more of it would turn into heat.', pores()), wrong('Dirt will darken the roof over the years.', 'The checks above leave out dirt, algae and rain. In the model, a few years of dirt cost our five-coat paint about a third of its saving in Phoenix.', tiles()))),
     limits.button, limits.sheet);
   show();
 

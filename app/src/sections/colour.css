@@ -1,8 +1,9 @@
 /* The fan deck. Every length hangs off --r, the reach of a blade from the rivet, which follows the width of .show. */
-#colour .lede { max-width: 44ch; }
+#colour .lede { max-width: 50ch; }
 #colour .show { container-type: inline-size; margin-top: clamp(28px, 2.6vw, 38px); }
 #colour .deck { --r: min(462px, 48cqw); --from: -60deg; --step: 9.23deg; --gap: 3deg; --w: calc(var(--r) * .19); --lift: calc(var(--r) * .07); --x: 50%; --y: calc(var(--w) / 2); position: relative; height: calc(var(--r) + var(--lift) + var(--y)); }
-#colour .blade { position: absolute; left: calc(var(--x) - var(--w) / 2); bottom: calc(var(--y) - var(--w) / 2); width: var(--w); height: calc(var(--r) + var(--w) / 2 + var(--up, 0px)); background: var(--c); border: 1.5px solid #fff; border-radius: 14px 14px calc(var(--w) / 2) calc(var(--w) / 2); transform-origin: 50% calc(100% - var(--w) / 2); transform: rotate(calc(var(--from) + var(--i) * var(--step) + var(--part, 0) * var(--gap))); transition: transform .7s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1); cursor: pointer; }
+#colour .blade { position: absolute; left: calc(var(--x) - var(--w) / 2); bottom: calc(var(--y) - var(--w) / 2); width: var(--w); height: calc(var(--r) + var(--w) / 2 + var(--up, 0px)); background: var(--c); border: 1.5px solid #fff; border-radius: 14px 14px calc(var(--w) / 2) calc(var(--w) / 2); transform-origin: 50% calc(100% - var(--w) / 2); transform: rotate(calc(var(--from) + var(--i) * var(--step) + var(--part, 0) * var(--gap))); transition: transform 1.1s cubic-bezier(.2, .8, .2, 1), height .35s cubic-bezier(.2, .8, .2, 1); cursor: pointer; box-shadow: -3px 1px 9px rgb(13 27 61 / .16); }
+#colour .blade .name { position: absolute; top: 11px; left: 9px; width: calc(100% - 16px); text-align: left; color: var(--on); font-size: 14px; line-height: 1.1; pointer-events: none; transition: opacity .4s .3s; } #colour .blade:has(:checked) .name { font-weight: 700; } #colour .shut .name { opacity: 0; }
 #colour .blade:hover { --up: calc(var(--lift) * .3); }
 #colour .blade:has(:checked) { --up: var(--lift); z-index: 1; }
 #colour .blade:has(:focus-visible) { outline: 3px solid var(--zenith); outline-offset: 2px; z-index: 1; }
@@ -11,13 +12,15 @@
 
 #colour .pair { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 0 24px; max-width: 920px; margin: -80px auto 0; }
 #colour .pair p { margin: 0; } #colour .pair span { display: block; line-height: 1.35; }
-#colour .big { display: block; margin-bottom: 10px; } #colour .big + span { font-weight: 600; } #colour .big ~ span + span { color: var(--ink-2); }
+#colour .big { display: block; margin-bottom: 10px; } #colour .big + span { font-weight: 600; font-size: 18px; } #colour .big ~ span + span { color: var(--ink-2); }
+#colour .bare { margin: 30px auto 0; }
 #colour .hot { color: var(--heat); } #colour .cold { color: var(--zenith); }
 #colour .hint { color: var(--ink-2); }
 @container (max-width: 760px) { #colour .pair { margin-top: 30px; } }
 @container (max-width: 560px) { /* a quarter fan, hinged in the corner, keeps every blade wide enough to tap */
   #colour .deck { --r: calc(100cqw - 26px); --from: 0deg; --step: 7.5deg; --gap: 2deg; --w: calc(var(--r) * .143); --lift: 16px; --x: 32px; --y: calc(var(--r) * .24); margin: 0 -14px; }
   #colour .blade { border-radius: 9px 9px calc(var(--w) / 2) calc(var(--w) / 2); }
+  #colour .blade .name { top: 12px; left: calc(50% - .55em); width: auto; white-space: nowrap; writing-mode: vertical-rl; rotate: 180deg; text-align: right; }
   #colour .pair { grid-template-columns: 1fr 1fr; gap: 26px 16px; align-items: start; margin-top: 14px; } #colour .hint { order: -1; grid-column: 1 / -1; }
 }
 @container (max-width: 320px) { #colour .pair { gap: 26px 8px; font-size: 16px; } }
