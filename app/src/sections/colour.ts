@@ -1,6 +1,8 @@
 import './colour.css';
 import { NS, type Film } from '../core/types.ts';
 import { NOON_GAP, type Store } from '../store.ts';
+import { slot } from '../page/words.ts';
+import { feeds } from '../world/feeds.ts';
 import { closer, h, s, whenVisible } from '../ui/dom.ts';
 import { coolest, ordinary, resample, sunlight, toXYZ, type Table } from './colour-solver.ts';
 import { spectralColour } from './spectrum-physics.ts';
@@ -20,14 +22,13 @@ export async function mount(el: HTMLElement, st: Store) {
   const seen = t.sun.reduce((a, v, i) => t.nm[i] >= 380 && t.nm[i] <= 780 ? a + v : a, 0) / total;
   let hex = '#b85c3c', name: string | null = 'Terracotta', cap = new Float64Array(n), done = new Map<string, Answer>(), job = 0;
 
-  el.classList.add('mist');
-  const title = h('h2', {}, 'Prefer terracotta?'), lede = h('p', { class: 'lede' }, 'Colour costs coolness, but a smart paint could cost far less.'), fine = h('p', { class: 'fine' });
+  const at_ = (n: string) => slot('colour', n), title = at_('title'), lede = at_('lede'), fine = at_('fine'); title.textContent = 'Prefer terracotta?'; lede.textContent = 'Colour costs coolness, but a smart paint could cost far less.';
   const radios = new Map<string, HTMLInputElement>(), says = new Map<string, HTMLElement>(), cells = new Map<string, [HTMLElement, HTMLElement]>();
-  const blades = DECK.map(([label, c], i) => {
+  const blades = DECK.map(([label, c]) => {
     const input = h('input', { type: 'radio', name: 'roof-colour', value: c, class: 'vh', onchange: () => pick(c, label) }), say = h('span');
     radios.set(c, input); says.set(c, say);
-    return h('label', { class: 'blade', title: label, style: `--c:${c};--i:${i}` }, input, h('span', { class: 'vh' }, label, say));
-  }), deck = h('div', { class: 'deck shut', role: 'radiogroup', 'aria-label': 'Roof colour' }, ...blades, h('i', { class: 'rivet' }));
+    return h('label', { class: 'chip-colour', title: label, style: `--c:${c}` }, input, h('span', { class: 'vh' }, label, say));
+  }), deck = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': 'Roof colour' }, ...blades);
   const figure = () => { const f = { big: h('b', { class: 'big' }, '\u2007'), name: h('span'), note: h('span') }; return { ...f, el: h('p', {}, f.big, f.name, f.note) }; };
   const plain = figure(), smart = figure();
 
@@ -58,7 +59,7 @@ export async function mount(el: HTMLElement, st: Store) {
     h('p', {}, 'Fluorescent paints, which turn one colour of light into another, are left out. Your screen may show the colour slightly differently. Colour tables come from ', h('a', { href: 'https://github.com/colour-science/colour', target: '_blank', rel: 'noopener' }, 'colour-science'), '.'),
   ], 'See how a smart colour works');
   sheet.classList.add('colour-sheet');
-  el.append(title, lede, h('div', { class: 'show' }, deck, h('div', { class: 'pair' }, plain.el, h('p', { class: 'hint' }, 'Choose a colour'), smart.el)), fine, button, sheet);
+  at_('deck').append(deck); at_('acts').append(button); if (!feeds.live) el.append(h('div', { class: 'figure' }, h('div', { class: 'pair' }, plain.el, smart.el))); el.append(sheet);
 
   // strips: x runs with accumulated sunlight energy, so lit area is reflected energy
   const edge = new Float64Array(n + 1); for (let i = 0; i < n; i++) edge[i + 1] = edge[i] + t.sun[i] / total;
@@ -109,7 +110,6 @@ export async function mount(el: HTMLElement, st: Store) {
     hex = c; name = label; paint(); if (!done.has(c)) { cancelAnimationFrame(picking); picking = requestAnimationFrame(async () => { const f = st.film, into = done, a = solve(c, f, cap); await heat([a], f); into.set(c, a); if (hex === c) show(); }); } else show();
   }
   function paint() {
-    const on = name === null ? -1 : DECK.findIndex(d => d[1] === hex); blades.forEach((b, i) => b.style.setProperty('--part', String(on < 0 ? 0 : Math.sign(i - on)))); // the fan parts around the chosen blade
     own.value = hex; code.textContent = hex; radios.forEach((r, c) => { r.checked = name !== null && c === hex; });
   }
   const deg = (d: number, k = 0) => st.delta(Math.abs(d), k);
@@ -129,9 +129,10 @@ export async function mount(el: HTMLElement, st: Store) {
     fine.hidden = !sun; fine.textContent = `This is the model’s limit on top of your paint. No pigment we know of reaches it, and real roofs could run ${st.delta(NOON_GAP)} warmer.`;
     limits.textContent = `The coolest version switches each wavelength fully on or off. No pigment we know of does that, so read it as the limit on top of your paint. A better recipe moves that limit.${sun ? ` Real roofs could also run warmer than these figures: a cooling film tested outdoors at peak sun was ${st.delta(NOON_GAP)} warmer than this model.` : ''}`;
     when.textContent = `Roof temperature against the air, built on your paint, in the weather you chose: ${st.scene.name.toLowerCase()}.`;
-    const best1 = !a.exact ? `Closest ${noun}, coolest possible` : `Coolest possible ${noun}`, usual1 = !a.exact ? `Closest ${noun}, ordinary` : `Ordinary ${noun}`;
+    const cap1 = (t: string) => t[0].toUpperCase() + t.slice(1), best1 = !a.exact ? `Closest ${noun}, coolest possible` : `Coolest possible ${noun}`, usual1 = !a.exact ? `Closest ${noun}, ordinary` : `Ordinary ${noun}`;
     const tell = (f: typeof smart, head: string, d: number, cls: string) => { f.big.textContent = deg(flat(d) ? 0 : d); f.name.textContent = head; f.note.textContent = than(d); f.big.className = `big ${flat(d) ? '' : d < 0 ? 'cold' : cls}`; };
     tell(plain, usual1, a.dPlain, 'hot'); tell(smart, best1, a.dIdeal, '');
+    feeds.colour.set({ hex, scale: a.exact ? 1 : a.scale, plain: a.aPlain, smart: a.aIdeal, plainText: `${usual1}\n${cap1(where(a.dPlain))}`, smartText: `${best1}\n${cap1(where(a.dIdeal))}`, sun });
     status.hidden = a.exact;
     if (!a.exact) status.replaceChildren(h('i', { style: `background:${dimmed(hex, a.scale)}` }), h('span', {}, `Your paint does not reflect enough light to be this colour. Keeping the hue, it can send back ${Math.floor(a.scale * 100)}% as much light, which looks like this. The results are for that shade.`));
     const fill = (r: Row, head: string, share: number, d: number, v: ArrayLike<number>) => {
@@ -151,7 +152,6 @@ export async function mount(el: HTMLElement, st: Store) {
     return out.join(', ') || 'none above half';
   }
   paint();
-  whenVisible(deck, () => deck.classList.remove('shut'), undefined, '-12%'); // the fan opens once
   whenVisible(el, () => {
     ready = true; void refresh();
     // the strips have no width until the sheet opens

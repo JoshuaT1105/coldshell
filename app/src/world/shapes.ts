@@ -1,5 +1,5 @@
 /** Geometry built by hand: roof tiles, planks and eggs. Metres. */
-import { BufferAttribute, BufferGeometry, InstancedBufferAttribute, InstancedMesh, LatheGeometry, Material, Matrix4, Vector2 } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, InstancedBufferAttribute, InstancedMesh, LatheGeometry, Material, Matrix4, Vector2 } from 'three';
 
 type Point = { p: [number, number, number]; n: [number, number, number] };
 /** Grid of points joined into triangles. */
@@ -34,4 +34,10 @@ export function crowd(g: BufferGeometry, m: Material, list: { m: Matrix4; seed: 
 export function gable() {
   const v = [[-.5, 0, .5], [.5, 0, .5], [.5, 1, 0], [-.5, 1, 0], [.5, 0, -.5], [-.5, 0, -.5]], f = [[0, 1, 2], [0, 2, 3], [4, 5, 3], [4, 3, 2], [1, 4, 2], [5, 0, 3]], pos: number[] = []; for (const t of f) for (const i of t) pos.push(...v[i]);
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3)); g.computeVertexNormals(); return g;
+}
+/** A box with soft edges, centred. */
+export function rounded(w: number, h: number, d: number, seg: number, r: number) {
+  const n = 2 * seg + 1, g = new BoxGeometry(1, 1, 1, n, n, n), p = g.getAttribute('position'), q = g.getAttribute('normal'), half = [w / 2 - r, h / 2 - r, d / 2 - r];
+  for (let i = 0; i < p.count; i++) { const v = [p.getX(i), p.getY(i), p.getZ(i)], at = v.map((x, k) => Math.sign(x) * half[k]), a = v.map(x => { const j = (Math.abs(x) - .5 / n) / (.5 - .5 / n); return Math.sign(x) * Math.tan(Math.max(0, j) * Math.PI / 4); }), l = Math.hypot(...a) || 1; q.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); p.setXYZ(i, at[0] + a[0] / l * r, at[1] + a[1] / l * r, at[2] + a[2] / l * r); }
+  g.deleteAttribute('uv'); return g;
 }

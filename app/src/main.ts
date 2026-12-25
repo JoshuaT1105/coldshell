@@ -5,8 +5,9 @@ import { places } from './page/places.ts';
 import { stills } from './page/stills.ts';
 import { lightWords, verdict } from './page/words.ts';
 import { h, s } from './ui/dom.ts';
+import { feeds } from './world/feeds.ts';
 import { mountRecipe } from './ui/recipe.ts';
-import type { Act, Slot, Stage } from './world/stage.ts';
+import type { Slot, Stage } from './world/stage.ts';
 import type { Timeline } from './world/timeline.ts';
 
 const $ = (id: string) => document.getElementById(id)!, query = new URLSearchParams(location.search), calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -22,11 +23,12 @@ const SCENES = (stage: Stage, st: Store): Slot[] => [
   { from: 2, to: 3, make: async () => (await import('./world/acts/coat.ts')).coat(stage, st) },
   { from: 3, to: 4, make: async () => (await import('./world/acts/grains.ts')).grains(stage, st) },
   { from: 4, to: 6, make: async () => (await import('./world/acts/eggs.ts')).eggWall(stage, st) },
-  { from: 6, to: 10, make: async () => (await import('./world/acts/after.ts')).adrift() },
-  { from: 10, to: 11, make: async () => (await import('./world/acts/after.ts')).rest() },
+  { from: 6, to: 7, make: async () => (await import('./world/acts/world.ts')).world(stage) },
+  { from: 7, to: 8, make: async () => (await import('./world/acts/city.ts')).city(stage) },
+  { from: 8, to: 11, make: async () => (await import('./world/acts/studio.ts')).studio(stage) },
 ];
 /** Dark words on light scenes. */
-const inked = (T: number) => T > 1.955 && T < 2.05 || T > 2.95 && T < 4.8 || T >= 7.985;
+const inked = (T: number) => T > 1.955 && T < 2.05 || T > 2.95 && T < 4.8 || T >= 6.94;
 
 async function makeStage(still: boolean): Promise<Stage | null> {
   if (query.has('flat') || !document.createElement('canvas').getContext('webgl2')) return null;
@@ -36,7 +38,7 @@ async function makeStage(still: boolean): Promise<Stage | null> {
 async function start() {
   const st = new Store(await Engine.start()), nav = places(); Object.assign(window, { coldshell: st }); // handy for demos and tests
   st.on('result', () => verdict(st)); st.on('unit', () => verdict(st)); const openRecipe = mountRecipe($('recipe'), st);
-  const still = calm.matches, first = makeStage(still); await st.full(); const restoreAir = lightWords(st), stage = await first; if (stage) stage.add(...SCENES(stage, st));
+  const still = calm.matches, first = makeStage(still); await st.full(); const restoreAir = lightWords(st), stage = await first; feeds.live = !!stage && !still; if (stage) stage.add(...SCENES(stage, st));
   addEventListener('hashchange', () => st.followLink());
 
   const target = location.hash.slice(1); let tl: Timeline | null = null;
@@ -62,15 +64,20 @@ async function start() {
   const [{ Timeline }, { labels }] = await Promise.all([import('./world/timeline.ts'), import('./page/labels.ts')]);
   tl = new Timeline(stage, sections, () => false); const time = tl, name = labels(st), pin = () => time.words(); let wide = innerWidth;
   const resize = () => { const h2 = $('backdrop').clientHeight; if (innerWidth === wide && Math.abs(h2 - stage.moment.h) < 2) return; wide = innerWidth; stage.resize(innerWidth, h2); time.layout(); }; addEventListener('resize', resize);
-  new MutationObserver(pin).observe(document.querySelector('main')!, { subtree: true, childList: true, characterData: true });
-  stage.onframe = (m, L, act) => { time.place(L.wordAt); name(m.T, m.w, m.h, act.camera, (act as Act & { labels?: Parameters<typeof name>[4] }).labels); nav.metres(m.T >= 5 && m.T < 6 || m.T >= 8 ? null : L.metres); if (!document.body.classList.contains('drawn')) document.body.classList.add('drawn'); };
-  time.ontime = T => tone(inked(T)); time.onsection = i => { document.body.classList.toggle('barred', i > 4 && i < 10); document.body.classList.toggle('covered', i === 6 || i > 7); nav.current(sections[i].id); if (i > 3) restoreAir(); };
+  let due = 0; const later = () => { due ||= requestAnimationFrame(() => { due = 0; pin(); }); }; for (const q of document.querySelectorAll('main .sky-type, main .copy')) new MutationObserver(later).observe(q, { subtree: true, childList: true, characterData: true });
+  stage.onframe = (m, L, act) => { time.place(L.wordAt); name(m.T, m.w, m.h, act.camera, act.labels); nav.metres(m.T >= 4.9 && m.T < 5.99 || m.T >= 7.1 ? null : L.metres); if (!document.body.classList.contains('drawn')) document.body.classList.add('drawn'); };
+  time.ontime = T => tone(inked(T)); time.onsection = i => { document.body.classList.toggle('covered', i > 9); nav.current(sections[i].id); if (i > 3) restoreAir(); };
   window.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; aimX = e.clientX / innerWidth * 2 - 1; aimY = e.clientY / innerHeight * 2 - 1; if (!drift) drift = requestAnimationFrame(follow); }, { passive: true }); let aimX = 0, aimY = 0, drift = 0;
   const follow = () => { const m = stage.moment; m.mx += (aimX - m.mx) * .06; m.my += (aimY - m.my) * .06; stage.wake(); drift = Math.abs(aimX - m.mx) + Math.abs(aimY - m.my) > .002 ? requestAnimationFrame(follow) : 0; };
+  // a press or a pointer over an egg or an hour of the year says what it is
+  const tip = h('div', { id: 'hover', role: 'status' }); document.body.append(tip); let tipping = 0, last: PointerEvent | null = null;
+  const point = () => { tipping = 0; const e = last!, over = (e.target as Element)?.closest?.('button, a, input, label, aside, dialog, .top, .list'), q = over ? null : stage.act?.hover?.(e.clientX, e.clientY); tip.classList.toggle('on', !!q); if (!q) return;
+    tip.replaceChildren(...q.text.map((t, i) => i || q.text.length < 2 ? h('div', {}, t) : h('b', {}, t))); const w = tip.offsetWidth, k = tip.offsetHeight; tip.style.transform = `translate(${Math.max(8, Math.min(innerWidth - w - 8, q.x - w / 2)).toFixed(0)}px,${Math.max(70, q.y - k).toFixed(0)}px)`; };
+  for (const n of ['pointermove', 'pointerup'] as const) addEventListener(n, e => { if (n === 'pointermove' && e.pointerType !== 'mouse') return; last = e; tipping ||= requestAnimationFrame(point); }, { passive: true }); addEventListener('scroll', () => tip.classList.remove('on'), { passive: true });
   document.addEventListener('visibilitychange', () => { stage.hidden = document.hidden; if (!document.hidden) stage.wake(); });
 
   const pause = $('pause') as HTMLButtonElement, bars = s('path', { fill: 'currentColor' }); pause.append(s('svg', { viewBox: '0 0 20 20', width: 18, height: 18, 'aria-hidden': 'true' }, bars)); pause.hidden = false;
-  const hush = (on: boolean) => { stage.paused = on; bars.setAttribute('d', on ? 'M5 2.5v15l13-7.5z' : 'M4 3h4.5v14H4zM11.5 3H16v14h-4.5z'); pause.setAttribute('aria-label', on ? 'Play the background motion' : 'Pause the background motion'); stage.wake(); }; hush(false); pause.addEventListener('click', () => hush(!stage.paused));
+  const hush = (on: boolean) => { stage.paused = feeds.paused = on; bars.setAttribute('d', on ? 'M5 2.5v15l13-7.5z' : 'M4 3h4.5v14H4zM11.5 3H16v14h-4.5z'); pause.setAttribute('aria-label', on ? 'Play the background motion' : 'Pause the background motion'); stage.wake(); }; hush(false); pause.addEventListener('click', () => hush(!stage.paused));
   calm.addEventListener('change', () => location.reload());
 
   if (index(target) > 0) go(target, true); // sections above a link's target grow while they load, so stay on it until the reader moves

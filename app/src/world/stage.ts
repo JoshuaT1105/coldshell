@@ -10,6 +10,7 @@ export interface Look { exposure: number; glow: number; /** distance in focus an
 export interface Act {
   scene: Scene; camera: PerspectiveCamera; env: Env; /** drawn again over the headline: only what is nearer than it */ front?: Scene;
   update(m: Moment, look: Look): void; /** idle motion is running, so keep drawing */ alive?(): boolean; resize?(m: Moment): void; dispose?(): void;
+  /** what stands under the pointer, with where to say it */ hover?(x: number, y: number): { text: string[]; x: number; y: number } | null; /** names for things in the scene */ labels?: { name: string; at: Vector3; on?: boolean }[];
 }
 export interface Slot { /** page time this act draws */ from: number; to: number; make(): Promise<Act>; act?: Act; busy?: Promise<void> }
 
@@ -56,6 +57,7 @@ export class Stage {
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.hidden = true; });
     canvas.addEventListener('webglcontextrestored', () => { this.hidden = false; this.resize(this.moment.w, this.moment.h); this.wake(); });
   }
+  /** the scene on screen */ get act() { return this.current?.act ?? null; }
   zone(section: number): [number, number] { return this.zones[section] ?? [.25, .7]; }
   add(...s: Slot[]) { this.slots.push(...s); }
   /** Rebuilds the pictures for a window size. Type is always drawn at the screen's own sharpness; only the scene behind it gives way on slow machines. */

@@ -5,6 +5,8 @@ import { closer, h, s, segmented, slider, whenVisible } from '../ui/dom.ts';
 import { PRESETS, coats, fromPreset } from '../ui/recipe.ts';
 import { bandChart, dayChart } from './world-charts.ts';
 import { Filler, MONTHS, NGRID, TEST_HOUR, WATER, atHour, bandOf, decode, distanceKm, hotRows, mean, monthRows, share, shareAllDay, solarOf, subsolar, utcOf, wrap, type Clim } from './world-data.ts';
+import { slot } from '../page/words.ts';
+import { feeds } from '../world/feeds.ts';
 import { COLD, HOT, RANGE, flatMap, loadCoast, pause, type Frame, type MapView } from './world-map.ts';
 
 type View = 'hottest' | 'hours';
@@ -28,7 +30,7 @@ const HOME = 38;
 /** The page is laid out at once, so nothing moves later. Data, globe and solver start when the section comes near the screen. */
 export function mount(el: HTMLElement, st: Store) {
   const w = layout(el, st);
-  whenVisible(el, () => { void w.load().catch(e => { console.error('world', e); el.replaceChildren(h('h2', {}, 'The world map could not load'), h('p', { class: 'error' }, 'The climate data did not arrive. Check your connection and reload the page.')); }); }, on => w.near(on), '1000px');
+  whenVisible(el, () => { void w.load().catch(e => { console.error('world', e); slot('world', 'title').textContent = 'The world map could not load.'; slot('world', 'lede').textContent = 'The climate data did not arrive. Check your connection and reload the page.'; slot('world', 'case').replaceChildren(); }); }, on => w.near(on), '1000px');
 }
 
 function layout(el: HTMLElement, st: Store) {
@@ -41,20 +43,20 @@ function layout(el: HTMLElement, st: Store) {
   let otherName = 'ordinary white paint';
   function fresh(recipe: Recipe, step: number): Run { return { recipe, step, day: [], power: [] }; }
   // ---------- page ----------
-  const title = h('h2', {}, 'Simulated across the whole world.');
-  const lede = h('p', { class: 'lede' }, 'With NASA weather, the model tries this roof everywhere on land, on an average afternoon in each place\u2019s hottest month.');
+  const live = feeds.live, title = slot('world', 'title'), lede = slot('world', 'lede'); title.textContent = 'Simulated across the whole world.'; lede.append('With NASA weather, the model tries this roof everywhere on land, on an average afternoon in each place\u2019s hottest month.');
   // one switch with its two answers on it: pressing a number puts that case on the globe
   const answer = (id: boolean, name: string) => { const b = h('b', { class: 'big' }, '\u2026'); return { b, el: h('button', { type: 'button', 'aria-pressed': String(id === low), onclick: () => setLow(id) }, b, h('span', {}, name)) }; };
   const aModel = answer(false, 'As modelled'), aLow = answer(true, 'Cautious');
   const cases = h('div', { class: 'case', role: 'group', 'aria-label': 'Case shown on the globe' }, aModel.el, aLow.el);
-  const what = h('p', { class: 'what' }, WHAT), fine = h('p', { class: 'fine' });
+  const what = h('p', { class: 'what' }, WHAT), fine = slot('world', 'fine');
   const keyCold = h('span'), keyHot = h('span');
   const key = h('p', { class: 'scale' }, keyCold, h('i', { 'aria-hidden': 'true', style: `background:linear-gradient(90deg,${[...COLD].reverse().join(',')},${HOT.slice(1).join(',')})` }), keyHot);
   const spinIcon = s('path', { fill: 'currentColor' }), spinBtn = h('button', { type: 'button', class: 'turn', onclick: () => { spinning = !spinning; lastTouch = 0; spinText(); wake(); } }, s('svg', { viewBox: '0 0 20 20', width: 20, height: 20, 'aria-hidden': 'true' }, spinIcon));
-  let canvas = h('canvas', { tabindex: 0, role: 'application', 'aria-roledescription': 'globe', 'aria-label': 'Globe coloured by roof temperature against air temperature. Arrow keys turn it, Enter picks the place in the middle.' });
+  /** On the moving page the globe is part of the big picture, and this clear pane over it takes the pointer and the keys. The sheet has a globe of its own. */
+  let canvas: HTMLElement = h(live ? 'div' : 'canvas', { class: live ? 'pane' : undefined, tabindex: 0, role: 'application', 'aria-roledescription': 'globe', 'aria-label': 'Globe coloured by roof temperature against air temperature. Arrow keys turn it, Enter picks the place in the middle.' });
   const pinText = h('span'), sunText = h('span', {}, 'Sun overhead'), pin = h('div', { class: 'spot', 'aria-hidden': 'true' }, h('i'), pinText), sunMark = h('div', { class: 'spot sun', 'aria-hidden': 'true' }, h('i'), sunText), cross = h('div', { class: 'cross', 'aria-hidden': 'true' });
   const box = h('div', { class: 'box' }, canvas, sunMark, cross, pin, spinBtn), say = h('p', { class: 'vh', 'aria-live': 'polite' });
-  const show = h('div', { class: 'show', inert: true, 'aria-busy': 'true' }, what, cases, box, key);
+  const pane = canvas; let show: HTMLElement = cases; cases.inert = true; cases.setAttribute('aria-busy', 'true');
 
   // the sheet: the same globe moves in while it is open, with every control beside it
   const viewSeg = segmented<View>('Time on the globe', [{ id: 'hottest', name: 'Hottest hours' }, { id: 'hours', name: 'Hour by hour' }], view, v => setView(v));
@@ -79,20 +81,28 @@ function layout(el: HTMLElement, st: Store) {
     h('p', {}, h('a', { href: 'https://power.larc.nasa.gov/' }, 'NASA POWER'), ' averages for 2001 to 2020: MERRA-2 weather, with CERES sunlight and sky heat. Each square is 2.5 degrees wide. Cloud is read from the measured heat coming down from the sky. Times follow the sun. Antarctica is left out. Coastline: ', h('a', { href: 'https://www.naturalearthdata.com/' }, 'Natural Earth'), '.'),
     h('p', {}, 'These are average days. A single humid or windless day can be worse, and cities run warmer than their surroundings. The roof is insulated and the paint is fresh. Dirt outdoors makes any white roof warmer, and the City section shows by how much.'),
   ], 'Explore the globe');
-  button.addEventListener('click', () => { opened = used = true; host.append(box); refresh(); size(); resume(); });
-  sheet.addEventListener('close', () => { opened = false; show.prepend(box); play(false); view = 'hottest'; viewSeg.set(view); which = 'mine'; paintSeg.set(which); refresh(); size(); });
-  el.append(title, lede, show, fine, button, sheet, say);
+  const home = live ? slot('world', 'reach') : h('div', { class: 'figure globe' }, box); let sheetMap: MapView | null = null, sheetCanvas: HTMLElement | null = null;
+  const swap = async (inSheet: boolean) => {
+    if (!live) return; if (!inSheet) { if (canvas !== pane) { sheetCanvas = canvas; canvas.replaceWith(pane); canvas = pane; } sheetMap = map === pageMap ? sheetMap : map; map = pageMap; spinBtn.hidden = true; box.classList.remove('flat'); return; }
+    spinBtn.hidden = false; const c = sheetCanvas ?? h('canvas', { tabindex: 0, role: 'application', 'aria-roledescription': 'globe', 'aria-label': pane.getAttribute('aria-label') }); canvas.replaceWith(c); canvas = c;
+    if (sheetMap) { map = sheetMap; box.classList.toggle('flat', !map.turn); spinBtn.hidden = !map.turn; } else { map = null; await makeMap(); }
+  };
+  button.addEventListener('click', () => { opened = used = true; host.append(box); void swap(true).then(() => { refresh(); size(); }); refresh(); size(); resume(); });
+  sheet.addEventListener('close', () => { opened = false; home.prepend(box); void swap(false); play(false); view = 'hottest'; viewSeg.set(view); which = 'mine'; paintSeg.set(which); refresh(); size(); });
+  slot('world', 'case').append(what, cases, key); slot('world', 'acts').append(button); home.append(box); if (!live) el.append(home); else spinBtn.hidden = true; el.append(sheet, say);
 
   // ---------- map ----------
+  /** the globe in the page's own scene, once that scene is there */
+  const pageMap: MapView = { get turn() { return feeds.globe?.turn ?? 1; }, resize() {}, draw(f) { feeds.globe?.draw(f); }, pick: (x, y, f) => feeds.globe?.pick(x, y, f) ?? null, project: (a, b, f) => feeds.globe?.project(a, b, f) ?? { x: -99, y: -99, front: false } };
   let map: MapView | null = null, coast!: Awaited<ReturnType<typeof loadCoast>>, lost = false;
   function goFlat() {
-    const c = h('canvas', { tabindex: 0, role: 'application', 'aria-label': 'World map coloured by roof temperature against air temperature. Use the city list to pick a place.' });
+    const c: HTMLCanvasElement = h('canvas', { tabindex: 0, role: 'application', 'aria-label': 'World map coloured by roof temperature against air temperature. Use the city list to pick a place.' });
     canvas.replaceWith(c); canvas = c; lost = false; frame.shown = +ready; spinBtn.hidden = true; box.classList.add('flat'); map = flatMap(c, coast, valid); wire(c); size();
   }
   async function makeMap() {
     try {
       if (!document.createElement('canvas').getContext('webgl2')) throw new Error('no WebGL 2');
-      map = await (await import('./world-globe.ts')).globe(canvas, coast, valid); wire(canvas); size();
+      map = await (await import('./world-globe.ts')).globe(canvas as HTMLCanvasElement, coast, valid); wire(canvas); size();
       // Phones can take the graphics context away. Nothing may be drawn until it is back, and the flat map steps in if it stays away.
       const c = canvas, still = () => { if (!lost || c !== canvas) return; if (document.hidden) setTimeout(still, 5000); else goFlat(); };
       c.addEventListener('webglcontextlost', () => { lost = true; setTimeout(still, 5000); });
@@ -127,7 +137,7 @@ function layout(el: HTMLElement, st: Store) {
     if (fly) { fly.t = Math.min(1, fly.t + dt / fly.s); const e = 1 - (1 - fly.t) ** 3; frame.lat = fly.a + fly.da * e; frame.lon = wrap(fly.b + fly.db * e); if (fly.t === 1) fly = null; more = true; }
     else if (!dragging && map.turn) {
       if (Math.hypot(vLon, vLat) > 1) { frame.lon = wrap(frame.lon + vLon * dt); frame.lat = Math.max(-75, Math.min(75, frame.lat + vLat * dt)); const k = Math.exp(-dt * 3.2); vLon *= k; vLat *= k; more = true; }
-      else if (spinning && !playing) { if (now - lastTouch > 7000) frame.lon = wrap(frame.lon + 3.5 * dt); more = true; }
+      else if (spinning && !playing && !(live && !opened && feeds.paused)) { if (now - lastTouch > 7000) frame.lon = wrap(frame.lon + 3.5 * dt); more = true; }
     } else if (dragging) more = true;
     const t0 = performance.now(); if (!lost) map.draw(frame); overlay();
     // Slow graphics chips get fewer pixels instead of a jerky globe.
@@ -204,8 +214,8 @@ function layout(el: HTMLElement, st: Store) {
     paint(); if (!run.mine.hot) return;
     show.inert = false; show.removeAttribute('aria-busy');
     const [sa, la] = hotShares(run.mine), gap = st.delta(NOON_GAP);
-    title.textContent = sa < .01 ? 'Too warm to beat the air at noon.' : pct(la) === pct(sa) ? `Could beat the air on ${pct(sa)} of land.` : `Could beat the air on ${pct(la)} to ${pct(sa)} of land.`; aModel.b.textContent = pct(sa); aLow.b.textContent = pct(la); what.textContent = WHAT;
-    fine.textContent = nb(`Tap any place to see its number. Cautious adds ${gap}, because a real cooling film ran that much warmer than the model at peak sun.`);
+    title.textContent = sa < .01 ? 'Too warm to beat the air at noon.' : pct(la) === pct(sa) ? `It could beat the air on ${pct(sa)} of land.` : `It could beat the air on ${pct(la)} to ${pct(sa)} of land.`; aModel.b.textContent = pct(sa); aLow.b.textContent = pct(la); what.textContent = WHAT;
+    fine.textContent = nb(`Press any place to see its number. Cautious adds ${gap}, because a real cooling film ran that much warmer than the model at peak sun.`);
     ticks(); showPlace(); if (opened) { showTable(); showWet(); showTime(); }
   }
   function ticks() { keyCold.textContent = `${st.delta(RANGE, 0)} colder`; keyHot.textContent = `${st.delta(RANGE, 0)} hotter${low ? ', striped' : ''}`; }
@@ -290,7 +300,7 @@ function layout(el: HTMLElement, st: Store) {
   }
 
   // ---------- pointer and keys ----------
-  function wire(c: HTMLCanvasElement) {
+  function wire(c: HTMLElement) {
     let x0 = 0, y0 = 0, px = 0, py = 0, pt = 0, far = false;
     c.addEventListener('pointerdown', e => { if (e.button) return; dragging = true; far = false; fly = null; vLon = vLat = 0; x0 = px = e.clientX; y0 = py = e.clientY; pt = e.timeStamp; c.setPointerCapture(e.pointerId); wake(); });
     c.addEventListener('pointermove', e => {
@@ -316,9 +326,9 @@ function layout(el: HTMLElement, st: Store) {
   async function load() {
     const get = async (u: string) => { const r = await fetch(new URL(u, document.baseURI)); if (!r.ok) throw new Error(`Could not load ${u}`); return r; };
     const data = Promise.all([get('data/climate/land_clim.json').then(r => r.json()), get('data/climate/land_clim.bin').then(r => r.arrayBuffer()), get('data/climate/cities.json').then(r => r.json())]);
-    const drawn = loadCoast().then(c => { coast = c; return makeMap(); }); // the bare globe is up before the climate data is
+    const drawn = loadCoast().then(c => { coast = c; if (!live) return makeMap(); map = pageMap; wire(pane); feeds.world.set({ frame, coast, valid }); size(); }); // the bare globe is up before the climate data is
     drawn.catch(() => {}); const [meta, buf, cityFile] = await data;
-    await pause(); clim = decode(meta, buf); rowsHot = hotRows(clim); await pause(); fill = await Filler.make(clim, pause); valid.set(fill.valid); await drawn;
+    await pause(); clim = decode(meta, buf); rowsHot = hotRows(clim); await pause(); fill = await Filler.make(clim, pause); valid.set(fill.valid); await drawn; feeds.world.touch();
     cities = cityFile.cities; citySel.append(...cities.map((c, i) => ({ c, i })).sort((a, b) => a.c.name.localeCompare(b.c.name)).map(({ c, i }) => h('option', { value: i }, c.name)));
     const start = cities.find(c => c.name === 'Ahmedabad')!; select(start.lat, start.lon, start);
     new ResizeObserver(() => { size(); if (ready && opened) { showPlace(); showWet(); } }).observe(box);

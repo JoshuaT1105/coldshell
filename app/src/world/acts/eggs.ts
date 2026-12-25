@@ -8,6 +8,8 @@ import { clamp, dome, dress, env, glide, lit, mix, rng, seeded, track, v3, PAPER
 import { figure } from '../figure.ts';
 import { crowd, egg } from '../shapes.ts';
 import { shoot, type Act, type Stage } from '../stage.ts';
+import { Globe, globeShot, GLOBE_FOV, turned } from '../globe.ts';
+import { breed } from './breed.ts';
 
 const H = EGG.h;
 /** A hen's egg: cream to brown, mottled, speckled, finely pitted. Seed: x pattern, y colour. */
@@ -18,16 +20,16 @@ export async function eggWall(stage: Stage, st: Store): Promise<Act & { labels: 
   const e = env(), u = e.uniforms, scene = new Scene(), camera = new PerspectiveCamera(30, 1, .02, 80), full = stage.tier === 'full'; const sky = dome(e, { uDisc: { value: 0 }, uStars: { value: 0 } }), flat = u.uFlat.value as Vector4, paper = PAPER; scene.add(sky);
   (u.uSun.value as Vector3).set(-.42, .72, .62).normalize(); (u.uSunCol.value as Color).setRGB(1.5, 1.38, 1.2); for (const [k, v] of [['uZenith', '#dfe7f2'], ['uMid', '#e6eaf0'], ['uHorizon', '#efece6'], ['uGroundCol', '#d9c8b4']]) (u[k].value as Color).set(v); u.uAmb.value = .62;
 
-  const uFill = { value: 1 }, uLift = { value: 0 }, uNight = { value: 0 }, uBare = { value: 0 }, uMid2 = { value: new Vector3() };
+  const uFill = { value: 1 }, uLift = { value: 0 }, uNight = { value: 0 }, uBare = { value: 0 }, uMid2 = { value: new Vector3() }, uGather = { value: 0 }, uBall = { value: new Vector3() }, uDim = { value: 0 }, BALL = 1.2;
   const MOVE = /* glsl */`vec3 c=(M*vec4(0.,0.,0.,1.)).xyz; float r1=fract(aSeed.x*17.31+aSeed.w*3.7), r2=fract(aSeed.x*71.7), r3=fract(aSeed.x*133.1+aSeed.y);
     float a=clamp(uFill*3.4-aSeed.w*2.3-r1*.1,0.,1.); a=a*a*(3.-2.*a); vec3 to=c; to.z+=(1.-a)*(1.-a)*(.35+.8*r1); to.y+=(1.-a)*(1.-a)*(.5+.5*r2); float size=smoothstep(0.,.5,a);
-    if(uLift>0.){ float b=clamp(uLift*1.7-r1*.7,0.,1.); b=b*b*(3.-2.*b); vec3 cloud=uMidst+vec3(mix(-7.,7.,r1),mix(-3.6,4.2,r2),mix(-6.,4.,r3))+vec3(sin(uTime*.12+r2*40.),cos(uTime*.10+r1*40.),sin(uTime*.09+r3*40.))*.22; to=mix(to,cloud,b); size*=mix(1.,.8+1.1*r3,b); float g=b*(r2*6.+uTime*.12*(r1-.5)); mat2 R=mat2(cos(g),sin(g),-sin(g),cos(g)); float w=b*(r3-.5)*.9; mat2 Y=mat2(cos(w),sin(w),-sin(w),cos(w)); vec3 l=p-c; l.xz=Y*l.xz; l.xy=R*l.xy; n.xz=Y*n.xz; n.xy=R*n.xy; p=c+l; }
-    p=to+(p-c)*size;`;
-  const shell = lit(e, { vars: 'uniform float uFill, uLift; uniform vec3 uMidst;', decl: 'uniform float uBare, uLift;', uniforms: { uFill, uLift, uMidst: uMid2, uBare }, shape: MOVE, surface: `${EGGSHELL} s.ao=mix(mix(.20,1.,smoothstep(-.10,.30,vO.z)),1.,uLift);` });
+    if(uLift>0.){ float b=clamp(uLift*1.7-r1*.7,0.,1.); b=b*b*(3.-2.*b); vec3 cloud=uMidst+vec3(mix(-7.,7.,r1),mix(-3.6,4.2,r2),mix(-6.,4.,r3))+vec3(sin(uTime*.12+r2*40.),cos(uTime*.10+r1*40.),sin(uTime*.09+r3*40.))*.22; to=mix(to,cloud,b); size*=mix(1.,.8+1.1*r3,b); float g=b*(r2*6.+uTime*.12*(r1-.5)); mat2 R=mat2(cos(g),sin(g),-sin(g),cos(g)); cloud.xy=uMidst.xy+(cloud.xy-uMidst.xy)*(1.+uDim*1.1); cloud.z-=uDim*13.; size*=1.-uDim*smoothstep(.30,.34,fract(r2*7.7+r1)); float w=b*(r3-.5)*.9; mat2 Y=mat2(cos(w),sin(w),-sin(w),cos(w)); vec3 l=p-c; l.xz=Y*l.xz; l.xy=R*l.xy; n.xz=Y*n.xz; n.xy=R*n.xy; p=c+l; if(uGather>0.){ float gt=clamp(uGather*1.5-r3*.5,0.,1.); gt=gt*gt*(3.-2.*gt); float z1=r2*2.-1., ph=r1*6.28318; vec3 on=uBall+BALL*vec3(sqrt(1.-z1*z1)*cos(ph),z1,sqrt(1.-z1*z1)*sin(ph)); vec3 sw=on-to; to=mix(to,on,gt)+vec3(sw.z,0.,-sw.x)*.30*gt*(1.-gt); size=mix(size,1.15,gt); } }
+    p=to+(p-c)*size;`.replace('BALL', BALL.toFixed(2));
+  const shell = lit(e, { vars: 'uniform float uFill, uLift, uGather, uDim; uniform vec3 uMidst, uBall;', decl: 'uniform float uBare, uLift, uDim, uGather;', uniforms: { uFill, uLift, uMidst: uMid2, uBare, uGather, uBall, uDim }, shape: MOVE, surface: `${EGGSHELL} { float q=uDim*(1.-uGather); s.albedo=mix(s.albedo,vec3(dot(s.albedo,vec3(.33)))*vec3(.10,.17,.34),q*.92); } s.ao=mix(mix(.20,1.,smoothstep(-.10,.30,vO.z)),1.,uLift);` });
   const uBareHero = { value: 1 }, heroShell = lit(e, { vars: 'uniform float uLift;', decl: 'uniform float uBare;', uniforms: { uBare: uBareHero, uLift }, surface: `${EGGSHELL} s.ao=mix(mix(.30,1.,smoothstep(-.10,.30,vO.z)),.72+.28*smoothstep(-.5,.4,vO.y),uBare);` });
   // moulded grey pulp: cups between raised pegs
-  const pulp = lit(e, { vars: 'uniform float uFill, uLift; uniform vec3 uMidst;', uniforms: { uFill, uLift, uMidst: uMid2 }, double: true,
-    shape: `vec2 g=vec2(o.x/${EGG.dx}, o.y/${EGG.dy})*3.14159; float peg=pow(abs(sin(g.x))*abs(${TRAY.rows % 2 ? 'cos' : 'sin'}(g.y)),1.4); p.z+=.030*peg-.016; vO=vec3(o.xy,peg); ${MOVE.replace('if(uLift>0.){', 'if(uLift>0.){ size*=1.-smoothstep(0.,.4,uLift);')}`,
+  const pulp = lit(e, { vars: 'uniform float uFill, uLift, uGather, uDim; uniform vec3 uMidst, uBall;', uniforms: { uFill, uLift, uMidst: uMid2, uGather, uBall, uDim }, double: true,
+    shape: `vec2 g=vec2(o.x/${EGG.dx}, o.y/${EGG.dy})*3.14159; float peg=pow(abs(sin(g.x))*abs(${TRAY.rows % 2 ? 'cos' : 'sin'}(g.y)),1.4); p.z+=.030*peg-.016; vO=vec3(o.xy,peg); ${MOVE.replace('if(uLift>0.){', 'if(uLift>0.){ size*=1.-smoothstep(0.,.4,uLift);').replace('size=mix(size,1.15,gt);', '')}`,
     surface: `vec3 fl=normalize(cross(dFdx(vP),dFdy(vP))); if(dot(fl,v)<0.) fl=-fl; float far=smoothstep(1.,5.,distance(vP,uEye)); s.n=normalize(mix(fl,vec3(0.,0.,1.),far)); float f=vn3(vP*900.); s.albedo=vec3(.66,.645,.62)*(.88+.2*f*(1.-far)); s.ao=mix(.18,1.,smoothstep(-.1,1.,vO.z)); s.wrap=.2;` });
   const cloth = lit(e, { surface: `s.albedo=vec3(.055,.15,.42); s.wrap=.25; s.gloss=.10; s.ao=.55+.45*smoothstep(0.,.5,vP.y);` });
   const floor = lit(e, { decl: 'uniform float uNight, uFill, uLift; uniform vec4 uWall;', uniforms: { uNight, uLift, uFill, uWall: { value: null } }, cast: false, blend: true, surface: `float lit_=shadowAt(vP,vec3(0.,1.,0.)); float dz=max(vP.z-.02,0.), dx=max(abs(vP.x-uWall.x)-uWall.y,0.); float con=exp(-dz*5.-dx*5.)*step(-.02,vP.z)*uFill+.55*exp(-length((vP.xz-uWall.zw)*vec2(1.,.8))*7.); s.albedo=vec3(0.); s.emit=vec3(.42,.30,.22)*.18; s.alpha=clamp((1.-lit_)*.26+con*.42,0.,.7)*(1.-smoothstep(0.,.25,uLift));` });
@@ -50,19 +52,27 @@ export async function eggWall(stage: Stage, st: Store): Promise<Act & { labels: 
     if (total && heroAt.lengthSq() === 0) heroAt.set(0, 1, .004); hero.position.copy(heroAt); hero.visible = total > 0; wall.children.forEach(c => { c.renderOrder = 0; }); person.position.set(W / 2 + .62, 0, .55); person.rotation.y = -1.0; uWall.value = [0, W / 2, W / 2 + .62, .55]; uMid2.value.set(0, T / 2, 1); e.sun.dirty = true; stage.wake();
   };
   st.on('recipe', build); build();
+  // ---------- the search stands in the middle of the lifted eggs; at the end everything gathers into the Earth
+  const hunt = breed(stage, e, uGather, uBall, BALL), earth = new Globe(u.uEye, u.uTime, full); scene.add(hunt.group, earth.group); earth.spread.value = 0; earth.group.visible = false; const heart = new Vector3(0, 1.6, 0), C = new Vector3(), D = new Vector3();
 
   // ---------- the shot, page time 4 to 6
-  const back = track([[4, Math.log(H * 1.9375)], [4.05, Math.log(H * 1.9375)], [4.2, Math.log(.52)], [4.5, 0], [4.7, .06], [5, .02], [6, -.16]]), out: number[] = [], A = new Vector3(), B = new Vector3(), mid = new Vector3(); const labels = [{ name: 'wall', at: new Vector3() }];
-  return { scene, camera, env: e, labels, alive: () => true, resize: build,
+  const back = track([[4, Math.log(H * 1.9375)], [4.05, Math.log(H * 1.9375)], [4.2, Math.log(.52)], [4.5, 0], [4.7, .06], [5, .02], [6, -.16]]), out: number[] = [], A = new Vector3(), B = new Vector3(), mid = new Vector3(); const labels = [{ name: 'wall', at: new Vector3() }, ...hunt.labels];
+  return { scene, camera, env: e, labels, hover: (x: number, y: number) => stage.moment.T > 5.1 && stage.moment.T < 5.86 ? hunt.hover(x, y, camera) : null, alive: () => true, resize: m => { build(); hunt.resize(m.w, m.h); },
     update(m, L) {
       const t = m.T, tall = m.tall, near = Math.exp(back(Math.min(t, 4.2), out)[0]), wide = glide(4.12, 4.5, t), fov = 30, room = W + 1.5, band = stage.zone(4), fit = Math.max((tall ? Math.max(T, 1.75) / Math.max(.2, band[1] - band[0] - .05) : T + 1.75) / (2 * Math.tan(fov * Math.PI / 360)), room / (2 * Math.tan(fov * Math.PI / 360) * m.aspect) * (tall ? 1.02 : 1.72)), lift = glide(4.70, 5.06, t);
       const dist = Math.exp(mix(Math.log(near), Math.log(fit), wide)) * (1 - lift * .16) * (1 + m.side * 1.3 * wide); mid.set(.5, T * .5 + (tall ? 0 : .34), 0); B.lerpVectors(heroAt, mid, glide(4.16, 4.5, t)); const drop = (.02 / 1.858) * H * (1 - glide(4.05, 4.2, t)); if (t < 4.2) B.y += 0;
       const yaw = -.42 * glide(4.06, 4.26, t) * (1 - glide(4.26, 4.6, t)) + .10 * glide(4.4, 5, t) - .10 + .10 * (1 - glide(4.05, 4.2, t)) + m.mx * .03 * wide + lift * .2, pitch = .02 * wide - m.my * .012 * wide; A.set(Math.sin(yaw) * dist, drop + Math.sin(pitch) * dist, Math.cos(yaw) * dist).add(B); A.y = Math.max(A.y, .25);
-      camera.near = Math.max(.02, dist * .08); camera.far = 60; shoot(camera, m, A, B, fov, tall ? 0 : .33 * wide * (1 - lift), tall ? (1 - band[0] - band[1]) * wide : 0);
-      uFill.value = lin2(4.05, 4.5, t); uLift.value = lift; uBareHero.value = 1 - glide(4.02, 4.14, t); hero.visible = n > 0 && lift < .02; person.visible = t > 4.12 && lift < .6; person.position.y = -lift * 3; ground.visible = t > 4.12;
-      const dark = glide(4.70, 4.85, t); uNight.value = dark; u.uSpace.value = dark * .985; flat.set(paper.r, paper.g, paper.b, 1 - dark); u.uFog.value = mix(.0001, .045, dark); (u.uFog as { value: number }).value = Math.max(u.uFog.value, .004); u.uAmb.value = mix(.62, 1.3, dark);
+      camera.near = Math.max(.02, dist * .08); camera.far = 60; let sx = tall ? 0 : .33 * wide * (1 - lift), sy = tall ? (1 - band[0] - band[1]) * wide : 0, see = dist, lens = fov;
+      const into = glide(4.86, 5.16, t), turn = glide(5.46, 5.62, t), out_ = glide(5.86, 5.99, t); heart.set(0, T / 2 + .1, 0); uBall.value.copy(heart); hunt.group.position.copy(heart); hunt.group.visible = t > 4.9; uDim.value = into; uGather.value = lin2(5.87, 5.975, t);
+      if (into > 0) { const b5 = stage.zone(5), tn = Math.tan(fov * Math.PI / 360), cw = tall ? 2.55 : 4.7, room5 = tall ? Math.min(.86, (b5[1] - b5[0]) * 1.05)  : .60, d5 = Math.max(cw / (2 * tn * m.aspect * (tall ? .84 : room5)), 3.7 / (2 * tn * (tall ? Math.max(.3, b5[1] - b5[0] + .04) : Math.min(.86, 1 - b5[0])))) * (1 + m.side * 1.1), y5 = mix(tall ? -.42 : -.56, 0, turn) + m.mx * .06 + Math.sin(m.clock * .13) * .035 * (1 - turn), p5 = mix(.24, 0, turn) - m.my * .03;
+        C.set(0, 0, mix(-1.2, 0, turn)).add(heart); D.set(Math.sin(y5) * Math.cos(p5), Math.sin(p5), Math.cos(y5) * Math.cos(p5)).multiplyScalar(d5).add(C); let x5 = tall ? 0 : .37, y6 = tall ? 1 - b5[0] - b5[1] : -b5[0] + .05;
+        const g = globeShot(stage, m, t), d6 = g.far * BALL; C.lerp(heart, out_); D.sub(C).normalize().lerp(Z, out_).normalize(); const far5 = mix(d5, d6, out_); D.multiplyScalar(far5).add(C); x5 = mix(x5, g.sx, out_); y6 = mix(y6, g.sy, out_);
+        A.lerp(D, into); B.lerp(C, into); sx = mix(sx, x5, into); sy = mix(sy, y6, into); lens = mix(fov, GLOBE_FOV, out_); see = mix(dist, far5, into); camera.near = Math.max(.05, see * .04); }
+      shoot(camera, m, A, B, lens, sx, sy); hunt.update(turn, glide(5.64, 5.75, t), out_); { const k = glide(5.915, 5.985, t); earth.group.visible = k > 0; earth.group.position.copy(heart); earth.group.scale.setScalar(BALL * mix(.72, 1.0, k)); const f = turned(); earth.face(f.lat, f.lon); earth.air.value = k; }
+      uFill.value = lin2(4.05, 4.5, t); uLift.value = lift; uBareHero.value = 1 - glide(4.02, 4.14, t); hero.visible = n > 0 && lift < .02; person.visible = t > 4.12 && lift < .35; person.position.y = -lift * 6; ground.visible = t > 4.12;
+      const dark = glide(4.70, 4.85, t); uNight.value = dark; u.uSpace.value = dark * .985; const blue = glide(4.68, 4.79, t); flat.set(mix(paper.r, .12, blue), mix(paper.g, .33, blue), mix(paper.b, .86, blue), 1 - dark); u.uVoid.value = glide(4.86, 5.12, t); u.uFog.value = mix(.0001, .030, dark); (u.uFog as { value: number }).value = Math.max(u.uFog.value, .004); u.uAmb.value = mix(.62, 1.3, dark);
       e.sun.aimIfNeeded(t < 4.12 ? [heroAt.x, heroAt.y, 0, .2] : [.4, T / 2, 0, Math.hypot(W + 2.4, T + 1) / 2 + .3], u.uSun.value); if (t > 4.08 && t < 5.2) e.sun.dirty = e.sun.dirty || Math.abs(t - was) > 1e-5; was = t; void mix;
-      labels[0].at.set(0, T, 0); L.exposure = 1; L.glow = mix(.12, .5, dark); L.focus = Math.max(dist, .08); L.blur = 0; L.vignette = mix(.05, .25, dark); L.wordAt = fit + 1.2; L.metres = 2 * dist * Math.tan(fov * Math.PI / 360); L.veil.setRGB(.012, .045, .15); L.veilBy = .42 * glide(4.86, 5.02, t);
+      labels[0].at.set(0, T, 0); L.exposure = 1; L.glow = mix(.12, .5, dark); L.focus = Math.max(dist, .08); L.blur = 0; L.vignette = mix(.05, .25, dark); L.wordAt = mix(fit + 1.2, see * .55, into); L.metres = 2 * see * Math.tan(fov * Math.PI / 360);
     } };
 }
 let was = 0; const lin2 = (a: number, b: number, t: number) => clamp((t - a) / (b - a));

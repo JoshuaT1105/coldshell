@@ -17,10 +17,10 @@ export function verdict(st: Store) {
     : d > (sun ? -2 : -.5) ? `${name} would sit close to the air temperature${where}.`
     : sun ? `${name} could stay ${low >= 1 ? `${low}\u00a0to\u00a0${high}` : `up to ${high}`}${u} colder than the air${where}.` : `${name} could get ${high}${u} colder than the air${where}.`);
   const flip = d + NOON_GAP;
-  put($('verdict-note'), `A prediction. We have not made this paint yet. The model says ${+exact.replace(/[^\d.]/g, '') === 0 ? 'the same as the air' : `${exact} ${d < 0 ? 'colder' : 'hotter'}`} on a clear ${sun ? 'noon' : 'night'} at ${st.temp(w.airC, 0)}.${!sun || d >= 0 ? '' : ` A real cooling film ran about ${n(NOON_GAP)}${u} warmer than that${n(flip) >= 1 ? `, which would put this roof about ${n(flip)}${u} hotter than the air` : ''}.`}`);
+  put($('verdict-note'), `A prediction for an insulated roof${main.id === 'calcite' && main.share > 0 ? ' and clean, white shell' : ''}. We have not made this paint. The model says ${+exact.replace(/[^\d.]/g, '') === 0 ? 'the same as the air' : `${exact} ${d < 0 ? 'colder' : 'hotter'}`} on a clear ${sun ? 'noon' : 'night'} at ${st.temp(w.airC, 0)}.${!sun || d >= 0 ? '' : ` A real cooling film ran about ${n(NOON_GAP)}${u} warmer than that${n(flip) >= 1 ? `, which would put this roof about ${n(flip)}${u} hotter than the air` : ''}.`}`);
   if (!st.film) return;
   const { toRoof, solarAbs } = st.film, p = (v: number) => `${Math.round(v * 100)}%`;
-  put($('verdict-sub'), d <= (sun ? -2 : -.5) ? sun ? 'In full noon sun. Made from waste shell, and tested in a simulator that runs right here.' : 'Heat escapes through a clear, dry sky. Made from waste shell, and tested in a simulator that runs right here.'
+  put($('verdict-sub'), d <= (sun ? -2 : -.5) ? sun ? `In full noon sun${main.id === 'calcite' && main.share > 0 ? ', painted with waste eggshell' : ''}. So says a simulator that runs right here.` : 'Heat escapes through a clear, dry sky. So says a simulator that runs right here.'
     : !sun ? 'Heat escapes only through a clear, dry sky. Try the summer noon weather to test the paint in sunlight.'
     : r.air === 0 && toRoof > .08 ? 'With no air pockets, light slips between the grains. Try putting the air back.'
     : toRoof > .08 && toRoof > solarAbs / 2 ? `It lets ${p(toRoof)} of sunlight through to the roof. Try more filler or a thicker coat.`

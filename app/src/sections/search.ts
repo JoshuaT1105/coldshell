@@ -9,6 +9,8 @@ import { BASIS, DENSITY, FACTOR, VARS, breakEven, footprint, lessBinder, mass, p
 import { Nsga2, sortFronts } from './search-nsga2.ts';
 import { specSheet } from './search-spec.ts';
 import { tins, type Column } from './search-tin.ts';
+import { slot } from '../page/words.ts';
+import { feeds, type SearchPicture } from '../world/feeds.ts';
 
 /** The search needs sunlight: at night nearly every coat cools the same. */
 const DAY = SCENES.filter(q => q.w.sun > 0);
@@ -54,7 +56,7 @@ export function mount(el: HTMLElement, st: Store) {
   let white!: Cand, lab!: Cand, mine!: Cand;
 
   // ---- page ----------------------------------------------------------------------------------------------------
-  const title = h('h2'), lede = h('p', { class: 'lede' }), fine = h('p', { class: 'fine' });
+  const at = (n: string) => slot('search', n), head = at('title'), intro = at('lede'), title = at('found'), lede = at('found-text'), fine = at('fine');
   const goal = segmented<Axis>('What to keep low', [{ id: 'foot', name: 'Low carbon' }, { id: 'mass', name: 'Low weight' }], axis, a => { axis = a; void run(LONG); });
   let quiet = false;
   const weather = segmented('Weather for the search', DAY.map(q => ({ id: q.id, name: q.name })), DAY[scene].id, id => { const q = DAY.findIndex(d => d.id === id); if (st.scene.id !== id) { quiet = true; st.setScene(DAY[q]); quiet = false; } scene = q; void run(LONG); });
@@ -73,7 +75,7 @@ export function mount(el: HTMLElement, st: Store) {
   const live = h('p', { class: 'vh', 'aria-live': 'polite' });
   const describe = (c: Cand) => `${mix(c.r)}. ${Math.round(c.r.thickness)} µm thick, ${signed(c.p[scene])} W/m², ${c.foot === null ? 'no footprint figure' : `${c.foot.toFixed(2)} kg CO₂e`}, ${Math.round(c.mass * 1000)} g per m²${c.round >= 0 ? `. Born in round ${c.round}` : ''}`;
   const tipFor = () => h('div', { class: 'tip', role: 'presentation' });
-  const show = h('div', { class: 'show plot' }), box = h('div', { class: 'plot' });
+  const show = h('div', { class: 'show plot' }), box = h('div', { class: 'plot' }); let fronts: SearchPicture['fronts'] = [];
   const chart = new Chart(show, tipFor(), { detail: false, describe }), map = new Chart(box, tipFor(), { detail: true, describe, pick: c => pick(c, false) }), charts = [chart, map];
   const walk = h('input', { type: 'range', id: 'search-walk', min: 0, max: 0, step: 1, value: 0, style: '--c:var(--ink)', oninput: () => pick(front[+walk.value], true), onchange: () => pick(front[+walk.value], false) });
   const walkEnd = h('span'), walkBox = h('div', { class: 'walk', hidden: true }, h('label', { for: 'search-walk' }, 'Walk along the best paints'), walk, h('div', { class: 'ends' }, walkEnd, h('span', {}, 'Most cooling')));
@@ -104,7 +106,8 @@ export function mount(el: HTMLElement, st: Store) {
     h('p', {}, 'The saving comes from leaving out titanium dioxide and using less binder. Mined limestone powder has a figure as low as eggshell or lower, so carbon is no reason to pick shell over limestone; using up waste is. Milling shell to under a micron takes more energy than the figure above covers.'),
     h('p', {}, `Weights use handbook densities in g/cm³: calcite ${DENSITY.calcite}, glass ${DENSITY.glass}, titanium dioxide ${DENSITY.rutile}, barium sulfate ${DENSITY.barite}, acrylic ${DENSITY.acrylic}. Air in the film follows a trend measured on `, link('barium sulfate paint', 'https://arxiv.org/abs/2609.34870'), '. The same study found more air, 62.5%, in paint with 60% titanium dioxide, so thin titanium-rich results here are less certain. The thin bar on the chosen egg shows how its cooling moves between fully clustered and perfectly dispersed grains.'),
   ], 'Try the search yourself');
-  el.append(title, lede, show, h('div', { class: 'prog' }, page.bar, page.status), live, fine, h('div', { class: 'acts' }, page.go, more.button), more.sheet);
+  at('prog').append(page.bar, page.status); at('acts').append(page.go); at('found-acts').append(more.button); el.append(live, more.sheet);
+  if (!feeds.live) el.append(h('div', { class: 'figure' }, show));
 
   // ---- words ---------------------------------------------------------------------------------------------------
   const short: Record<string, string> = { calcite: 'eggshell', glass: 'waste glass', rutile: 'titanium dioxide', barite: 'barium sulfate', iron: 'iron oxide' };
@@ -112,10 +115,12 @@ export function mount(el: HTMLElement, st: Store) {
   const grains = (r: Recipe) => r.fillers.filter(f => f.share > 0).sort((a, b) => b.share - a.share).map(f => `${+(f.share * 100).toFixed(1)}% ${short[f.id]} in ${f.d50.toFixed(2)} µm grains`).join(', ');
   const place = () => DAY[scene].id === 'tropics' ? 'in the humid tropics' : `at ${DAY[scene].name.toLowerCase()}`;
   function headline() {
+    head.textContent = state === 'done' ? match ? 'A computer bred a better paint.' : 'A computer looked for a better paint.' : state === 'idle' ? 'Let a computer breed a better paint.' : 'A computer is breeding a better paint.';
+    intro.textContent = `Each egg is one recipe, tested in the model. Every layer is a new round, bred from the best of the last. The goal is strong cooling for less ${axis === 'foot' ? 'carbon' : 'weight'}.`;
     sure.replaceChildren(); const limit = pvcOf(st.recipe) > cap + .005 ? ` The search stops at ${Math.round(cap * 100)}% filler, because paint with more scrubs off more easily. This paint has ${Math.round(pvcOf(st.recipe) * 100)}%.` : '';
     if (state !== 'done') {
-      title.textContent = state === 'idle' ? 'Let a computer breed a better paint.' : 'A computer is breeding a better paint.';
-      lede.textContent = `Each egg is one recipe, tested in the model. The best are mixed to make the next round. The goal is strong cooling for less ${axis === 'foot' ? 'carbon' : 'weight'}.`;
+      title.textContent = state === 'idle' ? 'The finding appears here.' : 'Still searching.';
+      lede.textContent = state === 'idle' ? 'Start the search to see what a computer can find.' : 'The line joins the best paints so far. The finding appears here in a moment.';
       fine.textContent = 'Every result is a prediction from the model, not a measurement.' + limit; return;
     }
     const what = axis === 'foot' ? 'carbon' : 'weight';
@@ -165,7 +170,8 @@ export function mount(el: HTMLElement, st: Store) {
     map.view = { ...base, xMax: axis === 'foot' ? at(white) * 1.12 : Math.max(at(lab) * 1.06, 0.8), yMin: floor, marks: all, shown, band };
     const about = `Scatter chart of ${cands.length} tested paints: ${axis === 'foot' ? 'carbon footprint' : 'dry weight'} across, cooling power at air temperature up. Weather: ${DAY[scene].name.toLowerCase()}. ${title.textContent}`;
     chart.el.setAttribute('aria-label', about); map.el.setAttribute('aria-label', `${about} The table below lists the best paints.`);
-    for (const c of charts) c.draw();
+    feeds.search.set({ ...chart.view, fronts, describe, round: cands.length ? cands[cands.length - 1].round : 0 });
+    if (state === 'done' || !reduced) for (const c of charts) c.draw();
   };
   let band: [number, number] | null = null, turn = 0;
   /** Updates the tins, the words and the chart for whatever is shown now. */
@@ -225,7 +231,7 @@ export function mount(el: HTMLElement, st: Store) {
   async function run(size: typeof LONG) {
     const t = ++token; wake?.(); wake = null; auto = rerun = sorting = false;
     seed = Math.min(9999, Math.max(1, Math.round(+seedIn.value) || 1)); seedIn.value = String(seed);
-    like = st.recipe; cands = []; front = []; match = null; shown = null; band = null; for (const c of charts) c.clear(); state = 'run'; buttons(); progress(0); tell('Mixing the first random paints.');
+    like = st.recipe; cands = []; front = []; fronts = []; match = null; shown = null; band = null; for (const c of charts) c.clear(); state = 'run'; buttons(); progress(0); tell('Mixing the first random paints.');
     const top = cap, sc = scene, ax = axis;
     const set = await refs(); if (t !== token) return; set();
     void refresh();
@@ -234,11 +240,11 @@ export function mount(el: HTMLElement, st: Store) {
     const say = () => { progress(Math.min(1, cands.length / total)); tell(`${(state as string) === 'pause' ? 'Paused. ' : ''}Round ${round} of ${size.rounds}. ${cands.length} paints tested in ${Math.round((spent + performance.now() - clock) / 1000)} s.`); };
     for (; round <= size.rounds; round++) {
       if ((state as string) === 'pause') { spent += performance.now() - clock; await new Promise<void>(ok => { wake = ok; }); clock = performance.now(); if (t !== token) return; }
-      const batch = await Promise.all(ga.ask().map(async x => { const r = toRecipe(x, top, like), c = cand(r, await power(r, 4), round); if (t === token) { c.t = performance.now(); cands.push(c); for (const q of charts) q.draw(); } return c; }));
+      const batch = await Promise.all(ga.ask().map(async x => { const r = toRecipe(x, top, like), c = cand(r, await power(r, 4), round); if (t === token) { c.t = performance.now(); cands.push(c); if (!reduced) { for (const q of charts) q.draw(); feeds.search.touch(); } } return c; }));
       if (t !== token) return;
       ga.tell(batch.map(c => [xOf(c, ax), -c.p[sc]]), batch.map(c => Math.max(0, floor - c.p[sc])));
       const live = new Set(ga.f.map(f => f.join())); for (const c of cands) c.alive = live.has([xOf(c, ax), -c.p[sc]].join());
-      front = unbeaten(cands); say(); view(); advance(round);
+      front = unbeaten(cands); fronts.push({ round, pts: front.map(q => [xOf(q, ax), q.p[sc]]) }); say(); view(); if (!reduced) advance(round);
       if (round < size.rounds && spent + performance.now() - clock > 40000) break; // slow devices: stop with what we have
     }
     tell('Solving the best ones again at every wavelength.');
@@ -259,13 +265,13 @@ export function mount(el: HTMLElement, st: Store) {
   async function resort() {
     if (state === 'idle') { void refresh(); return; }
     if (state === 'pause' && !auto) { // show what is known, and let the reader decide when to go on
-      rerun = true; front = unbeaten(cands); for (const c of charts) c.clear(); void refresh(); advance(99); tell(`Paused. The weather changed, so carrying on starts again for ${DAY[scene].name.toLowerCase()}.`); return;
+      rerun = true; front = unbeaten(cands); fronts = []; for (const c of charts) c.clear(); void refresh(); advance(99); tell(`Paused. The weather changed, so carrying on starts again for ${DAY[scene].name.toLowerCase()}.`); return;
     }
     if (state === 'done') sorting = true; // the finding on the page belongs to the old weather until this is through
     if (!looking()) { rerun = true; return; }
     if (state !== 'done') { void run(LONG); return; }
     rerun = false; const t = ++token, was = said.replace(/^Sorting .*?\. /, ''); tell(`Sorting the same paints for ${DAY[scene].name.toLowerCase()}. ${was}`); const f = unbeaten([...cands]); await Promise.all(f.map(async c => { c.p = await power(c.r, 1); })); if (t !== token) return;
-    front = unbeaten(f); for (const c of charts) c.clear(); match = await findMatch(t); if (t !== token) return; if (shown && !cands.includes(shown)) shown = null; tell(was); await finish(); live.textContent = title.textContent;
+    front = unbeaten(f); fronts = []; for (const c of charts) c.clear(); match = await findMatch(t); if (t !== token) return; if (shown && !cands.includes(shown)) shown = null; tell(was); await finish(); live.textContent = title.textContent;
   }
 
   // ---- spec sheet ----------------------------------------------------------------------------------------------
@@ -295,5 +301,5 @@ export function mount(el: HTMLElement, st: Store) {
   st.on('scene', () => { const i = DAY.findIndex(q => q.id === st.scene.id); if (quiet || i < 0 || i === scene) return; scene = i; weather.set(DAY[i].id); void resort(); });
   headline(); buttons();
   document.addEventListener('visibilitychange', () => awake(seen));
-  whenVisible(el, () => { if (!reduced) void run(QUICK); else void refs().then(set => { if (state === 'idle') { set(); void refresh(); } }); }, awake, '-80px');
+  whenVisible(el, () => void run(QUICK), awake, '-80px');
 }

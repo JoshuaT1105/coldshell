@@ -1,6 +1,8 @@
 import './proof.css';
 import type { Store } from '../store.ts';
 import type { Recipe } from '../core/types.ts';
+import { slot } from '../page/words.ts';
+import { feeds } from '../world/feeds.ts';
 import { airOf, pvcOf } from '../core/types.ts';
 import { closer, h, segmented, slider, whenVisible } from '../ui/dom.ts';
 import { FILLERS } from '../ui/recipe.ts';
@@ -58,7 +60,7 @@ export async function mount(el: HTMLElement, st: Store) {
   const zoom = segmented('Chart scale', [{ id: 'full', name: 'Full scale' }, { id: 'close', name: 'Close up' }], 'full', v => { close = v === 'close'; chart.redraw(); });
 
   // ---- does this carry over to the recipe on screen?
-  const carryH = h('strong'), carryT = h('span'), ours = h('p', { class: 'lede' });
+  const carryH = h('strong'), carryT = h('span'), ours = slot('proof', 'wrong-text');
   const carry = () => {
     const r = st.recipe, on = r.fillers.filter(f => f.share > .001), pvc = pvcOf(r), why: string[] = [];
     if (!on.length) why.push('it has no filler at all');
@@ -69,7 +71,7 @@ export async function mount(el: HTMLElement, st: Store) {
     if (on.some(f => f.d50 < .35 || f.d50 > 1)) why.push('its grains are far from the tested sizes of 0.5 to 0.7 µm');
     if (on.some(f => f.id === 'calcite') && r.impurityK > 1e-6) why.push('real shell colour has not been measured for this model');
     if (Math.abs(airOf(r) - AIR) > .1) why.push('its air content is far from the one measured value used here');
-    ours.textContent = why.length ? 'Every number for it is a prediction, and your recipe goes beyond the paints we checked.' : 'Every number for it is a prediction. Three things could make a real roof warmer.';
+    ours.textContent = why.length ? 'Every number here is a prediction, and your recipe goes beyond the paints we checked.' : 'Every number here is a prediction. Three things could make a real roof warmer.';
     carryH.textContent = why.length ? 'Your recipe goes beyond these checks: ' : 'Your recipe sits inside the tested range. ';
     carryT.textContent = why.length ? `${why.slice(0, 3).join('; ')}. Treat its numbers as a direction, not a result.` : on.some(f => f.id === 'calcite') ? 'Those tests used clean mineral calcium carbonate, though, not eggshell.' : 'Expect errors like the ones above.';
   };
@@ -170,15 +172,17 @@ export async function mount(el: HTMLElement, st: Store) {
     h('p', { class: 'note' }, 'Every script, input and result is in the repository: docs/VALIDATION.md and tools/validate.'),
   ], 'Limits and sources');
 
-  el.append(
-    h('h2', {}, 'Checked against eight real coats.'),
-    h('p', { class: 'lede' }, `Our model is typically off by ${points(S.rms_model)} points of sunlight. The plain textbook model misses by ${points(S.rms_two_phase_independent, 0)}, because it leaves out trapped air and how closely the grains crowd.`),
-    h('div', { class: 'show' }, h('div', { class: 'legend' }, key(['ring', 'Measured'], ['dot', 'Our model'], ['cross', 'Textbook'])), pic.el),
-    h('p', { class: 'fine' }, `None of the eight used eggshell. In outdoor tests by other groups, ${num[ok(drops)]} of ${num[drops.length]} temperatures fit our predictions, but only ${num[ok(pw)]} of ${num[pw.length]} cooling powers did.`),
-    test.button, test.sheet,
-    h('div', { class: 'honest' }, h('h3', {}, 'Three main ways it could be wrong'), ours,
-      h('ul', {}, wrong('Real shell may be darker', shellP), wrong('Air content is a guess', 'A real coat may dry denser, with less trapped air, and that is worse.'), wrong('Roofs get dirty', 'Dirt, algae and rain are left out of these checks. In the model, a few years of dirt cost our five-coat paint about a third of its saving in Phoenix.'))),
-    limits.button, limits.sheet);
+  const at = (n: string) => slot('proof', n); feeds.proof.set(D.reflectance);
+  at('title').textContent = 'Checked against eight real coats.';
+  at('lede').textContent = `Our model is typically off by ${points(S.rms_model)} points of sunlight. The plain textbook model misses by ${points(S.rms_two_phase_independent, 0)}, because it leaves out the air trapped in dry paint.`;
+  at('fine').textContent = `None of the eight used eggshell, and the air inside them was not reported, so ours is an assumed value. In outdoor tests by other groups, ${num[ok(drops)]} of ${num[drops.length]} temperatures fit our predictions, but only ${num[ok(pw)]} of ${num[pw.length]} cooling powers did.`;
+  at('acts').append(test.button);
+  at('wrong').textContent = 'Three main ways it could be wrong.';
+  const way = (a: string, b: string | Node) => h('li', {}, h('h3', {}, a), typeof b === 'string' ? h('p', {}, b) : b);
+  at('ways').append(way('Real shell may be darker', shellP), way('Air content is a guess', 'A real coat may dry denser, with less trapped air, and that is worse.'), way('Roofs get dirty', 'Dirt, algae and rain are left out of these checks. In the model, a few years of dirt cost our five-coat paint about a third of its saving in Phoenix.'));
+  at('wrong-acts').append(limits.button);
+  if (!feeds.live) document.querySelector('#proof .panel')!.after(h('div', { class: 'figure' }, h('div', { class: 'legend' }, key(['ring', 'Measured'], ['dot', 'Our model'], ['cross', 'Textbook'])), pic.el));
+  el.append(test.sheet, limits.sheet);
   show();
 
   whenVisible(chart.el, async () => { // once, and only at the shared setting the stored results were made with

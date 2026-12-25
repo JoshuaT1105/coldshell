@@ -42,7 +42,7 @@ float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)
 /** Sky by direction, fog, sun and shadow. */
 const LIGHT = /* glsl */`
 uniform vec3 uSun, uSunCol, uZenith, uMid, uHorizon, uGroundCol, uEye;
-uniform float uSpace, uFog, uFogLow, uTime, uShadowOn, uShadowTexel, uShadowWorld, uAmb;
+uniform float uVoid, uSpace, uFog, uFogLow, uTime, uShadowOn, uShadowTexel, uShadowWorld, uAmb;
 uniform highp sampler2D uShadow; uniform mat4 uShadowMat; uniform vec4 uFlat; // rgb + amount: one even fog colour instead of the sky
 vec3 skyAt(vec3 d){
   float y=max(d.y,0.); vec3 c=mix(uMid,uZenith,1.-exp(-3.1*y)); c=mix(c,uHorizon,exp(-6.*y));
@@ -50,6 +50,7 @@ vec3 skyAt(vec3 d){
   float s=max(dot(d,uSun),0.); c+=uSunCol*(.03*pow(s,6.)+.05*pow(s,48.));
   // from high up the horizon sinks and glows: a thin bright shell of air over cloud, and deep blue going black above it
   float z=d.y+.20, a=max(z,0.); vec3 hi=vec3(.36,.64,1.)*exp(-a*17.)*.85+vec3(.045,.17,.52)*exp(-a*3.6)*.62+vec3(.0022,.006,.022); hi=mix(hi,vec3(.20,.40,.72),smoothstep(0.,-.03,z)); hi=mix(hi,vec3(.06,.17,.42),smoothstep(-.02,-.42,z));
+  hi=mix(hi,vec3(.0030,.0085,.030)+vec3(.006,.020,.066)*exp(-pow((d.y-.02)*1.5,2.)),uVoid); // out in space there is no horizon left
   return mix(c,hi,uSpace);
 }
 float shadowAt(vec3 p, vec3 n){
@@ -66,7 +67,7 @@ export function env(): Env {
   const sun = new Shadow();
   return { sun, uniforms: {
     uSun: { value: new Vector3(.4, .8, .35).normalize() }, uSunCol: { value: new Color(3.2, 2.95, 2.55) }, uZenith: { value: lin('#0b2f78') }, uMid: { value: lin('#2f74c4') }, uHorizon: { value: lin('#bcd9ee') }, uGroundCol: { value: lin('#b9a68d') },
-    uEye: { value: new Vector3() }, uSpace: { value: 0 }, uFog: { value: 0 }, uFogLow: { value: .02 }, uTime: { value: 0 }, uAmb: { value: 1 }, uFlat: { value: new Vector4(1, 1, 1, 0) },
+    uEye: { value: new Vector3() }, uVoid: { value: 0 }, uSpace: { value: 0 }, uFog: { value: 0 }, uFogLow: { value: .02 }, uTime: { value: 0 }, uAmb: { value: 1 }, uFlat: { value: new Vector4(1, 1, 1, 0) },
     uShadow: { value: sun.target.depthTexture }, uShadowMat: { value: sun.matrix }, uShadowOn: { value: 1 }, uShadowTexel: { value: 1 / sun.size }, uShadowWorld: sun.world,
   } };
 }

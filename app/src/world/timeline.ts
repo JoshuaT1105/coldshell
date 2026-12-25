@@ -47,9 +47,9 @@ export class Timeline {
     this.T = this.timeAt(this.y); const i = Math.floor(this.T), p = this.T - i; if (this.stage) { this.stage.moment.T = this.T; this.stage.wake(); }
     for (const q of this.panels) {
       const local = q.section === i ? p : q.section < i ? 9 : -9, [a, b, c, d] = q.span, inn = b > a ? glide(a, b, local) : 1, out = d > c ? glide(c, d, local) : 0, on = local >= a && local < d;
-      const alpha = on ? inn * (1 - out) : 0; if (on !== q.on) { q.on = on; q.el.classList.toggle('on', on); }
+      const alpha = on ? inn * (1 - out) ** 2 : 0; if (on !== q.on) { q.on = on; q.el.classList.toggle('on', on); }
       if (!on) { q.word?.set(0, 1, 0, q.ink, 1, 0); continue; }
-      const s = this.still() ? 1 : .9 + .1 * inn + .34 * out * out, dy = this.still() ? 0 : (1 - inn) * 46 - out * 90;
+      const s = this.still() ? 1 : .9 + .1 * inn + .34 * out * out, dy = this.still() ? 0 : (1 - inn) * 46 - out * 44;
       q.el.style.setProperty('--a', alpha.toFixed(3)); q.el.style.setProperty('--dy', `${(dy * .55).toFixed(1)}px`);
       if (q.word && this.stage) q.word.set(Math.min(1, alpha * 1.25), s, dy, q.ink, 1.12 - .12 * inn - .5 * out, q.over);
       else if (q.head) q.head.style.transform = `translateY(${dy.toFixed(1)}px) scale(${s.toFixed(3)})`;
