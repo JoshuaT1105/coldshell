@@ -32,11 +32,11 @@ export function lightWords(st: Store) {
   const how = closer('How we drew these pictures', [
     h('p', {}, 'Your browser draws every picture on this page from the same recipe. Change the recipe and the pictures change with it.'),
     h('h3', {}, 'The coat cut open'),
-    h('p', {}, 'Each gold line is one ray of sunlight, followed through the paint by our solver. A hundred rays stand for all sunlight, from violet to the infrared that we cannot see. The fainter lines are extra rays. The paint is drawn darker where less sunlight reaches it.'),
+    h('p', {}, 'Each gold line is one ray of sunlight, followed through the paint by our solver. A hundred rays stand for all sunlight, from violet to the infrared that we cannot see. On a phone we draw half of them. The paint is drawn darker where less sunlight reaches it.'),
     h('h3', {}, 'Inside the paint'),
-    h('p', {}, 'The grains follow the size range in the recipe. We drew them in simple shapes and packed them so that solid and air fill their true shares. The gold lines here only illustrate the idea: they bounce off the grains you see. The count of 100 rays always comes from the solver.'),
+    h('p', {}, 'The grains follow the size range in the recipe. We drew them in simple shapes and packed them so that solid and air fill their true shares. The gold lines here only illustrate the idea: they bounce off the grains you see. In the picture without air we drew the warm roof tile much closer than it is. The count of 100 rays always comes from the solver.'),
     h('h3', {}, 'The roof and the sky'),
-    h('p', {}, 'The pieces of roof are not to scale. We drew the paint far thicker than it is and the sky far closer. The egg on the first roof is larger than life. The pink lines are heat, one line for about 11 W/m², and they pass where the real sky lets heat through.'),
+    h('p', {}, 'The pieces of roof are not to scale. We drew the paint far thicker than it is and the sky far closer. The pink lines are heat, one line for about 11 W/m², and they pass where the real sky lets heat through.'),
   ], 'How we drew these pictures');
   slot('coat', 'acts').append(how.button); document.body.append(how.sheet);
   let kept: number | null = null, taken = false, other = { key: '', n: 0, d: 0 }, wait = 0; const mark = () => `${encode(st.recipe)}|${st.scene.id}`;

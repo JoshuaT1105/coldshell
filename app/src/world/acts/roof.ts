@@ -59,8 +59,8 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
   const run = ROWS * TILE.show * Math.cos(TILE.pitch), under = new Mesh(slab(W + .1, .03, ROWS * TILE.show + .1)); under.position.set(0, -.02, ROWS * TILE.show / 2 + .05); slope.add(dress(under, wood)); const under2 = new Mesh(under.geometry); under2.position.copy(under.position); back.add(dress(under2, wood));
   const house: Mesh[] = [], walls = new Mesh(slab(W - .5, 3, run * 2 - .7)); walls.position.set(0, -1.93 - 1.62, 0); scene.add(dress(walls, plaster));
   { const g = new Mesh(gable()); seeded(g.geometry); g.scale.set(W - .5, 2.02 * (run * 2 - .7) / (run * 2), run * 2 - .7); g.position.set(0, -2.05, 0); scene.add(dress(g, plaster)); house.push(g, walls); }
-  // a chimney on the ridge, beside the words on a wide window and out of the picture on a phone
-  const pot = new Mesh(slab(.62, 1.0, .5)); pot.position.set(-2.95, .28, -.42); const lip = new Mesh(slab(.74, .08, .62)); lip.position.set(-2.95, .80, -.42); scene.add(dress(pot, plaster), dress(lip, plaster)); 
+  // a chimney on the ridge, beside the words on a wide window and out of the picture on a phone; left out where the words need its place
+  const pot = new Mesh(slab(.62, 1.0, .5)); pot.position.set(-3.05, .28, -.42); const lip = new Mesh(slab(.74, .08, .62)); lip.position.set(-3.05, .80, -.42); scene.add(dress(pot, plaster), dress(lip, plaster)); 
 
   // ---------- the piece that lifts out
   const lift = new Group(), layers = { deck: new Group(), clay: new Group(), paint: new Group(), sky: new Group() }; lift.add(...Object.values(layers)); scene.add(lift);
@@ -78,11 +78,11 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
   const { lam } = st.engine.info; let sky: SkyTable | null = null; const slabSky = skySlab(e, SW * 1.16, SD * 1.12, Array.from(lam).slice(NS)); layers.sky.add(slabSky.mesh);
   const GOLD = lin('#ffc21a'), ROSE = lin('#ff2f6e');
   const QUIET = 'uniform vec4 uQuiet; uniform vec2 uFull; float calmed(){ vec2 k=gl_FragCoord.xy/uFull; vec2 o=max(max(uQuiet.xy-k,k-uQuiet.zw),0.); return smoothstep(0.,.05,length(o*vec2(1.6,1.))); }', uQuiet = { value: new Vector4(-2, -2, -1, -1) }, uFull = { value: { x: 1, y: 1 } };
-  const streak = `float t=uTime*uSpeed+id*17.31; float a=fract((s-t)/6.8); float head=smoothstep(1.,.985,a)*pow(a,14.); return calmed()*(.10+head)*uShow*smoothstep(0.,1.6,s)*(tag>.5?smoothstep(len,len-1.2,s):1.);`;
-  const rays = new Ribbons({ additive: false, light: streak, decl: `uniform float uSpeed, uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull, uSpeed: { value: 1.5 }, uShow: { value: 1 } } });
+  const streak = `float t=uTime*uSpeed+id*17.31; float a=fract((s-t)/6.8); float head=smoothstep(1.,.985,a)*pow(a,9.); return calmed()*(.12+head)*uShow*smoothstep(0.,1.6,s)*(tag>.5?smoothstep(len,len-1.2,s):1.);`;
+  const rays = new Ribbons({ additive: false, tint: 'mix(vec3(1.,1.75,60.),vec3(1.),smoothstep(.15,.75,b))', light: streak, decl: `uniform float uSpeed, uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull, uSpeed: { value: 1.5 }, uShow: { value: 1 } } });
   rays.uniforms.uWidth.value = .0065; rays.uniforms.uGain.value = 1.25; scene.add(rays.mesh);
-  const beams = new Ribbons({ additive: false, light: `float t=uTime*.8+id*5.; float a=fract((s-t)/1.7); float gone=smoothstep(len-1.7,len-1.69,s)*step(.5,tag); return calmed()*uShow*(.62+.38*pow(a,4.)*smoothstep(1.,.95,a))*mix(1.,.85,gone)*(tag>.5?smoothstep(len,len-1.2,s):1.);`, decl: `uniform float uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull, uShow: { value: 0 } } }); beams.uniforms.uWidth.value = .0065; beams.uniforms.uGain.value = 1.2; beams.uniforms.uCap.value = 1; lift.add(beams.mesh);
-  const warm = new Ribbons({ additive: false, light: `float t=uTime*.34+id*9.; float a=fract((s-t)/1.1); return calmed()*uShow*(.42+.58*smoothstep(0.,.3,a)*smoothstep(1.,.5,a))*smoothstep(0.,.12,s)*smoothstep(len,len-(tag>.5?.5:.22),s);`, decl: `uniform float uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull, uShow: { value: 0 } } }); warm.uniforms.uWidth.value = .0095; warm.uniforms.uGain.value = 1.15; lift.add(warm.mesh);
+  const beams = new Ribbons({ additive: false, tint: 'mix(vec3(1.,1.75,60.),vec3(1.),smoothstep(.15,.75,b))', light: `float t=uTime*.8+id*5.; float a=fract((s-t)/1.7); float gone=smoothstep(len-1.7,len-1.69,s)*step(.5,tag); return calmed()*uShow*(.62+.38*pow(a,4.)*smoothstep(1.,.95,a))*mix(1.,.85,gone)*(tag>.5?smoothstep(len,len-1.2,s):1.);`, decl: `uniform float uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull, uShow: { value: 0 } } }); beams.uniforms.uWidth.value = .0065; beams.uniforms.uGain.value = 1.2; beams.uniforms.uCap.value = 1; lift.add(beams.mesh);
+  const warm = new Ribbons({ additive: false, light: `float t=uTime*.34+id*9.; float a=fract((s-t)/1.1); return calmed()*uShow*(.74+.26*smoothstep(0.,.3,a)*smoothstep(1.,.5,a))*smoothstep(0.,.12,s)*smoothstep(len,len-(tag>.5?.5:.22),s);`, decl: `uniform float uShow; ${QUIET}`, shared: { uTime: u.uTime }, uniforms: { uQuiet, uFull, uShow: { value: 0 } } }); warm.uniforms.uWidth.value = .0095; warm.uniforms.uGain.value = 1.35; lift.add(warm.mesh);
 
   /** Sunlight on the tiles of the roof: every ray lands on a real tile and leaves by the paint's own rule, spread over all directions. */
   const aimRays = () => {
@@ -103,14 +103,14 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
     warm.set(hot); slabSky.set(open);
   };
   /** Heights of the pieces. On a phone there is room to float further apart. */
-  const Y = { deck: -.34, clay: 0, paint: .40, sky: 1.55 }, spread = (tall: boolean) => { Object.assign(Y, tall ? { deck: -.46, paint: .56, sky: 2.15 } : { deck: -.34, paint: .40, sky: 1.55 }); };
+  const Y = { deck: -.32, clay: 0, paint: .38, sky: 1.24 }, spread = (tall: boolean) => { Object.assign(Y, tall ? { deck: -.46, paint: .56, sky: 2.15 } : { deck: -.32, paint: .38, sky: 1.24 }); };
   const tint = () => { const l = st.engine.info.lam, c = [[.58, .68], [.51, .57], [.43, .49]].map(([a, b]) => { let t = 0, n = 0; for (let i = 0; i < NS; i++) if (l[i] >= a && l[i] <= b) { t += st.film.rNormal[i]; n++; } return clamp((t / n + st.film.toRoof) / .97); }); uTint.value.setRGB(c[0], c[1], c[2]); };
   const refresh = () => { tint(); aimRays(); aimStack(); e.sun.dirty = true; stage.wake(); };
   st.on('film', refresh); st.on('scene', refresh); const feel = () => { const d = st.result.surfaceC - st.scene.w.airC; if (Number.isFinite(d)) warmTo = d > 0 ? clamp(d / 28) : -clamp(-d / 8); }; feel(); st.on('result', () => { feel(); aimStack(); stage.wake(); });
   void Promise.all([fetch(new URL('data/model.bin', document.baseURI)).then(r => r.arrayBuffer()), fetch(new URL('data/model.json', document.baseURI)).then(r => r.json())]).then(([b, m]) => { sky = readSky(new Float64Array(b), m.layout); aimStack(); stage.wake(); });
 
   // ---------- the shot. Page time: 0 to 1 is the roof, 1 to 2 the pieces. The camera circles a point that moves from the roof to the pieces and then into the paint.
-  const turn = track([[0, -.20, .085], [.28, -.17, .09], [.72, .50, .56], [1.02, .40, .40], [1.2, .34, .34], [1.42, .16, .30], [1.6, -.18, .17], [1.84, -.30, .19], [2, 0, .62]]);
+  const turn = track([[0, -.20, .085], [.28, -.17, .09], [.72, .50, .56], [1.02, .40, .33], [1.2, .34, .34], [1.42, .16, .30], [1.6, -.18, .17], [1.85, -.30, .19], [2, 0, .62]]);
   const tmp: number[] = [], A = new Vector3(), B = new Vector3(), C = new Vector3(), home = new Vector3(), quat = new Quaternion(), flatQ = new Quaternion(), up = new Vector3(0, 2.4, .3);
   slope.localToWorld(home.set(mid.x, 0, mid.z)); const slopeQ = slope.quaternion.clone(); const labels = [{ name: 'deck', at: new Vector3() }, { name: 'clay', at: new Vector3() }, { name: 'paint', at: new Vector3() }, { name: 'sky', at: new Vector3() }, { name: 'gap', at: new Vector3() }];
   let was = -1, dark = st.scene.w.sun > 0 ? 0 : 1; const hero = v3(0, -.98, 2.2);
@@ -120,15 +120,15 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
     alive: () => true,
     resize(m) { const y = Y.sky; spread(m.tall); if (y !== Y.sky) aimStack(); e.sun.dirty = true; for (const r of [rays, beams, warm]) (r.uniforms.uView.value as { set(x: number, y: number): void }).set(m.w, m.h); },
     update(m, L) {
-      const t = m.T, open = glide(.42, 1.0, t), apart = glide(.66, 1.12, t), tall = m.tall, room = stage.room(t), foot = 1 - 2 * room[0], aim = 1.9 < t ? 0 : 1;
+      const t = m.T, open = glide(.42, 1.0, t), apart = glide(.66, 1.12, t), tall = m.tall, room = stage.room(t), foot = 1 - 2 * room[0];
       // the piece rises out of the roof, levels off and opens
       lift.position.lerpVectors(home, up, open); quat.slerpQuaternions(slopeQ, flatQ, glide(.5, 1.05, t)); lift.quaternion.copy(quat);
       layers.deck.position.y = mix(-.02, Y.deck, apart); layers.clay.position.y = mix(DECK - .062, Y.clay, apart); layers.paint.position.y = mix(DECK - .062, Y.paint, glide(.74, 1.16, t)); layers.sky.position.y = Y.sky + .5 * (1 - glide(1.42, 1.62, t)); layers.deck.visible = apart > 0;
       if (Math.abs(t - was) > 1e-5 && (t > .38 || was > .38)) e.sun.dirty = true; was = t;
       e.sun.aimIfNeeded(t < .42 ? [0, -.8, 1.8, 4.9] : t < 1 ? [lift.position.x, mix(-.8, lift.position.y, open), lift.position.z, 4.2] : [lift.position.x, lift.position.y - .1, lift.position.z, 2.4], sun);
       // four stations: the whole roof, the piece lifting, the pieces, the pieces with the sky above them; and the dive
-      const lens = 34, low = Y.deck - .16, k1 = glide(.26, .74, t), k2 = glide(.68, 1.06, t), k3 = glide(1.42, 1.60, t), k4 = glide(1.83, 2, t), y1 = Y.paint + (tall ? .95 : .62), y2 = Y.sky + .62;
-      const h0 = stand(m, room, .1, 2.45, lens, .96), h2 = stand(m, room, SW * 1.22, y1 - low + SD * .36, lens, .93), h3 = stand(m, room, SW * 1.2, y2 - low + SD * .26, lens, .95);
+      const lens = 34, low = Y.deck - .16, k1 = glide(.26, .74, t), k2 = glide(.68, 1.06, t), k3 = glide(1.42, 1.60, t), k4 = glide(1.85, 2, t), y1 = Y.paint + (tall ? .95 : .62), y2 = Y.sky + .54;
+      const h0 = stand(m, room, .1, 2.45, lens, .96), h2 = stand(m, room, SW * (tall ? 1.44 : 1.22), y1 - low + SD * .36, lens, .93), h3 = stand(m, room, SW * (tall ? 1.46 : 1.2), y2 - low + SD * .26, lens, .95);
       const far = Math.exp(mix(mix(mix(mix(Math.log(h0.dist + 1.2), Math.log(tall ? 7.4 : 5.6), k1), Math.log(h2.dist), k2), Math.log(h3.dist), k3), Math.log(.42), k4));
       B.copy(hero).lerp(C.copy(lift.position).lerp(home, .35), k1).lerp(C.copy(lift.position).setY(lift.position.y + (y1 + low) / 2 - SD * .10), k2).lerp(C.copy(lift.position).setY(lift.position.y + (y2 + low) / 2 - SD * .06), k3).lerp(C.set(lift.position.x + (SAMPLE.cols % 2 ? 0 : TILE.step / 2), lift.position.y + Y.paint + .19, lift.position.z + .05), k4);
       turn(t, tmp); const sway = 1 - k4, yaw = tmp[0] + (m.mx * .05 + Math.sin(m.clock * .13) * .012) * sway, pitch = tmp[1] - m.my * .02 * sway;
@@ -138,13 +138,13 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
       backdrop(e, room[0], stage.pixels.y, dark); uStars.value = dark;
       sun.copy(noon).lerp(front_, glide(.6, .95, t)).normalize(); u.uAmb.value = mix(.70, .30, dark); (u.uSunCol.value as Color).setRGB(mix(1.62, .30, dark), mix(1.50, .42, dark), mix(1.30, .74, dark));
       // the house sinks into the pale foot of the sky and is gone before the pieces stand still
-      const mist = u.uMist.value as Vector3, old = t < 1.0; mist.set(lift.position.y - .75, .7 + 2.6 * (1 - glide(.62, .92, t)), old ? glide(.52, .84, t) : 0); slope.visible = back.visible = ridge.visible = old; for (const q of house) q.visible = old; pot.visible = lip.visible = old && !tall;
+      const mist = u.uMist.value as Vector3, old = t < 1.0; mist.set(lift.position.y - .75, .7 + 2.6 * (1 - glide(.62, .92, t)), old ? glide(.52, .84, t) : 0); slope.visible = back.visible = ridge.visible = old; for (const q of house) q.visible = old; pot.visible = lip.visible = old && m.h >= 790 && m.aspect >= 1.3 && !stage.side;
       rays.uniforms.uShow.value = (1 - glide(.40, .62, t)) * (1 - dark);
-      const fade = 1 - glide(1.86, 1.95, t); beams.uniforms.uShow.value = glide(1.0, 1.2, t) * (1 - glide(1.40, 1.52, t)); warm.uniforms.uShow.value = glide(1.46, 1.62, t) * fade; slabSky.uShow.value = glide(1.44, 1.60, t) * fade;
+      const fade = 1 - glide(1.83, 1.91, t); beams.uniforms.uShow.value = glide(1.0, 1.2, t) * (1 - glide(1.40, 1.52, t)); warm.uniforms.uShow.value = glide(1.46, 1.62, t) * fade; slabSky.uShow.value = glide(1.50, 1.62, t) * fade;
       const at = (i: number, x: number, y: number, z: number) => lift.localToWorld(labels[i].at.set(x, y, z)); at(0, SW / 2, Y.deck, SD / 2); at(1, SW / 2, Y.clay + .1, SD / 2); at(2, SW / 2, Y.paint + .1, SD / 2); at(3, SW * .56, Y.sky, SD / 2); at(4, slabSky.gap(), Y.sky + .05, SD * .56);
       L.exposure = 1; L.glow = .30; L.focus = far; L.blur = .35 * k4; L.vignette = .04; uFull.value = stage.pixels;
       uQuiet.value.set(-1, (foot + 1) / 2 - .02, 2, 2); // no ray crosses the words
-      { const q = C.set(tall ? .98 : .86, tall ? .96 : .78, .5).unproject(camera).sub(camera.position).normalize(); uGlare.value.set(q.x, q.y, q.z, (1 - dark) * (1 - glide(.24, .5, t)) * aim); }
+      { const { x: w, y: h } = stage.pixels, up_ = glide(.24, .5, t), R = tall ? .036 * h : .062 * h; uGlare.value.set((1 - m.side) * (tall ? .94 : .915) * w, h - (tall ? .088 : .155) * h + up_ * .2 * h, R, (1 - dark) * (1 - up_)); }
       { const w = warmTo * (1 - glide(1.8, 1.95, t)); uWarm.value += stage.manual || m.still ? w - uWarm.value : (w - uWarm.value) * (1 - Math.exp(-(m.dt || .016) * 4)); if (Math.abs(w - uWarm.value) > .004) stage.wake(); }
       L.veil.copy(PAPER); L.veilBy = .35 * glide(1.95, 1.995, t);
     },

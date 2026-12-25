@@ -1,6 +1,6 @@
 /** Light, sky, fog and shadow shared by every scene, and one factory that turns a short surface function into a lit material.
  *  Everything is worked out in linear light and written to a half-float picture; the stage grades it for the screen. */
-import { BufferAttribute, BufferGeometry, Color, DepthTexture, DoubleSide, FrontSide, GLSL3, Matrix4, Mesh, NearestFilter, OrthographicCamera, ShaderMaterial, UnsignedIntType, Vector2, Vector3, Vector4, WebGLRenderTarget, type IUniform, type Object3D, type Scene, type WebGLRenderer } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DepthTexture, DoubleSide, FrontSide, GLSL3, Matrix4, Mesh, NearestFilter, OrthographicCamera, ShaderMaterial, UnsignedIntType, Vector3, Vector4, WebGLRenderTarget, type IUniform, type Object3D, type Scene, type WebGLRenderer } from 'three';
 
 export const lin = (hex: string) => new Color(hex);
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -137,13 +137,13 @@ export function dress<T extends Mesh>(mesh: T, m: ReturnType<typeof lit>) { mesh
 export function seeded(g: BufferGeometry, v = .5) { if (!g.getAttribute('aSeed')) { const n = g.getAttribute('position').count, a = new Float32Array(4 * n).fill(v); g.setAttribute('aSeed', new BufferAttribute(a, 4)); } return g; }
 
 /** The dome behind everything: sky, sun disc and, higher up, stars. */
-export function dome(e: Env, extra: { uStars?: IUniform; uDisc?: IUniform; /** a direction to look at a bright haze round the sun, and its strength */ uGlare?: IUniform } = {}) {
+export function dome(e: Env, extra: { uStars?: IUniform; uDisc?: IUniform; /** the sun as a round disc on the window: middle and radius in px, and how strong */ uGlare?: IUniform } = {}) {
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const m = new Mesh(g, new ShaderMaterial({ glslVersion: GLSL3, depthWrite: false, depthTest: false, uniforms: { ...e.uniforms, uStars: extra.uStars ?? { value: 0 }, uDisc: extra.uDisc ?? { value: 1 }, uGlare: extra.uGlare ?? { value: new Vector4(0, 1, 0, 0) }, uInv: { value: new Matrix4() } },
     vertexShader: `uniform mat4 uInv; out vec3 vD; void main(){ vec4 f=uInv*vec4(position.xy,1.,1.); vec4 k=uInv*vec4(position.xy,-1.,1.); vD=f.xyz/f.w-k.xyz/k.w; gl_Position=vec4(position.xy,1.,1.); }`,
     fragmentShader: /* glsl */`in vec3 vD; out vec4 frag; uniform float uStars, uDisc; uniform vec4 uGlare; ${NOISE}${LIGHT}
 void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
-  float px=fwidth(s)+1e-7; c+=uSunCol*uDisc*(26.*smoothstep(.99990-px,.99990+px,s)+.55*pow(max(s,0.),900.)+.05*pow(max(s,0.),60.)*uSpace); if(uGlare.w>0.){ float h=max(dot(d,uGlare.xyz),0.); c+=uGlare.w*(vec3(.50,.66,.62)*.55*pow(h,360.)+vec3(.34,.44,.50)*.22*pow(h,50.)); c=mix(c,vec3(1.02,.60,.02),uGlare.w*smoothstep(.99925,.99937,h)); }
+  float px=fwidth(s)+1e-7; c+=uSunCol*uDisc*(26.*smoothstep(.99990-px,.99990+px,s)+.55*pow(max(s,0.),900.)+.05*pow(max(s,0.),60.)*uSpace); if(uGlare.w>0.){ float q=length(gl_FragCoord.xy-uGlare.xy)/uGlare.z; c+=uGlare.w*(vec3(.40,.62,.60)*.62*exp(-max(q-1.,0.)*1.1)+vec3(.30,.42,.50)*.20*exp(-max(q-1.,0.)*.34)); c=mix(c,vec3(1.10,.66,.03),uGlare.w*smoothstep(1.+1.4/uGlare.z,1.-1.4/uGlare.z,q)); }
   if(uStars>0.){ vec3 q=d*190., i=floor(q); vec3 r=h33(i); float k=length(fract(q)-.2-.6*r), w=max(length(fwidth(q))*.55,.05); c+=uStars*step(.985,h31(i+4.))*smoothstep(w,0.,k)*(.25+1.5*r.x*r.x)*mix(vec3(.75,.85,1.),vec3(1.,.93,.82),r.y); }
   c=mix(c,uFlat.rgb,uFlat.a*(1.-exp(-uFog*1e4)));
   frag=vec4(c,1.); }` }));
@@ -151,7 +151,7 @@ void main(){ vec3 d=normalize(vD); vec3 c=skyAt(d); float s=dot(d,uSun);
   m.onBeforeRender = (_r, _s, cam) => { inv.copy(cam.projectionMatrix).invert(); inv.premultiply(cam.matrixWorld); };
   return m;
 }
-export const v2 = (x: number, y: number) => new Vector2(x, y), v3 = (x: number, y: number, z: number) => new Vector3(x, y, z);
+export const v3 = (x: number, y: number, z: number) => new Vector3(x, y, z);
 
 /** The page's own white with a breath of blue (near #f1f5fb), as light: slightly over 1, because the film curve in stage.ts brings it down to that. */
 export const PAPER = new Color(1.02, 1.08, 1.16);

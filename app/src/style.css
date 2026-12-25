@@ -36,7 +36,7 @@ img, svg, canvas { display: block; max-width: 100%; }
 .top nav a:hover, .top nav a[aria-current] { color: var(--ink); } .top nav a[aria-current] { font-weight: 600; }
 
 /* ---------- the picture behind the page */
-#backdrop { position: fixed; inset: 0; height: 100lvh; background: linear-gradient(#2a76e6 0, #6aaaf5 45%, var(--horizon) 90%); }
+#backdrop { position: fixed; inset: 0; height: 100lvh; background: linear-gradient(#0044ae 0, #005ad4 54%, #9cc8f7); }
 #world-canvas { width: 100%; height: 100%; opacity: 0; transition: opacity .5s; } .drawn #world-canvas { opacity: 1; } .waiting #world-canvas { opacity: 0; }
 
 /* ---------- deep sections. `--len` is how many screens of scrolling one lasts. It is one screen taller, and the next one starts under that last screen */
@@ -147,7 +147,7 @@ table { border-collapse: collapse; width: 100%; font-size: 16px; } th, td { text
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
 /* ---------- the page without motion: words over a still picture, one screen each */
-.still .deep { height: auto; margin: 0; pointer-events: auto; } .still .pin { position: relative; height: auto; overflow: visible; } .still .flat + .deep { margin-top: 0; } .still #backdrop { display: none; } .still .panel { position: relative; inset: auto; min-height: 100svh; overflow: clip; isolation: isolate; background: linear-gradient(#2a76e6, var(--horizon)); } .still .panel[data-tone=ink] { background: var(--mist); }
+.still .deep { height: auto; margin: 0; pointer-events: auto; } .still .pin { position: relative; height: auto; overflow: visible; } .still .flat + .deep { margin-top: 0; } .still #backdrop { display: none; } .still .panel { position: relative; inset: auto; min-height: 100svh; overflow: clip; isolation: isolate; background: linear-gradient(#0044ae, #005ad4 60%, #9cc8f7); } .still .panel[data-tone=ink] { background: var(--mist); }
 .still .panel > .plate { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; } .still .panel > .plate.on { opacity: 1; } .still .panel > .labels { position: absolute; } .still #world .panel { background: var(--night); } .still #city .panel { min-height: 0; padding-bottom: 72px; background: var(--paint); } .still #city .panel + .panel { padding-top: 0; } .still .deep:not(#light) .panel { padding-top: clamp(36px, 5vw, 72px); }
 .still .panel > .base { position: relative; left: auto; right: auto; bottom: auto; margin-top: 24px; } .still .panel :is(a, button, input) { pointer-events: auto; } .figure { width: 100%; max-width: var(--wide); margin: 32px auto 0; }
 .plates .panel { min-height: 0; padding-bottom: 0; } .plates .panel > picture { width: 100%; max-width: var(--wide); margin-top: 28px; } .plates .panel .plate { position: static; width: 100%; height: auto; opacity: 1; border-radius: 28px 28px 0 0; } .plates .panel::before { display: none; }

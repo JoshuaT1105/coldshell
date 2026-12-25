@@ -39,7 +39,7 @@ const wordsOf = (panel: HTMLElement): Box[] => { const o = panel.getBoundingClie
 /** Names over one still picture. */
 export function stillLabels(st: Store) {
   let now = 0; const defs = names(st, () => now);
-  return (box: HTMLElement, T: number, w: number, hgt: number, camera: PerspectiveCamera, anchors?: Anchor[]) => { now = T; const taken = wordsOf(box.closest<HTMLElement>('.panel')!); box.replaceChildren(); for (const d of defs) { const a = d.act === Math.floor(T) && T > d.from && T < d.to ? anchors?.find(q => q.name === d.name) : undefined; if (!a || !d.text()) continue; const el = h('span', { class: `tag on ${d.side} ${d.cls}` }, d.text()); box.append(el); if (!put({ ...d, el, w: el.offsetWidth }, a, w, hgt, camera, taken)) el.remove(); } };
+  return (box: HTMLElement, T: number, w: number, hgt: number, camera: PerspectiveCamera, anchors?: Anchor[]) => { now = T; const taken = wordsOf(box.closest<HTMLElement>('.panel')!); box.replaceChildren(); for (const d of defs) { const a = d.act === Math.floor(T) && T > d.from && T < d.to ? anchors?.find(q => q.name === d.name) : undefined; if (!a || !d.text()) continue; const el = h('span', { class: `tag on ${d.side} ${d.cls}` }, d.text()); box.append(el); if (!put({ ...d, el, w: el.offsetWidth + (d.cls === 'axis' || d.cls === 'name' || d.cls === 'count' || d.side === 'mid' ? 0 : 30) }, a, w, hgt, camera, taken)) el.remove(); } };
 }
 /** Names over the moving picture. Returns the function that places them for one frame. */
 export function labels(st: Store, sections: HTMLElement[]) {
