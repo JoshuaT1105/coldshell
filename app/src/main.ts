@@ -54,7 +54,7 @@ async function start() {
   const tone = (ink: boolean) => document.body.classList.toggle('tone-ink', ink);
 
   if (!stage || still) {
-    const pics = stills(sections, stage); if (stage) { const fit = () => { stage.resize(innerWidth, innerHeight); pics.redraw(); }; addEventListener('resize', fit); for (const e of ['film', 'scene', 'result'] as const) st.on(e, pics.redraw); fit(); }
+    const pics = stills(sections, stage, st); if (stage) { const fit = () => { stage.resize(innerWidth, innerHeight); pics.redraw(); }; addEventListener('resize', fit); for (const e of ['film', 'scene', 'result'] as const) st.on(e, pics.redraw); fit(); }
     const watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const i = sections.indexOf(e.target as HTMLElement); nav.current(sections[i].id); if (i > 3) restoreAir(); } }), { rootMargin: '-45% 0px -50%' }); sections.forEach(q => watch.observe(q));
     if (index(target) > 0) go(target); return;
   }
@@ -73,7 +73,7 @@ async function start() {
   const tip = h('div', { id: 'hover', role: 'status' }); document.body.append(tip); let tipping = 0, last: PointerEvent | null = null;
   const point = () => { tipping = 0; const e = last!, over = (e.target as Element)?.closest?.('button, a, input, label, aside, dialog, .top, .list'), q = over ? null : stage.act?.hover?.(e.clientX, e.clientY); tip.classList.toggle('on', !!q); if (!q) return;
     tip.replaceChildren(...q.text.map((t, i) => i || q.text.length < 2 ? h('div', {}, t) : h('b', {}, t))); const w = tip.offsetWidth, k = tip.offsetHeight; tip.style.transform = `translate(${Math.max(8, Math.min(innerWidth - w - 8, q.x - w / 2)).toFixed(0)}px,${Math.max(70, q.y - k).toFixed(0)}px)`; };
-  for (const n of ['pointermove', 'pointerup'] as const) addEventListener(n, e => { if (n === 'pointermove' && e.pointerType !== 'mouse') return; last = e; tipping ||= requestAnimationFrame(point); }, { passive: true }); addEventListener('scroll', () => tip.classList.remove('on'), { passive: true });
+  for (const n of ['pointermove', 'pointerup'] as const) window.addEventListener(n, (e: PointerEvent) => { if (n === 'pointermove' && e.pointerType !== 'mouse') return; last = e; tipping ||= requestAnimationFrame(point); }, { passive: true }); addEventListener('scroll', () => tip.classList.remove('on'), { passive: true });
   document.addEventListener('visibilitychange', () => { stage.hidden = document.hidden; if (!document.hidden) stage.wake(); });
 
   const pause = $('pause') as HTMLButtonElement, bars = s('path', { fill: 'currentColor' }); pause.append(s('svg', { viewBox: '0 0 20 20', width: 18, height: 18, 'aria-hidden': 'true' }, bars)); pause.hidden = false;

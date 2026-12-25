@@ -91,19 +91,21 @@ export async function mount(el: HTMLElement, st: Store) {
     return { exact: a.exact, scale: a.scale, ideal: a.r, plain: o.r, aIdeal: lost(a.r), aPlain: lost(o.r), dIdeal: NaN, dPlain: NaN };
   }
   /** Only absorbed sunlight differs between these paints, so the paint's own long-wave spectrum is kept and the sun is scaled to match. */
-  async function heat(list: Answer[], f: Film) {
-    const w = st.scene.w, rows = await st.engine.weather(st.recipe, list.flatMap(a => [a.aIdeal, a.aPlain]).map(a => ({ ...w, sun: w.sun * a / f.solarAbs })), 0, 23, 1, true);
+  /** The recipe the current film belongs to. A new recipe arrives before its film does, and the two must not be mixed. */
+  let made = st.recipe; st.on('film', () => { made = st.recipe; });
+  async function heat(list: Answer[], f: Film, r = made) {
+    const w = st.scene.w, rows = await st.engine.weather(r, list.flatMap(a => [a.aIdeal, a.aPlain]).map(a => ({ ...w, sun: w.sun * a / f.solarAbs })), 0, 23, 1, true);
     list.forEach((a, i) => { a.dIdeal = rows[2 * i].surfaceC - w.airC; a.dPlain = rows[2 * i + 1].surfaceC - w.airC; });
   }
   let ready = false, near = false, stale = true;
   async function refresh() {
     if (!ready || st.coarse) return;
     if (!near) { stale = true; return; } stale = false; // nothing is worked out while the section is far off screen
-    const id = ++job, f = st.film; cap = ceiling(f); const mine = new Map<string, Answer>();
-    const first = solve(hex, f, cap); mine.set(hex, first); await heat([first], f); if (id !== job) return;
+    const id = ++job, f = st.film, rec = made; cap = ceiling(f); const mine = new Map<string, Answer>();
+    const first = solve(hex, f, cap); mine.set(hex, first); await heat([first], f, rec); if (id !== job) return;
     done = mine; show();
     for (const [, c] of DECK) if (!mine.has(c)) { mine.set(c, solve(c, f, cap)); await new Promise(r => setTimeout(r)); if (id !== job) return; }
-    await heat([...mine.values()], f); if (id !== job) return; if (mine.has(hex)) show(); else pick(hex, name); // the colour changed meanwhile
+    await heat([...mine.values()], f, rec); if (id !== job) return; if (mine.has(hex)) show(); else pick(hex, name); // the colour changed meanwhile
   }
   let picking = 0;
   function pick(c: string, label: string | null) {

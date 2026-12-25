@@ -47,7 +47,7 @@ export function lightWords(st: Store) {
     put(slot('coat', 'lede'), day ? `This is the coat cut open, on its clay tile. The gold threads are sunlight, traced through the paint by our solver.${100 - n > 0 ? ` The other ${100 - n} ${100 - n === 1 ? 'ends' : 'end'} as heat.` : ''}` : `The paint sends out ${Math.round(hq.up)} W/m² of heat, and the sky sends ${Math.round(hq.down)} back.`);
     put(slot('air', 'title'), !day ? 'Trapped air works by day.' : small ? 'Air matters little here.' : out ? 'Without air, it fails.' : 'The secret is trapped air.');
     put(slot('air', 'lede'), !day ? 'Air pockets send sunlight back. Try the summer noon weather.' : small ? `About ${n} of 100 rays leave this recipe either way.`
-      : out ? `Clear binder fills the gaps, and light slips straight through. Now ${n} of 100 rays bounce back, and the model puts the roof ${st.delta(Math.abs(d))} ${d > 0 ? 'hotter' : 'colder'} than the air.` : 'You are inside the paint. Light bounces wherever a grain of shell meets a pocket of air. Take the air out and see.');
+      : out ? `Clear binder fills the gaps, and light slips straight through. Now ${n} of 100 rays bounce back, and the model puts the roof ${st.delta(Math.abs(d))} ${d > 0 ? 'hotter' : 'colder'} than the air.` : `You are inside the paint. Light bounces wherever ${st.recipe.fillers.some(f => f.id === 'calcite' && f.share > 0) ? 'a grain of shell' : 'a grain'} meets a pocket of air. Take the air out and see.`);
   };
   // what the same recipe does with its air pockets, and without them
   const compare = () => { clearTimeout(wait); words(); if (st.coarse || other.key === encode(st.recipe)) return; wait = window.setTimeout(async () => {

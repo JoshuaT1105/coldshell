@@ -51,7 +51,7 @@ export function breed(stage: Stage, e: Env, uGather: { value: number }, uBall: {
     const y0 = -CH / 2 - .10, bars: Line[] = [{ id: 0, tag: 1, color: ICE, pts: [-CW / 2, y0, 0, CW / 2, y0, 0] }, { id: 0, tag: 1, color: ICE, pts: [-CW / 2, y0, 0, -CW / 2, CH / 2 + .15, 0] }]; for (let r = 0; r <= 12; r++) bars.push({ id: 0, tag: .22, color: ICE, pts: [-CW / 2, y0, -DEEP * r / 12, CW / 2, y0, -DEEP * r / 12] }); for (let i = 0; i <= 6; i++) bars.push({ id: 0, tag: .22, color: ICE, pts: [CW * (i / 6 - .5), y0, 0, CW * (i / 6 - .5), y0, -DEEP] }); for (const s of [-1, 1]) bars.push({ id: 0, tag: .22, color: ICE, pts: [CW / 2 * s, y0, -DEEP, CW / 2 * s, CH / 2 + .15, -DEEP] }); bars.push({ id: 0, tag: .22, color: ICE, pts: [-CW / 2, CH / 2 + .15, -DEEP, CW / 2, CH / 2 + .15, -DEEP] }); frame.set(bars);
     const w = p.marks.find(q => q.kind === 'white')?.c; if (w) at.tin.set(X(xOf(w, p.axis)), Y(val(w)), .02); tin.visible = !!w; has = { match: !!star, mine: !!mine && X(xOf(mine, p.axis)) < CW / 2 && Y(val(mine)) > -CH / 2 }; if (star) at.match.set(X(xOf(star, p.axis)), Y(val(star)), .02); if (mine) at.mine.set(X(xOf(mine, p.axis)), Y(val(mine)), .02);
     stage.wake(); };
-  feeds.search.on(p => { if (p.cands.length < 2) states.clear(); pic = p; refresh(); });
+  feeds.search.on(p => { if (stage.moment.still && p.running && pic) return; if (p.cands.length < 2) states.clear(); pic = p; refresh(); });
 
   const P = new Vector3(), names = ['tin', 'match', 'mine', 'save', 'less', 'more', 'cool', 'round'], labels = names.map(name => ({ name, at: new Vector3(), on: false }));
   let still = 0; const shape = () => { const w = stage.moment.tall ? 2.55 : 4.7; if (w !== CW) { CW = w; refresh(); } };

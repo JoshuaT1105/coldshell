@@ -196,7 +196,7 @@ async function setup(el: HTMLElement, st: Store, page: Page, isNear: () => boole
     const w = W[0], cut = !near0(D[0]) && less(D) && less(W);
     const lede = D[0] < -5
       ? `That is against a 100\u00a0m² dark roof, which soaks up sun on cool days. White paint would cost ${near0(w) ? 'about the same' : `${kwh(Math.abs(w))} ${w < 0 ? 'less' : 'more'}`}.${cut ? ' Dirt shrinks the loss.' : ''}`
-      : `That is fresh paint against a dark roof of 100\u00a0m², in the model. Against white paint, it ${near0(w) ? 'changes almost nothing' : w < 0 ? `could use ${kwh(-w)} more` : low < .5 ? `could save ${kwh(w)} at best` : n0(low) === n0(w) ? `is ${kwh(w)}` : `is ${n0(low)} to ${kwh(w)}`}.${cut ? ` Dirt could cut the ${n0(D[0])} to ${n0(D[1])} in a few years.` : ''}`;
+      : `That is fresh paint against a dark roof of 100\u00a0m², in the model. Against white paint, it ${near0(w) ? 'changes almost nothing' : w < 0 ? `could use ${kwh(-w)} more` : low < .5 ? `could save ${kwh(w)} at best` : n0(low) === n0(w) ? `is ${kwh(w)}` : `is ${n0(low)} to ${kwh(w)}`}.${cut ? D[1] < 0 ? ` A few years of dirt could turn that into a cost of ${kwh(-D[1])}.` : ` Dirt could cut the ${n0(D[0])} to ${n0(D[1])} in a few years.` : ''}`;
     return { title, lede, paint: [D[0], D[1]] as [number, number], white: [net(w0, dk), net(w1, dk)] as [number, number] };
   }
   function caution(loses = !!last && last.paint[0] < 5) {

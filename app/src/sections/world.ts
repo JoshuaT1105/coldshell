@@ -123,7 +123,7 @@ function layout(el: HTMLElement, st: Store) {
   }
   function paint(jump = false) {
     const v = current(); if (!v) return;
-    fill.spread(v, target); if (!ready || jump) { frame.field.set(target); ready = true; moving = 1; } else moving = 30; wake();
+    fill.spread(v, target); if (!ready || jump) { frame.field.set(target); ready = true; moving = 1; } else moving = 30; wake(); if (!live) feeds.world.touch();
   }
   const wake = () => { if (!raf && map && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); } };
   function tick(now: number) {
@@ -326,7 +326,7 @@ function layout(el: HTMLElement, st: Store) {
   async function load() {
     const get = async (u: string) => { const r = await fetch(new URL(u, document.baseURI)); if (!r.ok) throw new Error(`Could not load ${u}`); return r; };
     const data = Promise.all([get('data/climate/land_clim.json').then(r => r.json()), get('data/climate/land_clim.bin').then(r => r.arrayBuffer()), get('data/climate/cities.json').then(r => r.json())]);
-    const drawn = loadCoast().then(c => { coast = c; if (!live) return makeMap(); map = pageMap; wire(pane); feeds.world.set({ frame, coast, valid }); size(); }); // the bare globe is up before the climate data is
+    const drawn = loadCoast().then(c => { coast = c; feeds.world.set({ frame, coast, valid }); if (!live) return makeMap(); map = pageMap; wire(pane); size(); }); // the bare globe is up before the climate data is
     drawn.catch(() => {}); const [meta, buf, cityFile] = await data;
     await pause(); clim = decode(meta, buf); rowsHot = hotRows(clim); await pause(); fill = await Filler.make(clim, pause); valid.set(fill.valid); await drawn; feeds.world.touch();
     cities = cityFile.cities; citySel.append(...cities.map((c, i) => ({ c, i })).sort((a, b) => a.c.name.localeCompare(b.c.name)).map(({ c, i }) => h('option', { value: i }, c.name)));

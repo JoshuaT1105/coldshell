@@ -19,6 +19,7 @@ export class Timeline {
       // tabbing to something in a panel that is not on screen scrolls to the moment that shows it
       el.addEventListener('focusin', () => { const p = this.panels.find(q => q.el === el)!; if (!p.on) this.go(i, (p.span[1] + p.span[2]) / 2, true); });
     }));
+    sections.forEach((s, i) => s.querySelector('.reach')?.addEventListener('focusin', () => { const at = this.panels.find(q => q.section === i)!; if (!at.on) this.go(i, +(at.el.dataset.at ?? .5), true); }));
     addEventListener('scroll', () => { this.target = scrollY; this.run(); }, { passive: true });
     new ResizeObserver(() => this.layout()).observe(document.body); document.fonts?.addEventListener('loadingdone', () => this.layout());
     this.target = this.y = scrollY; this.snap = true; this.layout();

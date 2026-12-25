@@ -18,6 +18,8 @@ feeds.world.on(w => {
   put(w.frame);
 });
 function put(f: Frame) { const w = feeds.world.value; if (!px || !w) return; for (let i = 0; i < NGRID; i++) { px[2 * i] = f.field[i]; px[2 * i + 1] = w.valid[i]; } shared.uField.value!.needsUpdate = true; shared.uShown.value = f.shown; }
+/** All colours at once, for a still picture. */
+export const fullMap = () => { shared.uShown.value = 1; };
 
 const FRAG = /* glsl */`in vec3 vO, vP, vN; out vec4 frag; uniform sampler2D uCoast; uniform highp sampler2D uField; uniform float uShown, uSpread, uTime; uniform vec3 uEye, uKey, uFace;
 ${NOISE}${ramp('cold', COLD)}${ramp('hot', HOT)}
@@ -58,7 +60,7 @@ export class Globe {
   face(lat: number, lon: number) { this.lat = lat; this.lon = lon; this.ball.rotation.set(lat * RAD, -lon * RAD, 0, 'XYZ'); this.group.updateMatrixWorld(); this.u.uMid_.value.setFromMatrixPosition(this.group.matrixWorld); this.u.uR.value = this.group.matrixWorld.getMaxScaleOnAxis(); const f = vec(lat, lon); this.u.uFace.value.set(f[0], f[1], f[2]); }
 }
 /** Which way the globe is turned, whoever turned it. */
-export const turned = () => feeds.world.value?.frame ?? { lat: 16, lon: 38 };
+export const turned = (still = false) => (still ? null : feeds.world.value?.frame) ?? { lat: 16, lon: 38 };
 export const way = (a: number, b: number) => wrap(b - a);
 
 export interface GlobeShot { /** camera distance, radii */ far: number; sx: number; sy: number }
@@ -66,7 +68,7 @@ const FOV = 26; export const GLOBE_FOV = FOV;
 /** Where the globe stands in the picture between page times 5.8 and 7. */
 export function globeShot(stage: Stage, m: Moment, t: number): GlobeShot {
   const band = stage.zone(6), tan = Math.tan(FOV * RAD / 2), size = (r: number) => 1 / Math.sin(Math.atan(tan * r)); // distance at which the ball's radius is `r` half-heights
-  const dive = glide(6.76, 7, t), near = glide(6, 6.24, t), r = m.tall ? clamp((band[1] - band[0]) * 1.12, .5, 1.02 * m.aspect * 1.05) : mix(.70, .84, near) * Math.min(1, m.aspect / 1.25);
+  const dive = glide(6.76, 7, t), near = glide(6, 6.24, t), r = m.tall ? clamp((band[1] - band[0]) * 1.16, .36, 1.02 * m.aspect) : mix(.70, .84, near) * Math.min(1, m.aspect / 1.25);
   const k = 1 - dive; return { far: Math.exp(mix(Math.log(size(r)), Math.log(1.06), dive)), sx: (m.tall ? 0 : mix(.30, .42, near)) * k, sy: (m.tall ? 1 - band[0] - band[1] : mix(0, -.04, near)) * k };
 }
 const E = new Euler(), M = new Matrix4(), V = new Vector3(), W = new Vector3();

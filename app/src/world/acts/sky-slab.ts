@@ -14,8 +14,7 @@ export function skySlab(e: Env, w: number, d: number, grid: ArrayLike<number>) {
       float thick(float x){ return texture(uThick,vec2(x/uHalf.x*.5+.5,.5)).r*${(TALL / 2).toFixed(3)}; }
       void main(){ vec3 d=normalize(vL-vE), a=(-uHalf-vE)/d, b=(uHalf-vE)/d, lo=min(a,b); float t0=max(max(lo.x,lo.y),max(lo.z,0.)), t1=length(vL-vE), h=(t1-t0)/26.; if(h<=0.) discard;
         float j=ign(gl_FragCoord.xy); vec3 c=vec3(0.); float T=1.; vec3 q0=vE+d*t0;
-        for(int i=0;i<26;i++){ vec3 p=vE+d*(t0+h*(float(i)+j)); float k=thick(p.x), e=k-abs(p.y); float body=smoothstep(-.004,.03,e)*step(.004,k); if(body<=0.) continue;
-          float n=fbm3(p*vec3(5.,9.,5.)+vec3(uTime*.03,0.,0.)); float rim=exp(-max(e,0.)*34.); float o=body*(.7+4.2*n*n+rim*2.6)*h*1.7; float up=clamp(p.y/k*.5+.5,0.,1.);
+        for(int i=0;i<26;i++){ vec3 p=vE+d*(t0+h*(float(i)+j)); float k=thick(p.x), e=k-abs(p.y); float n=fbm3(p*vec3(5.,9.,5.)+vec3(uTime*.03,0.,0.)); vec2 side=uHalf.xz-abs(p.xz); e-=(.42-n)*.10*smoothstep(.0,.10,k); float body=smoothstep(-.004,.05,e)*step(.004,k)*smoothstep(.02,.20,side.x-n*.10)*smoothstep(.02,.16,side.y-n*.08); if(body<=0.) continue; float rim=exp(-max(e,0.)*34.); float o=body*(.7+4.2*n*n+rim*2.6)*h*1.7; float up=clamp(p.y/k*.5+.5,0.,1.);
           vec3 col=mix(vec3(.07,.24,.62),vec3(.62,.86,1.15),up*up)*(.55+.9*n)+vec3(.45,.6,.8)*rim*up*.6; float s=1.-exp(-o); c+=T*s*col; T*=1.-s; }
         // thin edges of the block of air this was cut from
         vec3 q=abs(vL)/uHalf; float A=(1.-T)*uShow; frag=vec4(c*uShow,A); }` });

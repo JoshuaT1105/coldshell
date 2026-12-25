@@ -73,7 +73,7 @@ main > section[style] { position: relative; height: calc(var(--len) * 100svh); }
 #ruler { --long: 52svh; position: fixed; z-index: 20; right: 0; top: 24svh; width: 118px; height: var(--long); color: var(--now, #fff); transition: color .4s, opacity .4s; } #ruler.off { opacity: .0; pointer-events: none; visibility: hidden; }
 #ruler .scale { position: absolute; inset: 0; }
 #ruler i { position: absolute; right: 0; width: 9px; height: 1.5px; background: currentColor; opacity: .55; }
-#ruler a { position: absolute; right: 0; height: 44px; margin-top: -22px; padding: 0 20px 0 16px; display: flex; align-items: center; color: inherit; text-decoration: none; font-size: 14px; font-weight: 560; } #ruler a::after { content: ''; position: absolute; right: 0; width: 15px; height: 1.5px; background: currentColor; } #ruler a:hover { text-decoration: underline; } #ruler a[aria-current] { visibility: hidden; }
+#ruler a { position: absolute; right: 0; height: 44px; margin-top: -22px; padding: 0 20px 0 16px; display: flex; align-items: center; color: inherit; text-decoration: none; font-size: 14px; font-weight: 560; } #ruler a::after { content: ''; position: absolute; right: 0; width: 15px; height: 1.5px; background: currentColor; } #ruler a:hover { text-decoration: underline; } #ruler a { transition: opacity .25s; } #ruler a.near { opacity: 0; } #ruler a.near:focus-visible { opacity: 1; }
 #ruler .mark { position: absolute; right: 0; top: 0; height: 0; display: flex; align-items: center; will-change: transform; pointer-events: none; } #ruler .mark b { padding: 5px 11px; border-radius: 99px 0 0 99px; background: var(--now, #fff); color: var(--ink); font-size: 15px; font-weight: 680; line-height: 1.3; white-space: nowrap; } .tone-ink #ruler .mark b { color: #fff; }
 #pause { position: fixed; z-index: 21; right: calc(var(--pad) * .5); bottom: 18px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .16); color: var(--now, #fff); cursor: pointer; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); } .tone-ink #pause { background: rgb(20 33 63 / .09); } #pause:hover { background: #fff; color: var(--ink); }
 
@@ -96,13 +96,14 @@ main > section[style] { position: relative; height: calc(var(--len) * 100svh); }
 #footer { position: relative; padding: 30px var(--pad) 40px; font-size: 15px; color: var(--ink); } .still #footer { background: var(--paper); } /* clear, because Chromium drops a strip of the picture when something solid covers part of it */
 
 /* ---------- a still page: every scene is a picture in the flow, for calm motion settings and for browsers without 3D */
-.still #backdrop { display: none; } .still main > section[style] { height: auto; } .still .pin { position: static; height: auto; } .still .labels { display: none; }
+.still #backdrop { display: none; } .still main > section[style] { height: auto; } .still .pin { position: static; height: auto; } .still .pin > .labels { display: none; }
 .still .panel { position: relative; inset: auto; min-height: 100svh; opacity: 1; isolation: isolate; overflow: clip; pointer-events: auto; } .still .panel .plate { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; z-index: -1; } .still .copy { opacity: 1; transform: none; }
 body.still { background: var(--night); } .still :is(#colour, #proof, #end) { background: var(--paper); }
-.still .figure { display: block; position: relative; width: min(var(--wide), 100vw - 2 * var(--pad)); margin: clamp(28px, 5svh, 64px) auto clamp(56px, 9svh, 110px); color: var(--ink); } .still :is(#search, #city) .figure { background: #fff; border-radius: 28px; padding: clamp(14px, 2.4vw, 32px); } .still #city .figure { padding-left: clamp(66px, 7vw, 92px); }
-.still .top { position: absolute; } .still #ruler, .still #pause { display: none; }
+.still main > section { display: flow-root; } .still .figure.globe, .plates .figure { display: block; } .still .figure { position: relative; width: min(var(--wide), 100vw - 2 * var(--pad)); margin: clamp(28px, 5svh, 64px) auto clamp(56px, 9svh, 110px); color: var(--ink); } .still :is(#search, #city) .figure { background: #fff; border-radius: 28px; padding: clamp(14px, 2.4vw, 32px); } .still #city .figure { padding-left: clamp(66px, 7vw, 92px); }
+.still .top { position: absolute; } .still #ruler, .still #pause { display: none; } .shows { font-size: 14px; margin: 14px 0 0; font-weight: 600; max-width: 34ch; }
 
-.plates #light .fine { padding: 10px 14px; border-radius: 12px; background: rgb(10 42 102 / .8); }
+.still .panel { transform: none; } .still #search .panel::before { z-index: -1; }
+.plates #light .fine, .plates #light .shows { padding: 10px 14px; border-radius: 12px; background: rgb(10 42 102 / .8); }
 
 /* ---------- the second layer */
 .more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 24px; padding: 0; border: 0; background: none; color: inherit; font: 620 17px/1.25 var(--text); text-align: left; cursor: pointer; text-decoration: none; } .more:hover { text-decoration: underline; text-underline-offset: 4px; } .more svg { flex: none; } .acts .more { margin: 0; }
@@ -159,6 +160,9 @@ table { border-collapse: collapse; width: 100%; font-size: 16px; } th, td { text
   .panel :is(h1, h2), #light .panel h1, :is(#air, #coat, #shell, #search, #world, #city, #colour, #proof, #end) .panel h2 { font-stretch: 100%; font-size: min(11.4vw, 7.6svh); max-width: calc(100vw - 2 * var(--pad)); top: calc(var(--bar) + 1.5svh); }
   #light .panel { padding-top: calc(var(--bar) + 1.5svh); } #light .copy { width: auto; } #light .acts { flex-wrap: wrap; gap: 14px; }
   .copy { width: auto; right: var(--pad); bottom: max(26px, env(safe-area-inset-bottom)); } .copy .lede { max-width: 40ch; } .copy .fine { margin-top: 12px; } .acts { margin-top: 14px; }
+  .panel.wide ul { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; } .panel.wide h3 { font-size: 18px; } .panel.wide li p { margin-top: 2px; font-size: 15px; max-width: none; } .panel.wide .lede { font-size: 16px; }
+  #world .panel h2 { font-size: min(10.2vw, 6.6svh); } #world .copy::before { content: ''; position: absolute; z-index: -1; inset: -70px calc(-1 * var(--pad)) -40px; background: linear-gradient(rgb(4 20 58 / 0), rgb(4 20 58 / .82) 90px); } #city .copy::before { inset: -70px calc(-1 * var(--pad)) -40px; background: linear-gradient(rgb(199 216 234 / 0), rgb(199 216 234 / .94) 80px); }
+  .tag.right:not(.bare) { padding-left: 24px; } .tag.right::before { width: 16px; }
   #ruler { display: none; } #pause { background: rgb(8 26 66 / .5); color: #fff; bottom: auto; top: 72px; right: calc(var(--pad) - 4px); }
 }
 @media (max-width: 620px) {
@@ -169,3 +173,4 @@ table { border-collapse: collapse; width: 100%; font-size: 16px; } th, td { text
 }
 @media (max-width: 380px) { .panel :is(h1, h2), #light .panel h1, :is(#air, #coat, #shell, #search, #world, #city, #colour, #proof, #end) .panel h2 { font-size: min(10.4vw, 7.4svh); } .logo { font-size: 0; gap: 0; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (min-width: 768px) and (max-width: 1150px) { #search .copy { max-width: 34vw; } }

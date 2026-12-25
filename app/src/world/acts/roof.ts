@@ -150,7 +150,7 @@ export async function roof(stage: Stage, st: Store): Promise<Act & { labels: { n
       const fade = 1 - glide(1.84, 1.95, t); beams.uniforms.uShow.value = glide(1.1, 1.3, t) * fade * mix(1, .16, glide(1.40, 1.54, t)); warm.uniforms.uShow.value = glide(1.42, 1.6, t) * fade * 1.3 + glide(1.1, 1.3, t) * fade * .12; slabSky.uShow.value = glide(1.12, 1.36, t) * fade;
       const at = (i: number, x: number, y: number, z: number) => lift.localToWorld(labels[i].at.set(x, y, z)); at(0, SW / 2, Y.deck, SD / 2); at(1, SW / 2, Y.clay + .1, SD / 2); at(2, SW / 2, Y.paint + .1, SD / 2); at(3, SW * .56, Y.sky, SD / 2); at(4, slabSky.gap(), Y.sky + .05, SD * .56);
       L.exposure = mix(1.0, 1.0, space); L.glow = mix(.35, .75, space); L.focus = mix(1.3, A.distanceTo(B), open); L.blur = mix(.55, .0, glide(.1, .7, t)); L.wordAt = t < .6 ? 3.6 : 30; L.metres = 10 ** scaleAt(t, tmp)[0]; L.vignette = .22;
-      if (t < 1.2) { L.veil.setRGB(.70, .84, 1.0); L.veilBy = .9 * glide(.86, .945, t) * (1 - glide(.945, 1.06, t)); } else { L.veil.copy(PAPER); L.veilBy = glide(1.93, 2, t); }
+      if (t < 1.2) { const q = glide(.93, 1.0, t); L.veil.setRGB(mix(.36, .05, q), mix(.60, .20, q), mix(.96, .56, q)); L.veilBy = .84 * glide(.86, .945, t) * (1 - glide(.945, 1.05, t)); } else { const q = glide(1.94, 1.992, t); L.veil.setRGB(mix(.24, PAPER.r, q), mix(.50, PAPER.g, q), mix(.98, PAPER.b, q)); L.veilBy = glide(1.93, 1.985, t); }
     },
   };
 }

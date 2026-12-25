@@ -47,7 +47,7 @@ export async function mount(el: HTMLElement, st: Store) {
   const miss = () => rms(now.map((v, i) => v - D.reflectance[i].measured));
   const show = () => {
     fitN.textContent = points(miss());
-    fitT.textContent = `points off, typically, ${air < .005 ? `with no air in the paint. The textbook model also ignores crowding, and misses by ${points(S.rms_two_phase_independent, 0)}` : Math.abs(air - AIR) < .003 && Math.abs(order - ORDER) < .003 ? 'with the setting used everywhere on this page' : 'with your setting'}.`;
+    fitT.textContent = `points off, typically, ${air < .005 ? `with no air in the paint. The textbook model leaves the air out too, and misses by ${points(S.rms_two_phase_independent, 0)}` : Math.abs(air - AIR) < .003 && Math.abs(order - ORDER) < .003 ? 'with the setting used everywhere on this page' : 'with your setting'}.`;
     chart.label(`Sunlight reflected by eight paints, measured and modelled. ${D.reflectance.map((p, i) => `${p.paint} ${p.thickness} micrometres: measured ${points(p.measured)}%, model ${points(now[i])}%, textbook ${points(p.textbook)}%`).join('; ')}.`); chart.redraw();
   };
   const solve = async (step: number) => { const id = ++seq; const r = await Promise.all(D.reflectance.map(p => st.engine.solve(paper(p, air, order), step))); if (id !== seq) return false; now = r.map(f => f.rSolar); show(); return true; };

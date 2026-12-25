@@ -17,6 +17,6 @@ export function places() {
   return {
     current(id: string) { for (const a of [...links, ...stops]) { if (a.hash === `#${id}`) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); } },
     /** Height of the picture in metres. Null where the picture has no size of its own. */
-    metres(m: number | null) { ruler.classList.toggle('off', m === null); if (m === null) return; mark.style.transform = `translateY(calc(var(--long) * ${(at(Math.log10(m)) / 100).toFixed(4)}))`; const t = size(m); if (t !== text) { text = t; value.textContent = t; } },
+    metres(m: number | null) { ruler.classList.toggle('off', m === null); if (m === null) return; mark.style.transform = `translateY(calc(var(--long) * ${(at(Math.log10(m)) / 100).toFixed(4)}))`; const here = at(Math.log10(m)); stops.forEach((a, i) => a.classList.toggle('near', Math.abs(at(Math.log10(STOPS[i][2])) - here) < 5)); const t = size(m); if (t !== text) { text = t; value.textContent = t; } },
   };
 }

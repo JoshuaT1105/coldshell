@@ -62,6 +62,6 @@ export async function coat(stage: Stage, st: Store): Promise<Act & { labels: { n
       eye(m.T, tmp); A.set(tmp[0], tmp[1], tmp[2]); aim(m.T, tmp); B.set(tmp[0], tmp[1], tmp[2]); const side = glide(2.05, 2.3, m.T) * (1 - glide(2.74, 2.95, m.T)); if (m.tall) A.sub(B).multiplyScalar(mix(1, 2.05, side)).add(B); A.x += m.mx * .8 * side; A.y -= m.my * .4 * side;
       shoot(camera, m, A, B, 30, m.tall ? 0 : side * .30, m.tall ? (.02 + 2 * Math.max(0, .75 - stage.zone(2)[1])) * side : -.10 * side); uShow.value = uDay.value * (1 - glide(2.93, 3, m.T) * .5);
       labels[0].at.set(-HX, -tNow / 2, HZ); labels[1].at.set(-HX, -tNow - 1.2, HZ); labels[2].at.set(1, 5, 0);
-      L.exposure = 1; L.glow = .55; L.metres = 10 ** mix(-2.6, -2.95, side); if (m.T > 2.74) L.metres = 10 ** mix(-2.95, -4.6, glide(2.74, 3, m.T)); L.wordAt = 60; L.vignette = .2; L.veil.copy(PAPER); L.veilBy = Math.max(1 - glide(2, 2.1, m.T), glide(2.94, 2.998, m.T));
+      L.exposure = 1; L.glow = .55; L.metres = 10 ** mix(-2.6, -2.95, side); if (m.T > 2.74) L.metres = 10 ** mix(-2.95, -4.6, glide(2.74, 3, m.T)); L.wordAt = 60; L.vignette = .2; L.veil.copy(PAPER); if (m.T < 2.5) { const q = glide(2.0, 2.05, m.T); L.veil.setRGB(mix(PAPER.r, .16, q), mix(PAPER.g, .38, q), mix(PAPER.b, .86, q)); } L.veilBy = Math.max(1 - glide(2, 2.1, m.T), glide(2.94, 2.998, m.T));
     } };
 }

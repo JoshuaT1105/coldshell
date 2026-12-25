@@ -107,7 +107,7 @@ export function mount(el: HTMLElement, st: Store) {
     h('p', {}, `Weights use handbook densities in g/cm³: calcite ${DENSITY.calcite}, glass ${DENSITY.glass}, titanium dioxide ${DENSITY.rutile}, barium sulfate ${DENSITY.barite}, acrylic ${DENSITY.acrylic}. Air in the film follows a trend measured on `, link('barium sulfate paint', 'https://arxiv.org/abs/2609.34870'), '. The same study found more air, 62.5%, in paint with 60% titanium dioxide, so thin titanium-rich results here are less certain. The thin bar on the chosen egg shows how its cooling moves between fully clustered and perfectly dispersed grains.'),
   ], 'Try the search yourself');
   at('prog').append(page.bar, page.status); at('acts').append(page.go); at('found-acts').append(more.button); el.append(live, more.sheet);
-  if (!feeds.live) el.append(h('div', { class: 'figure' }, show));
+  const figure = feeds.live ? null : h('div', { class: 'figure', hidden: true }, show); if (figure) el.append(figure);
 
   // ---- words ---------------------------------------------------------------------------------------------------
   const short: Record<string, string> = { calcite: 'eggshell', glass: 'waste glass', rutile: 'titanium dioxide', barite: 'barium sulfate', iron: 'iron oxide' };
@@ -115,12 +115,13 @@ export function mount(el: HTMLElement, st: Store) {
   const grains = (r: Recipe) => r.fillers.filter(f => f.share > 0).sort((a, b) => b.share - a.share).map(f => `${+(f.share * 100).toFixed(1)}% ${short[f.id]} in ${f.d50.toFixed(2)} µm grains`).join(', ');
   const place = () => DAY[scene].id === 'tropics' ? 'in the humid tropics' : `at ${DAY[scene].name.toLowerCase()}`;
   function headline() {
+    if (figure) figure.hidden = state !== 'done';
     head.textContent = state === 'done' ? match ? 'A computer bred a better paint.' : 'A computer looked for a better paint.' : state === 'idle' ? 'Let a computer breed a better paint.' : 'A computer is breeding a better paint.';
     intro.textContent = `Each egg is one recipe, tested in the model. Every layer is a new round, bred from the best of the last. The goal is strong cooling for less ${axis === 'foot' ? 'carbon' : 'weight'}.`;
     sure.replaceChildren(); const limit = pvcOf(st.recipe) > cap + .005 ? ` The search stops at ${Math.round(cap * 100)}% filler, because paint with more scrubs off more easily. This paint has ${Math.round(pvcOf(st.recipe) * 100)}%.` : '';
     if (state !== 'done') {
-      title.textContent = state === 'idle' ? 'The finding appears here.' : 'Still searching.';
-      lede.textContent = state === 'idle' ? 'Start the search to see what a computer can find.' : 'The line joins the best paints so far. The finding appears here in a moment.';
+      title.textContent = state === 'idle' ? 'The finding appears here.' : state === 'pause' ? 'The search is paused.' : 'Still searching.';
+      lede.textContent = state === 'idle' ? 'Start the search to see what a computer can find.' : `The line joins the best paints so far. The finding appears here ${state === 'pause' ? 'when it is done' : 'in a moment'}.`;
       fine.textContent = 'Every result is a prediction from the model, not a measurement.' + limit; return;
     }
     const what = axis === 'foot' ? 'carbon' : 'weight';
@@ -214,7 +215,7 @@ export function mount(el: HTMLElement, st: Store) {
     for (const c of front) { if (xOf(c, axis) >= xOf(white, axis)) break; if (c.p[scene] < w[0]) continue; const v = (await reach(c.r))[scene]; if (t !== token) return null; if (v.every((q, i) => q >= w[i])) { const o = await eng.weatherRaw(c.r, ROWS, 0, 23, 1); if (t === token) roof = DAY.map((d, i) => o[2 * i] - 273.15 - d.w.airC); return c; } }
     return null;
   }
-  const hold = (on: boolean) => { if (on && state === 'run') state = 'pause'; else if (!on && state === 'pause') { if (rerun) { void run(LONG); return; } state = 'run'; wake?.(); wake = null; } buttons(); };
+  const hold = (on: boolean) => { if (on && state === 'run') state = 'pause'; else if (!on && state === 'pause') { if (rerun) { void run(LONG); return; } state = 'run'; wake?.(); wake = null; } buttons(); headline(); };
   const buttons = () => {
     for (const q of both) { q.go.textContent = state === 'run' ? 'Pause' : state === 'pause' ? 'Carry on' : state === 'done' ? 'Search again' : 'Start the search'; q.bar.classList.toggle('over', state === 'done' || state === 'idle'); }
     again.hidden = state !== 'pause'; if (state === 'pause') tell(`Paused. ${said.replace(/^Paused\. /, '')}`);
